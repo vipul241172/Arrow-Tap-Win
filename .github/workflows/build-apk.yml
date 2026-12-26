@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build APK and Play Store AAB
 on:
   push:
     branches: [ main, master ]
@@ -24,14 +24,27 @@ jobs:
           npx capacitor-assets generate --android
           sed -i 's/<\/application>/<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-9564082295690018~7225274810"\/><\/application>/' android/app/src/main/AndroidManifest.xml
           npx cap sync android
-      - name: Build Debug APK
+      - name: Prepare Signing Key
+        run: |
+          if [ -f "signing/release.keystore" ]; then
+            cp signing/release.keystore release.keystore
+          else
+            keytool -genkey -v -keystore release.keystore -alias neonkey -keyalg RSA -keysize 2048 -validity 10000 -storepass NeonGames2026 -keypass NeonGames2026 -dname "CN=NeonGames, OU=App, O=AllTheBestGujarat, L=Rajkot, S=Gujarat, C=IN"
+          fi
+      - name: Build APK and Signed AAB
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Neon-Games-Play-Win.apk
-      - name: Upload APK
+          ./gradlew bundleRelease
+          cd ..
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release.keystore -storepass NeonGames2026 -keypass NeonGames2026 android/app/build/outputs/bundle/release/app-release.aab neonkey
+          mkdir -p final-files
+          cp android/app/build/outputs/apk/debug/app-debug.apk final-files/Neon-Games-Play-Win.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab final-files/Neon-Games-PlayStore.aab
+          cp release.keystore final-files/release.keystore
+      - name: Upload All Files
         uses: actions/upload-artifact@v4
         with:
-          name: Neon-Games-Play-Win
-          path: android/app/build/outputs/apk/debug/Neon-Games-Play-Win.apk
+          name: PlayStore-Ready-Files
+          path: final-files/
