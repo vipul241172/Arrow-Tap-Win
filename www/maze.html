@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -41,9 +41,9 @@
   <div class="header-info">
     <div class="lvl-row">
       <span class="lvl-badge" id="lvl-badge">LEVEL 1</span>
-      <span class="mission-txt" id="mission-txt">🐼 ને આઝાદ કરો!</span>
+      <span class="mission-txt" id="mission-txt">Rescue the 🐼 Panda!</span>
     </div>
-    <div class="sub-txt" id="sub-txt">જે તીરનો રસ્તો ખુલ્લો હોય તેના પર TAP કરો</div>
+    <div class="sub-txt" id="sub-txt">Tap arrows with a clear exit path</div>
   </div>
 
   <div id="canvas-wrap">
@@ -53,25 +53,25 @@
   <div class="controls">
     <button class="btn-tool btn-hint" onclick="useHint()">💡 Hint (Ad)</button>
     <button class="btn-tool btn-back" id="back5-btn" style="display:none;" onclick="goBack5Levels()">⏪ -5 Level (Ad)</button>
-    <button class="btn-tool btn-reset" onclick="initLevel()">🔄 ફરી ગોઠવો</button>
+    <button class="btn-tool btn-reset" onclick="initLevel()">🔄 Reset</button>
   </div>
 
   <div class="modal" id="win-modal">
     <div class="modal-box">
-      <h2 style="color:#00e676;">🎉 આઝાદ થઈ ગયું!</h2>
+      <h2 style="color:#00e676;">🎉 Rescued!</h2>
       <div class="rescue-big" id="win-emoji">🐼</div>
       <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:12px;"></p>
-      <button class="btn-main" onclick="nextLevel()">આગળનું લેવલ રમો ➔</button>
-      <a href="index.html" class="btn-main" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 હોમ પર જાઓ</a>
+      <button class="btn-main" onclick="nextLevel()">Next Level ➔</button>
+      <a href="index.html" class="btn-main" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 Back to Home</a>
     </div>
   </div>
 
   <div class="modal" id="lose-modal">
     <div class="modal-box" style="border-color:#ff2a6d;">
-      <h2 style="color:#ff2a6d; margin-bottom:8px;">💔 બધા દિલ પૂરા!</h2>
-      <p style="color:#b0b8d1; font-size:14px; margin-bottom:12px;">તીર ૫ વાર અથડાઈ ગયું! આ લેવલ ફરીથી રમો.</p>
-      <button class="btn-main" onclick="initLevel()">🔄 આ જ લેવલ ફરી શરૂ કરો</button>
-      <button id="modal-back5-btn" class="btn-main" style="display:none; background:linear-gradient(135deg,#b829ff,#ff2a6d); color:#fff;" onclick="goBack5Levels()">⏪ Ad જુઓ (-5 Level પાછળ જાઓ)</button>
+      <h2 style="color:#ff2a6d; margin-bottom:8px;">💔 Out of Hearts!</h2>
+      <p style="color:#b0b8d1; font-size:14px; margin-bottom:12px;">You hit blocked arrows 5 times! Try this level again.</p>
+      <button class="btn-main" onclick="initLevel()">🔄 Retry This Level</button>
+      <button id="modal-back5-btn" class="btn-main" style="display:none; background:linear-gradient(135deg,#b829ff,#ff2a6d); color:#fff;" onclick="goBack5Levels()">⏪ Watch Ad (-5 Levels)</button>
     </div>
   </div>
 
@@ -87,26 +87,26 @@
     const MAX_LIVES = 5;
 
     const RESCUE_ITEMS = [
-      { icon: '🐼', name: 'પાંડા' },
-      { icon: '🥕', name: 'ગાજર' },
-      { icon: '💎', name: 'હીરો' },
-      { icon: '🦊', name: 'શિયાળ' },
-      { icon: '🌽', name: 'મકાઈ' },
-      { icon: '👑', name: 'મુગટ' },
-      { icon: '🐢', name: 'કાચબો' },
-      { icon: '🍓', name: 'સ્ટ્રોબેરી' },
-      { icon: '🦁', name: 'સિંહ' },
-      { icon: '🍎', name: 'સફરજન' },
-      { icon: '🐧', name: 'પેંગ્વિન' },
-      { icon: '🚀', name: 'રોકેટ' },
-      { icon: '🐘', name: 'હાથી' },
-      { icon: '🍍', name: 'અનાનસ' },
-      { icon: '🦉', name: 'ઘુવડ' },
-      { icon: '🏆', name: 'ટ્રોફી' },
-      { icon: '🐰', name: 'સસલું' },
-      { icon: '🍉', name: 'તરબૂચ' },
-      { icon: '🦄', name: 'યુનિકોર્ન' },
-      { icon: '🎁', name: 'ગિફ્ટ બોક્સ' }
+      { icon: '🐼', name: 'Panda' },
+      { icon: '🥕', name: 'Carrot' },
+      { icon: '💎', name: 'Diamond' },
+      { icon: '🦊', name: 'Fox' },
+      { icon: '🌽', name: 'Corn' },
+      { icon: '👑', name: 'Crown' },
+      { icon: '🐢', name: 'Turtle' },
+      { icon: '🍓', name: 'Strawberry' },
+      { icon: '🦁', name: 'Lion' },
+      { icon: '🍎', name: 'Apple' },
+      { icon: '🐧', name: 'Penguin' },
+      { icon: '🚀', name: 'Rocket' },
+      { icon: '🐘', name: 'Elephant' },
+      { icon: '🍍', name: 'Pineapple' },
+      { icon: '🦉', name: 'Owl' },
+      { icon: '🏆', name: 'Trophy' },
+      { icon: '🐰', name: 'Rabbit' },
+      { icon: '🍉', name: 'Watermelon' },
+      { icon: '🦄', name: 'Unicorn' },
+      { icon: '🎁', name: 'Gift Box' }
     ];
 
     const COLORS = ['#00f3ff', '#ff4d94', '#00ff9d', '#ffd166', '#b565ff'];
@@ -259,10 +259,10 @@
       const item = getCurrentItem();
       document.getElementById('lvl-badge').textContent = 'LEVEL ' + level;
       document.getElementById('pts').textContent = points;
-      document.getElementById('mission-txt').textContent = 'બધા તીર હટાવી ' + item.icon + ' (' + item.name + ') ને આઝાદ કરો!';
-      document.getElementById('sub-txt').textContent = level >= 3 ? '🔒 લોક તીર ખોલવા પહેલા ૩ તીર બહાર કાઢો' : 'જે તીરનો રસ્તો ખુલ્લો હોય તેના પર TAP કરો';
+      document.getElementById('mission-txt').textContent = 'Rescue the ' + item.icon + ' ' + item.name + '!';
+      document.getElementById('sub-txt').textContent = level >= 3 ? '🔒 Clear 3 arrows first to unlock locked arrows' : 'Tap arrows with a clear exit path';
 
-            const backBtn = document.getElementById('back5-btn');
+      const backBtn = document.getElementById('back5-btn');
       const modalBackBtn = document.getElementById('modal-back5-btn');
       if (level > 5) {
         backBtn.style.display = 'block';
@@ -271,7 +271,6 @@
         backBtn.style.display = 'none';
         if (modalBackBtn) modalBackBtn.style.display = 'none';
       }
-
 
       livesLeft = MAX_LIVES;
       clearedArrows = 0;
@@ -293,10 +292,7 @@
     }
 
     function goBack5Levels() {
-      if (level <= 1) {
-        document.getElementById('sub-txt').textContent = '⚠️ તમે પહેલેથી જ Level 1 પર છો!';
-        return;
-      }
+      if (level <= 5) return;
       const doDrop = function() {
         level = Math.max(1, level - 5);
         localStorage.setItem('na_maze_lvl', level);
@@ -469,7 +465,7 @@
               localStorage.setItem('na_points', points);
               document.getElementById('pts').textContent = points;
               document.getElementById('win-emoji').textContent = item.icon;
-              document.getElementById('win-msg').innerHTML = 'તમે <strong>' + item.name + '</strong> ને આઝાદ કર્યું! (+12 Points)';
+              document.getElementById('win-msg').innerHTML = 'You rescued the <strong>' + item.name + '</strong>! (+12 Points)';
               if (level % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
               setTimeout(function() {
                 document.getElementById('win-modal').classList.add('active');
@@ -485,7 +481,7 @@
         const ox = d.dc * dist;
         const oy = d.dr * dist;
 
-                ctx.save();
+        ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         const isHint = (a.id === hintId);
@@ -517,7 +513,6 @@
         ctx.lineTo(hx + Math.cos(ang - 2.5) * hs, hy + Math.sin(ang - 2.5) * hs);
         ctx.closePath();
         ctx.fill();
-
 
         if (a.locked) {
           ctx.shadowBlur = 0;
