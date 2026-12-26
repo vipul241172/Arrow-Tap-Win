@@ -50,7 +50,7 @@
     <div class="modal-card">
       <h2 style="color:#ff2a6d; margin-bottom:8px;">💥 ગેમ ઓવર!</h2>
       <p style="color:#b0b8d1; font-size:14px; margin-bottom:14px;">તીર બીજા તીર સાથે અથડાઈ ગયું!</p>
-      <button class="btn btn-reward" onclick="revivePlayer()">🎬 Ad જુઓ અને ત્યાંથી જ શરૂ કરો</button>
+      <button class="btn btn-reward" onclick="revivePlayer()">🎬 Ad જુઓ અને ફરી રમો</button>
       <button class="btn btn-secondary" onclick="initLevel()">ફરીથી પ્રયાસ કરો</button>
     </div>
   </div>
@@ -82,6 +82,7 @@
       const cols = ['#00f3ff', '#00ffaa', '#b829ff', '#ffbe0b', '#3a86ff'];
       return cols[(level - 1) % cols.length];
     }
+
     function initLevel() {
       document.getElementById('gameover-modal').classList.remove('active');
       resizeCanvas();
@@ -151,12 +152,12 @@
               attachedArrows.push(imp);
               if (arrowsRemaining === 0 && flyingArrows.length === 0) {
                 gameState = 'WIN';
-                const earned = (20 + Math.min(comboCount * 2, 12)) * (isBoss(level) ? 2 : 1);
+                const earned = (10 + Math.min(comboCount, 2)) * (isBoss(level) ? 2 : 1);
                 points += earned;
                 localStorage.setItem('na_points', points);
                 document.getElementById('pts').textContent = points;
                 document.getElementById('win-details').innerHTML = 'તમને <strong>+' + earned + ' Points</strong> મળ્યા!<br>વોલેટ: <strong>' + points + ' / 1000</strong>';
-                if (level % 3 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
+                if (level % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
                 document.getElementById('win-modal').classList.add('active');
               }
             }
