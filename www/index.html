@@ -118,12 +118,16 @@
       }
     }
 
-    function watchBonusAd() {
+        function watchBonusAd() {
       const reward = function() {
         points += 15;
         localStorage.setItem('na_points', points);
         refreshUI();
-        alert('🎉 અભિનંદન! તમને +15 બોનસ પોઈન્ટ્સ મળ્યા!');
+        const btn = document.querySelector('.btn-video');
+        btn.textContent = '✅ +15 Points ઉમેરાઈ ગયા!';
+        setTimeout(function() {
+          btn.textContent = '🎬 Watch Video & Get +15 Pts';
+        }, 2500);
       };
       if (typeof showRewardedAd === 'function') showRewardedAd(reward); else reward();
     }
