@@ -3,62 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neon Arrow Escape</title>
+  <title>Neon Arrow Rescue</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; touch-action: manipulation; font-family: 'Segoe UI', sans-serif; }
-    body { background: #090b12; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 60px; }
+    body { background: #070910; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 62px; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(0,243,255,0.2); }
-    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 10px; border-radius: 14px; text-decoration: none; font-size: 12px; font-weight: 700; }
-    .hearts { font-size: 16px; letter-spacing: 2px; }
-    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 5px 10px; border-radius: 16px; font-weight: 700; font-size: 13px; }
-    .sub-bar { text-align: center; padding: 8px 10px 0; }
-    .lvl-txt { font-size: 16px; font-weight: 800; color: #00f3ff; }
-    .hint-sub { font-size: 12px; color: #9aa4c4; margin-top: 2px; }
-    #board-wrap { flex: 1; display: flex; justify-content: center; align-items: center; padding: 10px; }
-    canvas { background: #101526; border-radius: 18px; border: 2px solid rgba(0, 243, 255, 0.35); box-shadow: 0 0 25px rgba(0, 243, 255, 0.15); max-width: 100%; max-height: 100%; }
-    .bottom-tools { padding: 0 16px 8px; display: flex; justify-content: center; }
-    .hint-btn { width: 100%; max-width: 330px; padding: 11px; border: none; border-radius: 12px; background: linear-gradient(135deg, #ffd700, #ff9900); color: #050811; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 5px 10px; border-radius: 14px; text-decoration: none; font-size: 12px; font-weight: 700; }
+    .hearts-bar { font-size: 15px; letter-spacing: 1px; background: rgba(255,42,109,0.12); padding: 4px 9px; border-radius: 14px; border: 1px solid rgba(255,42,109,0.35); }
+    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 5px 10px; border-radius: 14px; font-weight: 700; font-size: 13px; }
+    .header-info { text-align: center; padding: 6px 12px 0; }
+    .lvl-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .lvl-badge { background: rgba(0,243,255,0.15); border: 1px solid #00f3ff; color: #00f3ff; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 12px; }
+    .mission-txt { font-size: 14px; font-weight: 700; color: #00ffaa; }
+    .sub-txt { font-size: 11px; color: #8c96b5; margin-top: 2px; }
+    #canvas-wrap { flex: 1; display: flex; justify-content: center; align-items: center; padding: 8px; }
+    canvas { background: #0d111f; border-radius: 18px; border: 2px solid rgba(0,243,255,0.3); box-shadow: 0 0 25px rgba(0,243,255,0.12); max-width: 100%; max-height: 100%; }
+    .controls { display: flex; gap: 8px; padding: 0 12px 6px; justify-content: center; }
+    .btn-tool { flex: 1; max-width: 120px; padding: 10px 6px; border: none; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .btn-hint { background: linear-gradient(135deg, #ffd700, #ff9900); color: #050811; }
+    .btn-back { background: linear-gradient(135deg, #b829ff, #ff2a6d); color: #fff; }
+    .btn-reset { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
     .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.92); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
     .modal.active { display: flex; }
-    .modal-box { background: #161b2e; border: 1.5px solid #00f3ff; border-radius: 18px; padding: 22px; width: 100%; max-width: 330px; text-align: center; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .modal-box { background: #14192b; border: 1.5px solid #00f3ff; border-radius: 20px; padding: 22px; width: 100%; max-width: 330px; text-align: center; }
+    .rescue-big { font-size: 62px; margin: 10px 0; animation: bounce 0.8s infinite alternate; }
+    @keyframes bounce { from { transform: scale(1); } to { transform: scale(1.15); } }
+    .btn-main { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 10px; background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; }
   </style>
 </head>
 <body>
   <div class="top-bar">
     <a href="index.html" class="home-btn">🏠 Home</a>
-    <div class="hearts" id="hearts-ui">❤️❤️❤️</div>
+    <div class="hearts-bar" id="life-counter">❤️❤️❤️❤️❤️</div>
     <div class="wallet-pill">🪙 <span id="pts">0</span></div>
   </div>
 
-  <div class="sub-bar">
-    <div class="lvl-txt" id="lvl-title">ARROW ESCAPE - LEVEL 1</div>
-    <div class="hint-sub">જે તીરનો રસ્તો ખુલ્લો હોય તેના પર TAP કરીને બહાર કાઢો</div>
+  <div class="header-info">
+    <div class="lvl-row">
+      <span class="lvl-badge" id="lvl-badge">LEVEL 1</span>
+      <span class="mission-txt" id="mission-txt">🐼 ને આઝાદ કરો!</span>
+    </div>
+    <div class="sub-txt" id="sub-txt">જે તીરનો રસ્તો ખુલ્લો હોય તેના પર TAP કરો</div>
   </div>
 
-  <div id="board-wrap">
-    <canvas id="mazeCanvas" width="340" height="340"></canvas>
+  <div id="canvas-wrap">
+    <canvas id="gameCanvas" width="360" height="360"></canvas>
   </div>
 
-  <div class="bottom-tools">
-    <button class="hint-btn" onclick="useHint()">💡 Hint લો (Ad જુઓ અને ખુલ્લું તીર જાણો)</button>
+  <div class="controls">
+    <button class="btn-tool btn-hint" onclick="useHint()">💡 Hint (Ad)</button>
+    <button class="btn-tool btn-back" id="back5-btn" style="display:none;" onclick="goBack5Levels()">⏪ -5 Level (Ad)</button>
+    <button class="btn-tool btn-reset" onclick="initLevel()">🔄 ફરી ગોઠવો</button>
   </div>
 
   <div class="modal" id="win-modal">
     <div class="modal-box">
-      <h2 style="color:#00e676; margin-bottom:8px;">🎉 પઝલ ઉકેલાઈ ગઈ!</h2>
-      <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:14px;"></p>
-      <button class="btn" style="background:linear-gradient(135deg,#00f3ff,#0077ff); color:#050811;" onclick="nextLevel()">આગળનું લેવલ ➔</button>
-      <a href="index.html" class="btn" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 હોમ પર જાઓ</a>
+      <h2 style="color:#00e676;">🎉 આઝાદ થઈ ગયું!</h2>
+      <div class="rescue-big" id="win-emoji">🐼</div>
+      <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:12px;"></p>
+      <button class="btn-main" onclick="nextLevel()">આગળનું લેવલ રમો ➔</button>
+      <a href="index.html" class="btn-main" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 હોમ પર જાઓ</a>
     </div>
   </div>
 
   <div class="modal" id="lose-modal">
     <div class="modal-box" style="border-color:#ff2a6d;">
-      <h2 style="color:#ff2a6d; margin-bottom:8px;">💥 બધી લાઈફ પૂરી!</h2>
-      <p style="color:#b0b8d1; font-size:14px; margin-bottom:14px;">ખોટા તીર પર ટચ થવાથી ૩ લાઈફ પૂરી થઈ ગઈ.</p>
-      <button class="btn" style="background:linear-gradient(135deg,#ff9900,#ff2a6d); color:#fff;" onclick="reviveLives()">🎬 Ad જુઓ (+3 ❤️ મેળવો)</button>
-      <button class="btn" style="background:rgba(255,255,255,0.1); color:#fff;" onclick="initLevel()">🔄 ફરીથી રમો</button>
+      <h2 style="color:#ff2a6d; margin-bottom:8px;">💔 બધા દિલ પૂરા!</h2>
+      <p style="color:#b0b8d1; font-size:14px; margin-bottom:12px;">તીર ૫ વાર અથડાઈ ગયું! આ લેવલ ફરીથી રમો.</p>
+      <button class="btn-main" onclick="initLevel()">🔄 આ જ લેવલ ફરી શરૂ કરો</button>
+      <button id="modal-back5-btn" class="btn-main" style="display:none; background:linear-gradient(135deg,#b829ff,#ff2a6d); color:#fff;" onclick="goBack5Levels()">⏪ Ad જુઓ (-5 Level પાછળ જાઓ)</button>
     </div>
   </div>
 
@@ -66,19 +79,37 @@
   <script>
     let points = parseInt(localStorage.getItem('na_points')) || 0;
     let level = parseInt(localStorage.getItem('na_maze_lvl')) || 1;
-    const canvas = document.getElementById('mazeCanvas');
+    const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    let gridSize = 5;
-    let cellSize = 68;
-    let arrows = [];
-    let particles = [];
-    let lives = 3;
-    let hintId = -1;
-    let clearedCount = 0;
-    let shake = 0;
+    let GRID = 8;
+    let CELL = canvas.width / GRID;
+    const MAX_LIVES = 5;
 
-    const NEON_COLORS = ['#00f3ff', '#ff2a6d', '#00ffaa', '#ffd700', '#b829ff'];
+    const RESCUE_ITEMS = [
+      { icon: '🐼', name: 'પાંડા' },
+      { icon: '🥕', name: 'ગાજર' },
+      { icon: '💎', name: 'હીરો' },
+      { icon: '🦊', name: 'શિયાળ' },
+      { icon: '🌽', name: 'મકાઈ' },
+      { icon: '👑', name: 'મુગટ' },
+      { icon: '🐢', name: 'કાચબો' },
+      { icon: '🍓', name: 'સ્ટ્રોબેરી' },
+      { icon: '🦁', name: 'સિંહ' },
+      { icon: '🍎', name: 'સફરજન' },
+      { icon: '🐧', name: 'પેંગ્વિન' },
+      { icon: '🚀', name: 'રોકેટ' },
+      { icon: '🐘', name: 'હાથી' },
+      { icon: '🍍', name: 'અનાનસ' },
+      { icon: '🦉', name: 'ઘુવડ' },
+      { icon: '🏆', name: 'ટ્રોફી' },
+      { icon: '🐰', name: 'સસલું' },
+      { icon: '🍉', name: 'તરબૂચ' },
+      { icon: '🦄', name: 'યુનિકોર્ન' },
+      { icon: '🎁', name: 'ગિફ્ટ બોક્સ' }
+    ];
+
+    const COLORS = ['#00f3ff', '#ff4d94', '#00ff9d', '#ffd166', '#b565ff'];
     const DIRS = [
       { dr: -1, dc: 0 },
       { dr: 0, dc: 1 },
@@ -86,119 +117,192 @@
       { dr: 0, dc: -1 }
     ];
 
+    let arrows = [];
+    let particles = [];
+    let livesLeft = MAX_LIVES;
+    let clearedArrows = 0;
+    let hintId = -1;
+    let shake = 0;
+    let shockTimer = 0;
+    let cageUnlocked = false;
+    let rescueScale = 1;
+    let tick = 0;
+
     let audioCtx = null;
-    function playTone(type) {
+    function playSound(type) {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        if (type === 'slide') {
+        osc.connect(gain); gain.connect(audioCtx.destination);
+
+        if (type === 'whoosh') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.16);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-          osc.start(now);
-          osc.stop(now + 0.16);
-        } else if (type === 'block') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(150, now);
-          osc.frequency.linearRampToValueAtTime(80, now + 0.18);
-          gain.gain.setValueAtTime(0.25, now);
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+          gain.gain.setValueAtTime(0.2, now);
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-          osc.start(now);
-          osc.stop(now + 0.18);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === 'bump') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.linearRampToValueAtTime(60, now + 0.22);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (type === 'rescue') {
+          [523, 659, 784, 1046].forEach(function(f, idx) {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle'; o.connect(g); g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(f, now + idx * 0.1);
+            g.gain.setValueAtTime(0.22, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.3);
+            o.start(now + idx * 0.1); o.stop(now + idx * 0.1 + 0.3);
+          });
         }
       } catch (e) {}
     }
 
-    function updateHearts() {
-      let h = '';
-      for (let i = 0; i < 3; i++) h += i < lives ? '❤️' : '🖤';
-      document.getElementById('hearts-ui').textContent = h;
+    function isCenterCell(r, c) {
+      const m = GRID / 2;
+      return (r === m - 1 || r === m) && (c === m - 1 || c === m);
     }
 
-    function generateSolvablePuzzle() {
-      gridSize = level <= 2 ? 5 : (level <= 6 ? 6 : 7);
-      cellSize = canvas.width / gridSize;
+    function getCurrentItem() {
+      return RESCUE_ITEMS[(level - 1) % RESCUE_ITEMS.length];
+    }
+
+    function buildPuzzle() {
+      GRID = level <= 5 ? 8 : 10;
+      CELL = canvas.width / GRID;
       arrows = [];
-      let occupied = Array.from({ length: gridSize }, function() {
-        return Array(gridSize).fill(false);
+
+      let occupied = Array.from({ length: GRID }, function() {
+        return Array(GRID).fill(false);
       });
-      const targetArrows = Math.min(5 + level * 2, gridSize * gridSize - 3);
 
-      for (let id = 0; id < targetArrows; id++) {
-        let placed = false;
-        for (let attempt = 0; attempt < 60 && !placed; attempt++) {
-          let hr = Math.floor(Math.random() * gridSize);
-          let hc = Math.floor(Math.random() * gridSize);
-          if (occupied[hr][hc]) continue;
+      const m = GRID / 2;
+      occupied[m - 1][m - 1] = true;
+      occupied[m - 1][m] = true;
+      occupied[m][m - 1] = true;
+      occupied[m][m] = true;
 
-          let dirIdx = Math.floor(Math.random() * 4);
-          let d = DIRS[dirIdx];
+      const maxArrows = Math.min(10 + level * 2, GRID === 8 ? 18 : 26);
+      const maxTailSteps = Math.min(3 + Math.floor(level / 2), 7);
+      let idCounter = 0;
 
-          let pathClear = true;
-          let tr = hr + d.dr;
-          let tc = hc + d.dc;
-          while (tr >= 0 && tr < gridSize && tc >= 0 && tc < gridSize) {
-            if (occupied[tr][tc]) {
-              pathClear = false;
-              break;
-            }
-            tr += d.dr;
-            tc += d.dc;
+      for (let attempt = 0; attempt < 320 && arrows.length < maxArrows; attempt++) {
+        let hr = Math.floor(Math.random() * GRID);
+        let hc = Math.floor(Math.random() * GRID);
+        if (occupied[hr][hc]) continue;
+
+        let dirIdx = Math.floor(Math.random() * 4);
+        let d = DIRS[dirIdx];
+
+        let pathClear = true;
+        let tr = hr + d.dr;
+        let tc = hc + d.dc;
+        while (tr >= 0 && tr < GRID && tc >= 0 && tc < GRID) {
+          if (occupied[tr][tc]) {
+            pathClear = false;
+            break;
           }
-          if (!pathClear) continue;
+          tr += d.dr;
+          tc += d.dc;
+        }
+        if (!pathClear) continue;
 
-          let cells = [{ r: hr, c: hc }];
-          let maxLen = 2 + Math.floor(Math.random() * 3);
-          for (let step = 1; step < maxLen; step++) {
-            let tail = cells[cells.length - 1];
-            let neighbors = DIRS.map(function(nd) {
-              return { r: tail.r + nd.dr, c: tail.c + nd.dc };
-            }).filter(function(p) {
-              return p.r >= 0 && p.r < gridSize && p.c >= 0 && p.c < gridSize &&
-                     !occupied[p.r][p.c] &&
-                     !cells.some(function(x) { return x.r === p.r && x.c === p.c; });
-            });
-            if (neighbors.length === 0) break;
-            cells.push(neighbors[Math.floor(Math.random() * neighbors.length)]);
-          }
+        let cells = [{ r: hr, c: hc }];
+        let desiredLen = 3 + Math.floor(Math.random() * maxTailSteps);
 
-          if (cells.length >= 2) {
-            cells.forEach(function(p) { occupied[p.r][p.c] = true; });
-            const isLocked = (level >= 3 && id === targetArrows - 1);
-            arrows.push({
-              id: id,
-              cells: cells.reverse(),
-              dir: dirIdx,
-              color: NEON_COLORS[id % NEON_COLORS.length],
-              offset: 0,
-              sliding: false,
-              bump: 0,
-              locked: isLocked
-            });
-            placed = true;
-          }
+        for (let step = 1; step < desiredLen; step++) {
+          let tail = cells[cells.length - 1];
+          let options = DIRS.map(function(nd) {
+            return { r: tail.r + nd.dr, c: tail.c + nd.dc };
+          }).filter(function(p) {
+            return p.r >= 0 && p.r < GRID && p.c >= 0 && p.c < GRID &&
+                   !occupied[p.r][p.c] &&
+                   !cells.some(function(x) { return x.r === p.r && x.c === p.c; });
+          });
+          if (options.length === 0) break;
+          cells.push(options[Math.floor(Math.random() * options.length)]);
+        }
+
+        if (cells.length >= 2) {
+          cells.forEach(function(p) { occupied[p.r][p.c] = true; });
+          arrows.push({
+            id: idCounter++,
+            cells: cells.reverse(),
+            dir: dirIdx,
+            color: COLORS[idCounter % COLORS.length],
+            offset: 0,
+            sliding: false,
+            bump: 0,
+            locked: false
+          });
+        }
+      }
+
+      if (level >= 3 && arrows.length >= 4) {
+        arrows[arrows.length - 1].locked = true;
+        if (level >= 7 && arrows.length >= 6) {
+          arrows[arrows.length - 2].locked = true;
         }
       }
     }
-
     function initLevel() {
       document.getElementById('win-modal').classList.remove('active');
       document.getElementById('lose-modal').classList.remove('active');
+      const item = getCurrentItem();
+      document.getElementById('lvl-badge').textContent = 'LEVEL ' + level;
       document.getElementById('pts').textContent = points;
-      document.getElementById('lvl-title').textContent = 'ARROW ESCAPE - LEVEL ' + level;
-      lives = 3;
+      document.getElementById('mission-txt').textContent = 'બધા તીર હટાવી ' + item.icon + ' (' + item.name + ') ને આઝાદ કરો!';
+      document.getElementById('sub-txt').textContent = level >= 3 ? '🔒 લોક તીર ખોલવા પહેલા ૩ તીર બહાર કાઢો' : 'જે તીરનો રસ્તો ખુલ્લો હોય તેના પર TAP કરો';
+
+            const backBtn = document.getElementById('back5-btn');
+      const modalBackBtn = document.getElementById('modal-back5-btn');
+      if (level > 5) {
+        backBtn.style.display = 'block';
+        if (modalBackBtn) modalBackBtn.style.display = 'block';
+      } else {
+        backBtn.style.display = 'none';
+        if (modalBackBtn) modalBackBtn.style.display = 'none';
+      }
+
+
+      livesLeft = MAX_LIVES;
+      clearedArrows = 0;
       hintId = -1;
-      clearedCount = 0;
+      shockTimer = 0;
+      cageUnlocked = false;
+      rescueScale = 1;
       particles = [];
-      updateHearts();
-      generateSolvablePuzzle();
+      updateLifeUI();
+      buildPuzzle();
+    }
+
+    function updateLifeUI() {
+      let heartsStr = '';
+      for (let i = 0; i < MAX_LIVES; i++) {
+        heartsStr += i < livesLeft ? '❤️' : '🖤';
+      }
+      document.getElementById('life-counter').textContent = heartsStr;
+    }
+
+    function goBack5Levels() {
+      if (level <= 1) {
+        document.getElementById('sub-txt').textContent = '⚠️ તમે પહેલેથી જ Level 1 પર છો!';
+        return;
+      }
+      const doDrop = function() {
+        level = Math.max(1, level - 5);
+        localStorage.setItem('na_maze_lvl', level);
+        initLevel();
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(doDrop); else doDrop();
     }
 
     function isArrowFree(arrow) {
@@ -207,7 +311,8 @@
       const d = DIRS[arrow.dir];
       let r = head.r + d.dr;
       let c = head.c + d.dc;
-      while (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
+      while (r >= 0 && r < GRID && c >= 0 && c < GRID) {
+        if (isCenterCell(r, c) && !cageUnlocked) return false;
         for (let i = 0; i < arrows.length; i++) {
           let other = arrows[i];
           if (other.id !== arrow.id && !other.sliding) {
@@ -224,68 +329,63 @@
 
     canvas.addEventListener('pointerdown', function(e) {
       e.preventDefault();
-      if (lives <= 0) return;
+      if (livesLeft <= 0 || cageUnlocked) return;
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) * (canvas.width / rect.width);
       const y = (e.clientY - rect.top) * (canvas.height / rect.height);
-      const col = Math.floor(x / cellSize);
-      const row = Math.floor(y / cellSize);
+      const col = Math.floor(x / CELL);
+      const row = Math.floor(y / CELL);
 
       for (let i = 0; i < arrows.length; i++) {
-        let arrow = arrows[i];
-        if (arrow.sliding) continue;
-        if (arrow.cells.some(function(c) { return c.r === row && c.c === col; })) {
-          if (isArrowFree(arrow)) {
-            arrow.sliding = true;
-            if (arrow.id === hintId) hintId = -1;
-            playTone('slide');
-            clearedCount++;
-            if (clearedCount >= 2) {
-              arrows.forEach(function(a) { a.locked = false; });
+        let a = arrows[i];
+        if (a.sliding) continue;
+        if (a.cells.some(function(cell) { return cell.r === row && cell.c === col; })) {
+          if (isArrowFree(a)) {
+            a.sliding = true;
+            if (a.id === hintId) hintId = -1;
+            playSound('whoosh');
+            clearedArrows++;
+            if (clearedArrows >= 3) {
+              arrows.forEach(function(item) { item.locked = false; });
             }
-            const head = arrow.cells[arrow.cells.length - 1];
-            for (let p = 0; p < 12; p++) {
-              particles.push({
-                x: (head.c + 0.5) * cellSize,
-                y: (head.r + 0.5) * cellSize,
-                vx: (Math.random() - 0.5) * 6,
-                vy: (Math.random() - 0.5) * 6,
-                life: 1,
-                color: arrow.color
-              });
-            }
+            const head = a.cells[a.cells.length - 1];
+            spawnBurst((head.c + 0.5) * CELL, (head.r + 0.5) * CELL, a.color, 12);
           } else {
-            arrow.bump = 10;
-            shake = 10;
-            lives--;
-            updateHearts();
-            playTone('block');
-            if (lives <= 0) {
+            a.bump = 12;
+            shake = 12;
+            shockTimer = 22;
+            livesLeft--;
+            updateLifeUI();
+            playSound('bump');
+            spawnBurst(canvas.width / 2, canvas.height / 2, '#ff2a6d', 16);
+            if (livesLeft <= 0) {
               setTimeout(function() {
                 document.getElementById('lose-modal').classList.add('active');
-              }, 350);
+              }, 400);
             }
           }
           break;
         }
       }
     });
-    function useHint() {
-      const freeArrow = arrows.find(function(a) {
-        return !a.sliding && isArrowFree(a);
-      });
-      if (!freeArrow) return;
-      const apply = function() { hintId = freeArrow.id; };
-      if (typeof showRewardedAd === 'function') showRewardedAd(apply); else apply();
+
+    function spawnBurst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: x, y: y,
+          vx: (Math.random() - 0.5) * 7,
+          vy: (Math.random() - 0.5) * 7,
+          life: 1.0,
+          color: color
+        });
+      }
     }
 
-    function reviveLives() {
-      const done = function() {
-        document.getElementById('lose-modal').classList.remove('active');
-        lives = 3;
-        updateHearts();
-      };
-      if (typeof showRewardedAd === 'function') showRewardedAd(done); else done();
+    function useHint() {
+      const free = arrows.find(function(a) { return !a.sliding && isArrowFree(a); });
+      if (!free) return;
+      const apply = function() { hintId = free.id; };
+      if (typeof showRewardedAd === 'function') showRewardedAd(apply); else apply();
     }
 
     function nextLevel() {
@@ -293,38 +393,87 @@
       localStorage.setItem('na_maze_lvl', level);
       initLevel();
     }
-
     function draw() {
+      tick += 0.06;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.save();
+
       if (shake > 0) {
         ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
         shake--;
       }
 
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      for (let r = 0; r < gridSize; r++) {
-        for (let c = 0; c < gridSize; c++) {
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      for (let r = 0; r < GRID; r++) {
+        for (let c = 0; c < GRID; c++) {
+          if (isCenterCell(r, c)) continue;
           ctx.beginPath();
-          ctx.arc((c + 0.5) * cellSize, (r + 0.5) * cellSize, 2.5, 0, Math.PI * 2);
+          ctx.arc((c + 0.5) * CELL, (r + 0.5) * CELL, 2, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const podSize = CELL * 1.85;
+      const item = getCurrentItem();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      if (cageUnlocked) {
+        rescueScale = Math.min(rescueScale + 0.03, 1.45);
+        ctx.scale(rescueScale, rescueScale);
+      } else if (shockTimer > 0) {
+        const progress = shockTimer / 22;
+        const zoomSpike = 1 + Math.sin(progress * Math.PI) * 0.42;
+        const jitterX = (Math.random() - 0.5) * 7 * progress;
+        const jitterY = (Math.random() - 0.5) * 7 * progress;
+        ctx.translate(jitterX, jitterY);
+        ctx.scale(zoomSpike, zoomSpike);
+        shockTimer--;
+      }
+
+      ctx.fillStyle = shockTimer > 0 ? '#3d1022' : '#151c33';
+      ctx.beginPath();
+      ctx.arc(0, 0, podSize * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = Math.floor(CELL * 1.25) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(shockTimer > 10 ? '😱' : item.icon, 0, 3);
+
+      if (!cageUnlocked) {
+        ctx.strokeStyle = shockTimer > 0 ? '#ff2a6d' : '#ffd700';
+        ctx.lineWidth = shockTimer > 0 ? 4.5 : 3;
+        ctx.shadowColor = shockTimer > 0 ? '#ff2a6d' : '#ffd700';
+        ctx.shadowBlur = shockTimer > 0 ? 22 : (12 + Math.sin(tick) * 4);
+        ctx.beginPath();
+        ctx.arc(0, 0, podSize * 0.48, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
       for (let i = arrows.length - 1; i >= 0; i--) {
         const a = arrows[i];
         if (a.sliding) {
-          a.offset += 22;
-          if (a.offset > canvas.width + 120) {
+          a.offset += 24;
+          if (a.offset > canvas.width + 180) {
             arrows.splice(i, 1);
-            if (arrows.length === 0) {
-              const earned = 12;
-              points += earned;
+            if (arrows.length === 0 && !cageUnlocked) {
+              cageUnlocked = true;
+              playSound('rescue');
+              spawnBurst(cx, cy, '#ffd700', 35);
+              points += 12;
               localStorage.setItem('na_points', points);
               document.getElementById('pts').textContent = points;
-              document.getElementById('win-msg').innerHTML = 'તમને <strong>+' + earned + ' Points</strong> મળ્યા!<br>કુલ વોલેટ: <strong>' + points + ' / 1000</strong>';
+              document.getElementById('win-emoji').textContent = item.icon;
+              document.getElementById('win-msg').innerHTML = 'તમે <strong>' + item.name + '</strong> ને આઝાદ કર્યું! (+12 Points)';
               if (level % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
-              document.getElementById('win-modal').classList.add('active');
+              setTimeout(function() {
+                document.getElementById('win-modal').classList.add('active');
+              }, 950);
             }
             continue;
           }
@@ -332,64 +481,58 @@
         if (a.bump > 0) a.bump--;
 
         const d = DIRS[a.dir];
-        const moveDist = a.offset + (a.bump > 0 ? Math.sin(a.bump) * 5 : 0);
-        const ox = d.dc * moveDist;
-        const oy = d.dr * moveDist;
+        const dist = a.offset + (a.bump > 0 ? Math.sin(a.bump) * 5 : 0);
+        const ox = d.dc * dist;
+        const oy = d.dr * dist;
 
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.lineWidth = cellSize * 0.34;
-        ctx.strokeStyle = a.id === hintId ? '#ffffff' : a.color;
-        ctx.shadowColor = a.id === hintId ? '#ffd700' : a.color;
-        ctx.shadowBlur = a.id === hintId ? 22 : 12;
+        ctx.lineWidth = Math.max(4, CELL * 0.18);
+        const isHint = (a.id === hintId);
+        ctx.strokeStyle = isHint ? '#ffffff' : a.color;
+        ctx.shadowColor = isHint ? '#ffd700' : a.color;
+        ctx.shadowBlur = isHint ? 20 : 10;
 
         ctx.beginPath();
         a.cells.forEach(function(cell, idx) {
-          const px = (cell.c + 0.5) * cellSize + ox;
-          const py = (cell.r + 0.5) * cellSize + oy;
+          const px = (cell.c + 0.5) * CELL + ox;
+          const py = (cell.r + 0.5) * CELL + oy;
           if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         });
         ctx.stroke();
 
         const head = a.cells[a.cells.length - 1];
-        const hx = (head.c + 0.5) * cellSize + ox + d.dc * (cellSize * 0.22);
-        const hy = (head.r + 0.5) * cellSize + oy + d.dr * (cellSize * 0.22);
-        const angle = Math.atan2(d.dr, d.dc);
-        const hs = cellSize * 0.26;
+        const hx = (head.c + 0.5) * CELL + ox + d.dc * (CELL * 0.25);
+        const hy = (head.r + 0.5) * CELL + oy + d.dr * (CELL * 0.25);
+        const ang = Math.atan2(d.dr, d.dc);
+        const hs = CELL * 0.23;
 
-        ctx.fillStyle = a.id === hintId ? '#ffffff' : a.color;
+        ctx.fillStyle = isHint ? '#ffffff' : a.color;
         ctx.beginPath();
-        ctx.moveTo(hx + Math.cos(angle) * hs, hy + Math.sin(angle) * hs);
-        ctx.lineTo(hx + Math.cos(angle + 2.4) * hs, hy + Math.sin(angle + 2.4) * hs);
-        ctx.lineTo(hx + Math.cos(angle - 2.4) * hs, hy + Math.sin(angle - 2.4) * hs);
+        ctx.moveTo(hx + Math.cos(ang) * hs, hy + Math.sin(ang) * hs);
+        ctx.lineTo(hx + Math.cos(ang + 2.5) * hs, hy + Math.sin(ang + 2.5) * hs);
+        ctx.lineTo(hx + Math.cos(ang - 2.5) * hs, hy + Math.sin(ang - 2.5) * hs);
         ctx.closePath();
         ctx.fill();
 
         if (a.locked) {
           ctx.shadowBlur = 0;
-          ctx.font = '16px sans-serif';
+          ctx.font = Math.floor(CELL * 0.45) + 'px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('🔒', (head.c + 0.5) * cellSize + ox, (head.r + 0.5) * cellSize + oy);
+          ctx.fillText('🔒', (head.c + 0.5) * CELL + ox, (head.r + 0.5) * CELL + oy);
         }
         ctx.restore();
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
         let p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.04;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
+        p.x += p.vx; p.y += p.vy; p.life -= 0.035;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
         ctx.globalAlpha = p.life;
         ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
       ctx.restore();
