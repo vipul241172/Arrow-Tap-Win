@@ -3,132 +3,268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mind Sudoku 6x6</title>
+  <title>Mind Sudoku</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
-    body { background: #090b12; color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 60px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(0,255,170,0.2); }
-    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 12px; border-radius: 16px; text-decoration: none; font-size: 13px; font-weight: 700; }
-    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
-    .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
-    .hint-text { font-size: 13px; color: #9aa4c4; margin-bottom: 14px; text-align: center; }
-    .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; background: #00ffaa; padding: 4px; border-radius: 12px; width: 100%; max-width: 330px; aspect-ratio: 1; }
-    .cell { background: #14192b; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #00f3ff; cursor: pointer; border-radius: 4px; }
-    .cell.fixed { background: #1e2642; color: #ffffff; cursor: default; }
-    .cell.selected { background: #004d40; box-shadow: inset 0 0 0 2px #00ffaa; }
-    .cell.error { background: #4a1224; color: #ff2a6d; }
-    .num-pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; max-width: 330px; margin-top: 18px; }
-    .num-btn { background: #161b2e; border: 1.5px solid #00ffaa; color: #00ffaa; padding: 12px 0; border-radius: 10px; font-size: 18px; font-weight: 800; cursor: pointer; }
-    .num-btn:active { background: #00ffaa; color: #050811; }
-    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.9); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+    body { background: #090b12; color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 65px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(0,243,255,0.2); }
+    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 10px; border-radius: 14px; text-decoration: none; font-size: 12px; font-weight: 700; }
+    .timer-pill { background: rgba(255,42,109,0.18); border: 1px solid #ff2a6d; color: #ff6b9d; padding: 5px 12px; border-radius: 16px; font-weight: 800; font-size: 14px; }
+    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 5px 10px; border-radius: 16px; font-weight: 700; font-size: 13px; }
+    .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
+    .lvl-title { font-size: 16px; font-weight: 800; color: #00f3ff; margin-bottom: 4px; }
+    .rule-txt { font-size: 12px; color: #9aa4c4; margin-bottom: 10px; text-align: center; }
+    .status-msg { min-height: 22px; font-size: 13px; font-weight: 700; color: #ffd700; margin-bottom: 10px; text-align: center; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #263159; padding: 6px; border-radius: 14px; width: 100%; max-width: 300px; aspect-ratio: 1; border: 2px solid #00f3ff; }
+    .cell { display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #00f3ff; cursor: pointer; border-radius: 8px; transition: transform 0.1s; }
+    .box-0 { background: #13293d; border: 1.5px solid #00b4d8; }
+    .box-1 { background: #241738; border: 1.5px solid #9d4edd; }
+    .box-2 { background: #2b2112; border: 1.5px solid #f59e0b; }
+    .box-3 { background: #102e26; border: 1.5px solid #10b981; }
+    .cell.fixed { color: #ffffff; opacity: 0.92; cursor: default; }
+    .cell.selected { box-shadow: inset 0 0 0 3px #ffffff; transform: scale(0.96); }
+    .cell.error { background: #5c1026 !important; border-color: #ff2a6d !important; color: #ff6b9d !important; }
+    .cell.hint-glow { background: #4a3b00 !important; border: 2.5px solid #ffd700 !important; box-shadow: 0 0 14px #ffd700; }
+    .num-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 300px; margin-top: 16px; }
+    .num-btn { background: #161b2e; border: 1.5px solid #00f3ff; color: #00f3ff; padding: 12px 0; border-radius: 12px; font-size: 20px; font-weight: 800; cursor: pointer; }
+    .num-btn.hint-num { background: #ffd700; color: #050811; border-color: #fff; animation: pulse 0.8s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.07); } }
+    .hint-btn { width: 100%; max-width: 300px; margin-top: 12px; padding: 11px; border: none; border-radius: 12px; background: linear-gradient(135deg, #ffd700, #ff9900); color: #050811; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.92); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
     .modal.active { display: flex; }
-    .modal-box { background: #161b2e; border: 1.5px solid #00ffaa; border-radius: 18px; padding: 22px; width: 100%; max-width: 330px; text-align: center; }
+    .modal-box { background: #161b2e; border: 1.5px solid #00f3ff; border-radius: 18px; padding: 22px; width: 100%; max-width: 330px; text-align: center; }
     .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
   </style>
 </head>
 <body>
   <div class="top-bar">
     <a href="index.html" class="home-btn">🏠 Home</a>
-    <div style="font-weight:800; color:#00ffaa;">🧩 SUDOKU 6x6</div>
+    <div class="timer-pill">⏱️ <span id="timer-txt">01:30</span></div>
     <div class="wallet-pill">🪙 <span id="pts">0</span></div>
   </div>
 
   <div class="main">
-    <div class="hint-text">દરેક આડી અને ઊભી લાઈનમાં ૧ થી ૬ અંક એક જ વાર આવવા જોઈએ.</div>
+    <div class="lvl-title" id="lvl-label">SUDOKU LEVEL 1</div>
+    <div class="rule-txt">દરેક આડી લાઈન, ઊભી લાઈન અને ૪ રંગીન બોક્સમાં ૧ થી ૪ અંક એક જ વાર મૂકો.</div>
+    <div class="status-msg" id="status-msg">ખાલી ખાનું પસંદ કરીને અંક દબાવો</div>
     <div class="grid" id="grid"></div>
     <div class="num-pad" id="pad"></div>
+    <button class="hint-btn" onclick="useHint()">💡 Hint લો (Ad જુઓ અને સાચો અંક જાણો)</button>
   </div>
 
   <div class="modal" id="win-modal">
     <div class="modal-box">
-      <h2 style="color:#00ffaa; margin-bottom:8px;">🎉 શાબાશ!</h2>
+      <h2 style="color:#00e676; margin-bottom:8px;">🎉 લેવલ પૂર્ણ!</h2>
       <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:14px;"></p>
-      <button class="btn" style="background:linear-gradient(135deg,#00ffaa,#00b248); color:#050811;" onclick="newGame()">નવી ગેમ રમો ➔</button>
+      <button class="btn" style="background:linear-gradient(135deg,#00f3ff,#0077ff); color:#050811;" onclick="nextLevel()">આગળનું લેવલ ➔</button>
       <a href="index.html" class="btn" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 હોમ પર જાઓ</a>
     </div>
   </div>
 
+  <div class="modal" id="timeout-modal">
+    <div class="modal-box" style="border-color:#ff2a6d;">
+      <h2 style="color:#ff2a6d; margin-bottom:8px;">⌛ સમય પૂરો થયો!</h2>
+      <p style="color:#b0b8d1; font-size:14px; margin-bottom:14px;">લેવલ પૂરું કરવા માટે વધુ સમય જોઈએ છે?</p>
+      <button class="btn" style="background:linear-gradient(135deg,#ff9900,#ff2a6d); color:#fff;" onclick="addExtraTime()">🎬 Ad જુઓ (+45 Sec મેળવો)</button>
+      <button class="btn" style="background:rgba(255,255,255,0.1); color:#fff;" onclick="startLevel()">🔄 ફરીથી રમો</button>
+    </div>
+  </div>
   <script src="ads.js"></script>
   <script>
     let points = parseInt(localStorage.getItem('na_points')) || 0;
-    let gamesWon = 0, solution = [], board = [], fixed = [], selectedIdx = -1;
+    let level = parseInt(localStorage.getItem('na_sudoku_lvl')) || 1;
+    let solution = [], board = [], fixed = [], selectedIdx = -1;
+    let hintCell = -1, hintDigit = -1;
+    let timeLeft = 90, timerInterval = null, isPlaying = false;
 
-    function newGame() {
+    function getBoxIndex(idx) {
+      const r = Math.floor(idx / 4);
+      const c = idx % 4;
+      return (r < 2 ? 0 : 2) + (c < 2 ? 0 : 1);
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(timeLeft / 60);
+      const s = timeLeft % 60;
+      document.getElementById('timer-txt').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      isPlaying = true;
+      timerInterval = setInterval(function() {
+        if (!isPlaying) return;
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          isPlaying = false;
+          clearInterval(timerInterval);
+          document.getElementById('timeout-modal').classList.add('active');
+        }
+      }, 1000);
+    }
+
+    function addExtraTime() {
+      const done = function() {
+        document.getElementById('timeout-modal').classList.remove('active');
+        timeLeft = 45;
+        updateTimerUI();
+        startTimer();
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(done); else done();
+    }
+
+    function startLevel() {
       document.getElementById('win-modal').classList.remove('active');
+      document.getElementById('timeout-modal').classList.remove('active');
       document.getElementById('pts').textContent = points;
+      document.getElementById('lvl-label').textContent = 'SUDOKU LEVEL ' + level;
+      document.getElementById('status-msg').style.color = '#ffd700';
+      document.getElementById('status-msg').textContent = 'ખાલી ખાનું પસંદ કરીને અંક દબાવો';
+
       selectedIdx = -1;
+      hintCell = -1;
+      hintDigit = -1;
 
-            const base = [
-        new Array(1, 2, 3, 4, 5, 6),
-        new Array(4, 5, 6, 1, 2, 3),
-        new Array(2, 3, 1, 5, 6, 4),
-        new Array(5, 6, 4, 2, 3, 1),
-        new Array(3, 1, 2, 6, 4, 5),
-        new Array(6, 4, 5, 3, 1, 2)
+      const base = [
+        [1, 2, 3, 4],
+        [3, 4, 1, 2],
+        [2, 1, 4, 3],
+        [4, 3, 2, 1]
       ];
-
-      const map = [1,2,3,4,5,6].sort(() => Math.random() - 0.5);
+      const map = [1, 2, 3, 4].sort(function() { return Math.random() - 0.5; });
       solution = [];
-      for (let r = 0; r < 6; r++) {
-        for (let c = 0; c < 6; c++) {
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
           solution.push(map[base[r][c] - 1]);
         }
       }
 
-      board = [...solution];
-      fixed = new Array(36).fill(true);
-      let blanks = 14;
+      board = solution.slice();
+      fixed = new Array(16).fill(true);
+      let blanks = Math.min(6 + Math.floor(level / 2), 11);
       while (blanks > 0) {
-        let idx = Math.floor(Math.random() * 36);
+        let idx = Math.floor(Math.random() * 16);
         if (board[idx] !== 0) {
           board[idx] = 0;
           fixed[idx] = false;
           blanks--;
         }
       }
+
+      timeLeft = Math.max(95 - (level * 4), 45);
+      updateTimerUI();
       render();
+      startTimer();
     }
 
     function render() {
       const g = document.getElementById('grid');
       g.innerHTML = '';
-      for (let i = 0; i < 36; i++) {
+      for (let i = 0; i < 16; i++) {
         const div = document.createElement('div');
-        div.className = 'cell' + (fixed[i] ? ' fixed' : '') + (i === selectedIdx ? ' selected' : '');
+        const boxId = getBoxIndex(i);
+        div.className = 'cell box-' + boxId + (fixed[i] ? ' fixed' : '') + (i === selectedIdx ? ' selected' : '') + (i === hintCell ? ' hint-glow' : '');
         if (board[i] !== 0) {
           div.textContent = board[i];
-          if (!fixed[i] && board[i] !== solution[i]) div.classList.add('error');
+          if (!fixed[i] && board[i] !== solution[i]) {
+            div.classList.add('error');
+          }
         }
-        div.onclick = () => { if (!fixed[i]) { selectedIdx = i; render(); } };
+        div.onclick = function() {
+          if (!fixed[i] && isPlaying) {
+            selectedIdx = i;
+            render();
+          }
+        };
         g.appendChild(div);
+      }
+
+      const pad = document.getElementById('pad');
+      pad.innerHTML = '';
+      for (let n = 1; n <= 4; n++) {
+        const b = document.createElement('button');
+        b.className = 'num-btn' + (n === hintDigit ? ' hint-num' : '');
+        b.textContent = n;
+        b.onclick = function() { inputNum(n); };
+        pad.appendChild(b);
       }
     }
 
     function inputNum(n) {
-      if (selectedIdx === -1 || fixed[selectedIdx]) return;
+      if (!isPlaying) return;
+      if (selectedIdx === -1 || fixed[selectedIdx]) {
+        document.getElementById('status-msg').style.color = '#ff6b9d';
+        document.getElementById('status-msg').textContent = '⚠️ પહેલા કોઈ ખાલી ખાના પર ટચ કરો!';
+        return;
+      }
       board[selectedIdx] = n;
+      if (selectedIdx === hintCell && n === hintDigit) {
+        hintCell = -1;
+        hintDigit = -1;
+      }
+
+      const msgEl = document.getElementById('status-msg');
+      if (n !== solution[selectedIdx]) {
+        msgEl.style.color = '#ff6b9d';
+        msgEl.textContent = '❌ ખોટો અંક! લાલ ખાનામાં બીજો અંક મૂકો.';
+      } else {
+        msgEl.style.color = '#00e676';
+        msgEl.textContent = '✅ સરસ! સાચો અંક મૂક્યો.';
+      }
+
       render();
-      if (board.every((v, i) => v === solution[i])) {
-        gamesWon++;
-        points += 25;
-        localStorage.setItem('na_points', points);
-        document.getElementById('pts').textContent = points;
-        document.getElementById('win-msg').innerHTML = 'તમને <strong>+25 Points</strong> મળ્યા!<br>વોલેટ: <strong>' + points + ' / 1000</strong>';
-        if (gamesWon % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
-        document.getElementById('win-modal').classList.add('active');
+
+      const allFilled = board.every(function(v) { return v !== 0; });
+      if (allFilled) {
+        const allCorrect = board.every(function(v, i) { return v === solution[i]; });
+        if (allCorrect) {
+          isPlaying = false;
+          clearInterval(timerInterval);
+          points += 25;
+          localStorage.setItem('na_points', points);
+          document.getElementById('pts').textContent = points;
+          document.getElementById('win-msg').innerHTML = 'તમને <strong>+25 Points</strong> મળ્યા!<br>કુલ વોલેટ: <strong>' + points + ' / 1000</strong>';
+          if (typeof showInterstitialAd === 'function') showInterstitialAd();
+          document.getElementById('win-modal').classList.add('active');
+        } else {
+          msgEl.style.color = '#ff2a6d';
+          msgEl.textContent = '⚠️ બધા ખાના ભરાયા છે, પણ લાલ રંગના ખોટા અંક સુધારો!';
+        }
       }
     }
 
-    const pad = document.getElementById('pad');
-    for (let n = 1; n <= 6; n++) {
-      const b = document.createElement('button');
-      b.className = 'num-btn';
-      b.textContent = n;
-      b.onclick = () => inputNum(n);
-      pad.appendChild(b);
+    function useHint() {
+      if (!isPlaying) return;
+      let target = -1;
+      for (let i = 0; i < 16; i++) {
+        if (!fixed[i] && board[i] !== solution[i]) {
+          target = i;
+          break;
+        }
+      }
+      if (target === -1) return;
+
+      const applyHint = function() {
+        selectedIdx = target;
+        hintCell = target;
+        hintDigit = solution[target];
+        const msgEl = document.getElementById('status-msg');
+        msgEl.style.color = '#ffd700';
+        msgEl.textContent = '💡 પીળા ખાનામાં સાચો અંક [' + hintDigit + '] દબાવો!';
+        render();
+      };
+
+      if (typeof showRewardedAd === 'function') showRewardedAd(applyHint); else applyHint();
     }
 
-    newGame();
+    function nextLevel() {
+      level++;
+      localStorage.setItem('na_sudoku_lvl', level);
+      startLevel();
+    }
+
+    startLevel();
   </script>
 </body>
 </html>
