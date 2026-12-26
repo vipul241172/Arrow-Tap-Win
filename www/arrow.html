@@ -146,7 +146,6 @@
             }
             if (hit) {
               gameState = 'GAMEOVER';
-              if (level % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
               document.getElementById('gameover-modal').classList.add('active');
             } else {
               attachedArrows.push(imp);
