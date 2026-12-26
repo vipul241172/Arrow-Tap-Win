@@ -151,12 +151,14 @@
       }
     }
 
-    function watchBonusAd() {
-          function addDummyPts() {
-      points += 1000;
+        function addDummyPts() {
+      points = points + 1000;
       localStorage.setItem('na_points', points);
       refreshUI();
+      alert('✅ વોલેટમાં +1000 Points ઉમેરાઈ ગયા છે! હવે ઉપર Withdraw બટન દબાવો.');
     }
+
+    function watchBonusAd() {
       const reward = function() {
         points += 15;
         localStorage.setItem('na_points', points);
@@ -169,6 +171,7 @@
       };
       if (typeof showRewardedAd === 'function') showRewardedAd(reward); else reward();
     }
+
 
     function openWallet() {
       refreshUI();
