@@ -22,7 +22,7 @@ jobs:
           npm install @capacitor/assets --save-dev
           npx cap add android
           npx capacitor-assets generate --android
-          sed -i 's/<\/application>/<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"\/><\/application>/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<\/application>/<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-9564082295690018~7225274810"\/><\/application>/' android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: Build Debug APK
         run: |
