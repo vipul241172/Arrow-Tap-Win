@@ -1,7 +1,7 @@
 const AD_CONFIG = {
-  bannerId: 'ca-app-pub-3940256099942544/6300978111',
-  interstitialId: 'ca-app-pub-3940256099942544/1033173712',
-  rewardedId: 'ca-app-pub-3940256099942544/5224354917'
+  bannerId: 'ca-app-pub-9564082295690018/9468294771',
+  interstitialId: 'ca-app-pub-9564082295690018/6211576041',
+  rewardedId: 'ca-app-pub-9564082295690018/1398233069'
 };
 
 let interstitialReady = false;
