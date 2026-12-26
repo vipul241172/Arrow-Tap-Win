@@ -127,11 +127,13 @@
       hintCell = -1;
       hintDigit = -1;
 
-      const base = [,
- ,
- ,
-        [4, 3, 2, 1]
+            const base = [
+        new Array(1, 2, 3, 4),
+        new Array(3, 4, 1, 2),
+        new Array(2, 1, 4, 3),
+        new Array(4, 3, 2, 1)
       ];
+
       const map = [1, 2, 3, 4].sort(function() { return Math.random() - 0.5; });
       solution = [];
       for (let r = 0; r < 4; r++) {
