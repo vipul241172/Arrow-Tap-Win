@@ -46,6 +46,7 @@
     <div class="progress-bg"><div class="progress-fill" id="prog-bar"></div></div>
     <button id="w-btn" class="btn btn-withdraw" onclick="openWallet()">Withdraw ₹2 (1000 Pts જરૂરી)</button>
     <button class="btn btn-video" onclick="watchBonusAd()">🎬 Watch Video & Get +15 Pts</button>
+        <button id="test-pts-btn" class="btn btn-secondary" style="border: 1px dashed #ffd700; color: #ffd700;" onclick="addDummyPts()">🛠️ [Test] +1000 Pts ઉમેરો (ઈમેલ ચેક કરવા)</button>
   </div>
 
   <div class="section-title">તમારી મનપસંદ ગેમ પસંદ કરો:</div>
@@ -144,6 +145,11 @@
     }
 
     function watchBonusAd() {
+          function addDummyPts() {
+      points += 1000;
+      localStorage.setItem('na_points', points);
+      refreshUI();
+    }
       const reward = function() {
         points += 15;
         localStorage.setItem('na_points', points);
