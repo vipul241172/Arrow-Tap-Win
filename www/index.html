@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -42,18 +42,18 @@
   </div>
 
   <div class="wallet-banner">
-    <div style="font-size: 14px; color: #ffd700; font-weight: 700;">કોમન રિવોર્ડ વોલેટ (1000 Pts = ₹2)</div>
+    <div style="font-size: 14px; color: #ffd700; font-weight: 700;">Unified Reward Wallet (1000 Pts = ₹2)</div>
     <div class="progress-bg"><div class="progress-fill" id="prog-bar"></div></div>
-    <button id="w-btn" class="btn btn-withdraw" onclick="openWallet()">Withdraw ₹2 (1000 Pts જરૂરી)</button>
+    <button id="w-btn" class="btn btn-withdraw" onclick="openWallet()">Redeem ₹2 (1000 Pts Required)</button>
     <button class="btn btn-video" onclick="watchBonusAd()">🎬 Watch Video & Get +15 Pts</button>
-         </div>
+  </div>
 
-  <div class="section-title">તમારી મનપસંદ ગેમ પસંદ કરો:</div>
+  <div class="section-title">Choose Your Favorite Game:</div>
 
   <a href="arrow.html" class="game-card">
     <div class="game-info">
       <h3>🎯 Neon Arrow</h3>
-      <p>ચક્ર પર નિશાન લગાવો • +10 to 12 Pts / Level</p>
+      <p>Shoot arrows into the spinning core • +10 to 12 Pts</p>
     </div>
     <div class="play-tag">PLAY</div>
   </a>
@@ -61,7 +61,7 @@
   <a href="sudoku.html" class="game-card" style="border-color: rgba(0,255,170,0.35);">
     <div class="game-info">
       <h3 style="color:#00ffaa;">🧩 Mind Sudoku (4x4)</h3>
-      <p>બુદ્ધિ અને લોજિકની ગેમ • +12 Pts / Win</p>
+      <p>Fast-paced logic number puzzle • +12 Pts / Win</p>
     </div>
     <div class="play-tag" style="background: linear-gradient(135deg, #00ffaa, #00b248);">PLAY</div>
   </a>
@@ -69,49 +69,48 @@
   <a href="memory.html" class="game-card" style="border-color: rgba(255,42,109,0.35);">
     <div class="game-info">
       <h3 style="color:#ff9900;">🧠 Brain Matrix</h3>
-      <p>યાદશક્તિ અને પેટર્ન ચેલેન્જ • +10 Pts / Win</p>
+      <p>Test your visual memory pattern • +10 Pts / Win</p>
     </div>
     <div class="play-tag" style="background: linear-gradient(135deg, #ff9900, #ff2a6d); color:#fff;">PLAY</div>
   </a>
+
   <a href="maze.html" class="game-card" style="border-color: rgba(184,41,255,0.4);">
     <div class="game-info">
-      <h3 style="color:#d966ff;">🐍 Neon Arrow Escape</h3>
-      <p>તીરનો રસ્તો શોધી બહાર કાઢો • +12 Pts / Level</p>
+      <h3 style="color:#d966ff;">🐍 Neon Arrow Rescue</h3>
+      <p>Untangle arrows & rescue trapped items • +12 Pts</p>
     </div>
     <div class="play-tag" style="background: linear-gradient(135deg, #b829ff, #ff2a6d); color:#fff;">PLAY</div>
   </a>
 
   <div class="modal" id="wallet-modal">
     <div class="modal-box">
-      <h3 id="modal-heading" style="color:#ffd700; text-align:center; margin-bottom:8px;">💰 વિથડ્રોલ (QR Code)</h3>
+      <h3 id="modal-heading" style="color:#ffd700; text-align:center; margin-bottom:8px;">💰 Redeem Reward (QR Code)</h3>
       <p style="font-size:13px; color:#b0b8d1; text-align:center; margin-bottom:12px;">
-        કુલ બેલેન્સ: <strong id="pts-modal" style="color:#fff;">0</strong> Points (<strong id="rupee-val" style="color:#00e676;">₹0</strong>)
+        Total Balance: <strong id="pts-modal" style="color:#fff;">0</strong> Points (<strong id="rupee-val" style="color:#00e676;">₹0</strong>)
       </p>
-                <div id="w-form" style="display:none;">
+      <div id="w-form" style="display:none;">
         <div class="form-group">
-          <label>તમારું નામ (Player Name):</label>
-          <input type="text" id="p-name" placeholder="તમારું પૂરું નામ લખો" />
+          <label>Your Full Name:</label>
+          <input type="text" id="p-name" placeholder="Enter your name" />
         </div>
         <div class="form-group">
-          <label>તમારા મોબાઈલમાંથી Payment QR Code અપલોડ કરો:</label>
+          <label>Upload Payment QR Code Image:</label>
           <input type="file" id="qr-file" accept="image/*" onchange="previewQR(event)" />
           <img id="qr-preview" />
         </div>
-        <button type="button" id="submit-btn" class="btn btn-primary" onclick="sendGoogleWithdraw()">📩 વિથડ્રોલ રિક્વેસ્ટ મોકલો</button>
+        <button type="button" id="submit-btn" class="btn btn-primary" onclick="sendGoogleWithdraw()">📩 Submit Redemption Request</button>
       </div>
-
-
       <p id="w-msg" style="color:#ff6b9d; font-size:13px; text-align:center; display:none;">
-        વિથડ્રોલ કરવા માટે ઓછામાં ઓછા 1000 પોઈન્ટ્સ પૂરા કરો!
+        Collect at least 1,000 Points to redeem your reward!
       </p>
       <div id="status-txt"></div>
-      <button class="btn btn-secondary" onclick="closeWallet()">બંધ કરો</button>
+      <button class="btn btn-secondary" onclick="closeWallet()">Close</button>
     </div>
   </div>
 
   <script src="ads.js"></script>
   <script>
-    const FORMSUBMIT_URL = "https://formsubmit.co";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzetUfTH2UkBdM9Ld6qKXPvfh4H-SAr8IhKiREnfnaHHIo43gBypRKtFEoMBlKOSuV7yQ/exec";
     let points = parseInt(localStorage.getItem('na_points')) || 0;
 
     function getClaimable() {
@@ -135,18 +134,11 @@
       const btn = document.getElementById('w-btn');
       if (claim.units >= 1) {
         btn.classList.add('ready');
-        btn.textContent = '✅ Withdraw ₹' + claim.rupees + ' Now! (' + claim.ptsToDeduct + ' Pts)';
+        btn.textContent = '✅ Redeem ₹' + claim.rupees + ' Now! (' + claim.ptsToDeduct + ' Pts)';
       } else {
         btn.classList.remove('ready');
-        btn.textContent = 'Withdraw ₹2 (હજુ ' + (1000 - points) + ' Pts બાકી)';
+        btn.textContent = 'Redeem ₹2 (' + (1000 - points) + ' Pts left)';
       }
-    }
-
-        function addDummyPts() {
-      points = points + 1000;
-      localStorage.setItem('na_points', points);
-      refreshUI();
-      alert('✅ વોલેટમાં +1000 Points ઉમેરાઈ ગયા છે! હવે ઉપર Withdraw બટન દબાવો.');
     }
 
     function watchBonusAd() {
@@ -155,14 +147,13 @@
         localStorage.setItem('na_points', points);
         refreshUI();
         const btn = document.querySelector('.btn-video');
-        btn.textContent = '✅ +15 Points ઉમેરાઈ ગયા!';
+        btn.textContent = '✅ +15 Points Added!';
         setTimeout(function() {
           btn.textContent = '🎬 Watch Video & Get +15 Pts';
         }, 2500);
       };
       if (typeof showRewardedAd === 'function') showRewardedAd(reward); else reward();
     }
-
 
     function openWallet() {
       refreshUI();
@@ -171,12 +162,12 @@
       const claim = getClaimable();
 
       if (claim.units >= 1) {
-        document.getElementById('modal-heading').textContent = '💰 Withdraw ₹' + claim.rupees + ' (QR Code)';
-        document.getElementById('submit-btn').textContent = '📩 ₹' + claim.rupees + ' રિક્વેસ્ટ મોકલો';
+        document.getElementById('modal-heading').textContent = '💰 Redeem ₹' + claim.rupees + ' (QR Code)';
+        document.getElementById('submit-btn').textContent = '📩 Submit ₹' + claim.rupees + ' Request';
         document.getElementById('w-form').style.display = 'block';
         document.getElementById('w-msg').style.display = 'none';
       } else {
-        document.getElementById('modal-heading').textContent = '💰 મારું વોલેટ';
+        document.getElementById('modal-heading').textContent = '💰 My Wallet';
         document.getElementById('w-form').style.display = 'none';
         document.getElementById('w-msg').style.display = 'block';
       }
@@ -195,8 +186,6 @@
       };
       r.readAsDataURL(f);
     }
-
-           const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzetUfTH2UkBdM9Ld6qKXPvfh4H-SAr8IhKiREnfnaHHIo43gBypRKtFEoMBlKOSuV7yQ/exec";
 
     function compressQRImage(file) {
       return new Promise(function(resolve) {
@@ -230,12 +219,12 @@
 
       if (!name || !file) {
         statusEl.style.color = '#ff6b9d';
-        statusEl.textContent = '⚠️ કૃપા કરીને નામ લખો અને QR Code ફોટો પસંદ કરો.';
+        statusEl.textContent = '⚠️ Please enter your name and upload a QR Code image.';
         return;
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = '⏳ QR Code મોકલાઈ રહ્યો છે...';
+      submitBtn.textContent = '⏳ Sending QR Code...';
       statusEl.textContent = '';
 
       try {
@@ -260,15 +249,16 @@
         refreshUI();
         document.getElementById('w-form').style.display = 'none';
         statusEl.style.color = '#00e676';
-        statusEl.textContent = '✅ તમારી ₹' + claim.rupees + ' ની રિક્વેસ્ટ અને QR Code સફળતાપૂર્વક મોકલાઈ ગયા છે!';
+        statusEl.textContent = '✅ Your ₹' + claim.rupees + ' redemption request & QR Code have been submitted!';
       } catch (err) {
         statusEl.style.color = '#ff6b9d';
-        statusEl.textContent = '❌ ઈન્ટરનેટ કનેક્શન ચેક કરો અને ફરી પ્રયાસ કરો.';
+        statusEl.textContent = '❌ Network error. Please check your internet and try again.';
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = '📩 વિથડ્રોલ રિક્વેસ્ટ મોકલો';
+        submitBtn.textContent = '📩 Submit Redemption Request';
       }
     }
+
     window.addEventListener('pageshow', refreshUI);
     refreshUI();
   </script>
