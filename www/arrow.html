@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -39,19 +39,19 @@
 
   <div class="modal-overlay" id="win-modal">
     <div class="modal-card">
-      <h2 style="color:#00e676; margin-bottom:8px;">🎉 લેવલ પૂર્ણ!</h2>
+      <h2 style="color:#00e676; margin-bottom:8px;">🎉 Level Complete!</h2>
       <p id="win-details" style="color:#b0b8d1; font-size:14px; margin-bottom:14px;"></p>
-      <button class="btn btn-primary" onclick="nextLevel()">આગળનું લેવલ ➔</button>
-      <a href="index.html" class="btn btn-secondary" style="display:block; text-decoration:none;">🏠 હોમ પર જાઓ</a>
+      <button class="btn btn-primary" onclick="nextLevel()">Next Level ➔</button>
+      <a href="index.html" class="btn btn-secondary" style="display:block; text-decoration:none;">🏠 Back to Home</a>
     </div>
   </div>
 
   <div class="modal-overlay" id="gameover-modal">
     <div class="modal-card">
-      <h2 style="color:#ff2a6d; margin-bottom:8px;">💥 ગેમ ઓવર!</h2>
-      <p style="color:#b0b8d1; font-size:14px; margin-bottom:14px;">તીર બીજા તીર સાથે અથડાઈ ગયું!</p>
-      <button class="btn btn-reward" onclick="revivePlayer()">🎬 Ad જુઓ અને ત્યાંથી જ શરૂ કરો</button>
-      <button class="btn btn-secondary" onclick="initLevel()">ફરીથી પ્રયાસ કરો</button>
+      <h2 style="color:#ff2a6d; margin-bottom:8px;">💥 Game Over!</h2>
+      <p style="color:#b0b8d1; font-size:14px; margin-bottom:14px;">Your arrow collided with another arrow!</p>
+      <button class="btn btn-reward" onclick="revivePlayer()">🎬 Watch Ad & Continue</button>
+      <button class="btn btn-secondary" onclick="initLevel()">Try Again</button>
     </div>
   </div>
 
@@ -155,7 +155,7 @@
                 points += earned;
                 localStorage.setItem('na_points', points);
                 document.getElementById('pts').textContent = points;
-                document.getElementById('win-details').innerHTML = 'તમને <strong>+' + earned + ' Points</strong> મળ્યા!<br>વોલેટ: <strong>' + points + ' / 1000</strong>';
+                document.getElementById('win-details').innerHTML = 'You earned <strong>+' + earned + ' Points</strong>!<br>Wallet: <strong>' + points + ' / 1000</strong>';
                 if (level % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
                 document.getElementById('win-modal').classList.add('active');
               }
