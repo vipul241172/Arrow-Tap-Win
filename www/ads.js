@@ -62,7 +62,7 @@ async function showInterstitialAd() {
 async function showRewardedAd(onRewardCallback) {
   const AdMob = getAdMob();
   if (!AdMob) {
-    setTimeout(onRewardCallback, 1000);
+    setTimeout(onRewardCallback, 800);
     return;
   }
   try {
@@ -71,13 +71,9 @@ async function showRewardedAd(onRewardCallback) {
       isTesting: true
     });
     await AdMob.showRewardVideoAd();
-    onRewardCallback();
+    setTimeout(onRewardCallback, 500);
   } catch (e) {
-    onRewardCallback();
+    setTimeout(onRewardCallback, 500);
   }
 }
-
-document.addEventListener('DOMContentLoaded', function() {
-  setTimeout(initAds, 600);
-});
 
