@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Brain Matrix</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
+    body { background: #090b12; color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 60px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,153,0,0.25); }
+    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 12px; border-radius: 16px; text-decoration: none; font-size: 13px; font-weight: 700; }
+    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+    .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+    #status { font-size: 17px; font-weight: 700; color: #ff9900; margin-bottom: 18px; text-align: center; }
+    .matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 320px; aspect-ratio: 1; }
+    .tile { background: #161b2e; border: 1.5px solid rgba(255,255,255,0.12); border-radius: 12px; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+    .tile.glow { background: #00f3ff; box-shadow: 0 0 18px #00f3ff; border-color: #fff; }
+    .tile.correct { background: #00e676; border-color: #fff; }
+    .tile.wrong { background: #ff2a6d; border-color: #fff; }
+    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.9); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+    .modal.active { display: flex; }
+    .modal-box { background: #161b2e; border: 1.5px solid #ff9900; border-radius: 18px; padding: 22px; width: 100%; max-width: 330px; text-align: center; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="index.html" class="home-btn">🏠 Home</a>
+    <div id="lvl-txt" style="font-weight:800; color:#ff9900;">LEVEL 1</div>
+    <div class="wallet-pill">🪙 <span id="pts">0</span></div>
+  </div>
+
+  <div class="main">
+    <div id="status">ચમકતા ખાના ધ્યાનથી જુઓ...</div>
+    <div class="matrix" id="matrix"></div>
+  </div>
+
+  <div class="modal" id="win-modal">
+    <div class="modal-box">
+      <h2 style="color:#00e676; margin-bottom:8px;">🧠 ગજબ યાદશક્તિ!</h2>
+      <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:14px;"></p>
+      <button class="btn" style="background:linear-gradient(135deg,#ff9900,#ff2a6d); color:#fff;" onclick="nextRound()">આગળનો રાઉન્ડ ➔</button>
+      <a href="index.html" class="btn" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 હોમ પર જાઓ</a>
+    </div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script>
+    let points = parseInt(localStorage.getItem('na_points')) || 0;
+    let round = 1, pattern = [], found = [], canTap = false;
+
+    function startRound() {
+      document.getElementById('win-modal').classList.remove('active');
+      document.getElementById('pts').textContent = points;
+      document.getElementById('lvl-txt').textContent = 'ROUND ' + round;
+      document.getElementById('status').textContent = 'ચમકતા ખાના યાદ રાખો...';
+      canTap = false;
+      pattern = [];
+      found = [];
+
+      const count = Math.min(3 + round, 9);
+      while (pattern.length < count) {
+        let r = Math.floor(Math.random() * 16);
+        if (!pattern.includes(r)) pattern.push(r);
+      }
+
+      const m = document.getElementById('matrix');
+      m.innerHTML = '';
+      for (let i = 0; i < 16; i++) {
+        const t = document.createElement('div');
+        t.className = 'tile' + (pattern.includes(i) ? ' glow' : '');
+        t.dataset.idx = i;
+        t.onclick = () => tapTile(t, i);
+        m.appendChild(t);
+      }
+
+      setTimeout(() => {
+        document.querySelectorAll('.tile').forEach(el => el.classList.remove('glow'));
+        document.getElementById('status').textContent = 'હવે તે જ ખાના પર TAP કરો!';
+        canTap = true;
+      }, 1400);
+    }
+
+    function tapTile(el, idx) {
+      if (!canTap || found.includes(idx)) return;
+      if (pattern.includes(idx)) {
+        el.classList.add('correct');
+        found.push(idx);
+        if (found.length === pattern.length) {
+          canTap = false;
+          points += 20;
+          localStorage.setItem('na_points', points);
+          document.getElementById('pts').textContent = points;
+          document.getElementById('win-msg').innerHTML = 'તમને <strong>+20 Points</strong> મળ્યા!<br>વોલેટ: <strong>' + points + ' / 1000</strong>';
+          if (round % 3 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
+          document.getElementById('win-modal').classList.add('active');
+        }
+      } else {
+        canTap = false;
+        el.classList.add('wrong');
+        document.getElementById('status').textContent = 'ખોટું ખાનું! ફરી પ્રયાસ કરો...';
+        setTimeout(startRound, 1000);
+      }
+    }
+
+    function nextRound() { round++; startRound(); }
+    startRound();
+  </script>
+</body>
+</html>
