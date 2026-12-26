@@ -485,14 +485,16 @@
         const ox = d.dc * dist;
         const oy = d.dr * dist;
 
-        ctx.save();
+                ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.lineWidth = Math.max(4, CELL * 0.18);
         const isHint = (a.id === hintId);
-        ctx.strokeStyle = isHint ? '#ffffff' : a.color;
-        ctx.shadowColor = isHint ? '#ffd700' : a.color;
-        ctx.shadowBlur = isHint ? 20 : 10;
+        const flash = isHint ? (Math.sin(tick * 4) > 0) : false;
+
+        ctx.lineWidth = isHint ? Math.max(6, CELL * 0.25) : Math.max(4, CELL * 0.18);
+        ctx.strokeStyle = isHint ? (flash ? '#ffffff' : '#ffd700') : a.color;
+        ctx.shadowColor = isHint ? (flash ? '#ffffff' : '#ff9900') : a.color;
+        ctx.shadowBlur = isHint ? (flash ? 28 : 14) : 10;
 
         ctx.beginPath();
         a.cells.forEach(function(cell, idx) {
@@ -506,15 +508,16 @@
         const hx = (head.c + 0.5) * CELL + ox + d.dc * (CELL * 0.25);
         const hy = (head.r + 0.5) * CELL + oy + d.dr * (CELL * 0.25);
         const ang = Math.atan2(d.dr, d.dc);
-        const hs = CELL * 0.23;
+        const hs = isHint ? (CELL * 0.28) : (CELL * 0.23);
 
-        ctx.fillStyle = isHint ? '#ffffff' : a.color;
+        ctx.fillStyle = isHint ? (flash ? '#ffffff' : '#ffd700') : a.color;
         ctx.beginPath();
         ctx.moveTo(hx + Math.cos(ang) * hs, hy + Math.sin(ang) * hs);
         ctx.lineTo(hx + Math.cos(ang + 2.5) * hs, hy + Math.sin(ang + 2.5) * hs);
         ctx.lineTo(hx + Math.cos(ang - 2.5) * hs, hy + Math.sin(ang - 2.5) * hs);
         ctx.closePath();
         ctx.fill();
+
 
         if (a.locked) {
           ctx.shadowBlur = 0;
