@@ -26,7 +26,7 @@
 <body>
   <div class="top-bar">
     <a href="index.html" class="home-btn">🏠 Home</a>
-    <div id="lvl-txt" style="font-weight:800; color:#ff9900;">LEVEL 1</div>
+    <div id="lvl-txt" style="font-weight:800; color:#ff9900;">ROUND 1</div>
     <div class="wallet-pill">🪙 <span id="pts">0</span></div>
   </div>
 
@@ -47,7 +47,10 @@
   <script src="ads.js"></script>
   <script>
     let points = parseInt(localStorage.getItem('na_points')) || 0;
-    let round = 1, pattern = [], found = [], canTap = false;
+    let round = 1;
+    let pattern = [];
+    let found = [];
+    let canTap = false;
 
     function startRound() {
       document.getElementById('win-modal').classList.remove('active');
@@ -69,13 +72,14 @@
       for (let i = 0; i < 16; i++) {
         const t = document.createElement('div');
         t.className = 'tile' + (pattern.includes(i) ? ' glow' : '');
-        t.dataset.idx = i;
-        t.onclick = () => tapTile(t, i);
+        t.onclick = function() { tapTile(t, i); };
         m.appendChild(t);
       }
 
-      setTimeout(() => {
-        document.querySelectorAll('.tile').forEach(el => el.classList.remove('glow'));
+      setTimeout(function() {
+        document.querySelectorAll('.tile').forEach(function(el) {
+          el.classList.remove('glow');
+        });
         document.getElementById('status').textContent = 'હવે તે જ ખાના પર TAP કરો!';
         canTap = true;
       }, 1400);
@@ -88,11 +92,11 @@
         found.push(idx);
         if (found.length === pattern.length) {
           canTap = false;
-          points += 20;
+          points += 10;
           localStorage.setItem('na_points', points);
           document.getElementById('pts').textContent = points;
-          document.getElementById('win-msg').innerHTML = 'તમને <strong>+20 Points</strong> મળ્યા!<br>વોલેટ: <strong>' + points + ' / 1000</strong>';
-          if (round % 3 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
+          document.getElementById('win-msg').innerHTML = 'તમને <strong>+10 Points</strong> મળ્યા!<br>વોલેટ: <strong>' + points + ' / 1000</strong>';
+          if (round % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
           document.getElementById('win-modal').classList.add('active');
         }
       } else {
@@ -103,7 +107,11 @@
       }
     }
 
-    function nextRound() { round++; startRound(); }
+    function nextRound() {
+      round++;
+      startRound();
+    }
+
     startRound();
   </script>
 </body>
