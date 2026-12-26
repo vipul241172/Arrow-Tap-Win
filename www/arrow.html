@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Arrow</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; touch-action: manipulation; font-family: 'Segoe UI', sans-serif; }
+    body { background: radial-gradient(circle at center, #141829 0%, #090b12 100%); color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 56px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(0,243,255,0.15); }
+    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 12px; border-radius: 16px; text-decoration: none; font-size: 13px; font-weight: 700; }
+    .level-badge { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; font-weight: 800; padding: 6px 14px; border-radius: 20px; font-size: 14px; }
+    .level-badge.boss { background: linear-gradient(135deg, #ff2a6d, #ff9900); color: #fff; }
+    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+    #game-container { position: relative; flex: 1; width: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .combo-toast { position: absolute; top: 14px; font-size: 18px; font-weight: 900; color: #00ffaa; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+    .combo-toast.show { opacity: 1; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(5,7,15,0.9); display: none; justify-content: center; align-items: center; z-index: 100; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-card { background: #161b2e; border: 1.5px solid #00f3ff; border-radius: 18px; padding: 22px; width: 100%; max-width: 340px; text-align: center; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .btn-primary { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; }
+    .btn-reward { background: linear-gradient(135deg, #ff9900, #ff2a6d); color: #fff; }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="index.html" class="home-btn">🏠 Home</a>
+    <div id="level-badge" class="level-badge">LEVEL 1</div>
+    <div class="wallet-pill">🪙 <span id="pts">0</span></div>
+  </div>
+
+  <div id="game-container">
+    <div id="combo-toast" class="combo-toast">COMBO! 🔥</div>
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <div class="modal-overlay" id="win-modal">
+    <div class="modal-card">
+      <h2 style="color:#00e676; margin-bottom:8px;">🎉 લેવલ પૂર્ણ!</h2>
+      <p id="win-details" style="color:#b0b8d1; font-size:14px; margin-bottom:14px;"></p>
+      <button class="btn btn-primary" onclick="nextLevel()">આગળનું લેવલ ➔</button>
+      <a href="index.html" class="btn btn-secondary" style="display:block; text-decoration:none;">🏠 હોમ પર જાઓ</a>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="gameover-modal">
+    <div class="modal-card">
+      <h2 style="color:#ff2a6d; margin-bottom:8px;">💥 ગેમ ઓવર!</h2>
+      <p style="color:#b0b8d1; font-size:14px; margin-bottom:14px;">તીર બીજા તીર સાથે અથડાઈ ગયું!</p>
+      <button class="btn btn-reward" onclick="revivePlayer()">🎬 Ad જુઓ અને ફરી રમો</button>
+      <button class="btn btn-secondary" onclick="initLevel()">ફરીથી પ્રયાસ કરો</button>
+    </div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script>
+    let level = parseInt(localStorage.getItem('na_arrow_lvl')) || 1;
+    let points = parseInt(localStorage.getItem('na_points')) || 0;
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = 360, height = 560, centerX = 180, centerY = 195;
+
+    function resizeCanvas() {
+      const c = document.getElementById('game-container');
+      width = canvas.width = c.clientWidth || window.innerWidth;
+      height = canvas.height = c.clientHeight || (window.innerHeight - 110);
+      centerX = width / 2;
+      centerY = height * 0.35;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    const CORE_RADIUS = 50, ARROW_LENGTH = 85, HIT_THRESHOLD = 0.13;
+    let attachedArrows = [], flyingArrows = [], coreAngle = 0, baseSpeed = 0.025, currentSpeed = 0.025;
+    let arrowsRemaining = 6, gameState = 'PLAYING', lastShotTime = 0, comboCount = 0, timeTick = 0;
+
+    function isBoss(l) { return l % 5 === 0; }
+    function getColor() {
+      if (isBoss(level)) return '#ff2a6d';
+      const cols = ['#00f3ff', '#00ffaa', '#b829ff', '#ffbe0b', '#3a86ff'];
+      return cols[(level - 1) % cols.length];
+    }
+    function initLevel() {
+      document.getElementById('gameover-modal').classList.remove('active');
+      resizeCanvas();
+      gameState = 'PLAYING';
+      attachedArrows = [];
+      flyingArrows = [];
+      comboCount = 0;
+      timeTick = 0;
+
+      const boss = isBoss(level);
+      arrowsRemaining = Math.min(5 + Math.floor(level * 0.9) + (boss ? 3 : 0), 18);
+      const pre = level === 1 ? 0 : Math.min(1 + Math.floor(level / 3), 5);
+      for (let i = 0; i < pre; i++) attachedArrows.push((Math.PI * 2 / pre) * i);
+
+      baseSpeed = Math.min(0.024 + level * 0.0022, 0.065);
+      const badge = document.getElementById('level-badge');
+      badge.textContent = boss ? '🔥 BOSS ' + level + ' (2X)' : 'LEVEL ' + level;
+      badge.className = boss ? 'level-badge boss' : 'level-badge';
+      document.getElementById('pts').textContent = points;
+    }
+
+    canvas.addEventListener('pointerdown', function(e) {
+      e.preventDefault();
+      if (gameState !== 'PLAYING' || arrowsRemaining <= 0) return;
+      const now = Date.now();
+      if (now - lastShotTime < 1100) {
+        comboCount++;
+        const t = document.getElementById('combo-toast');
+        t.textContent = 'COMBO x' + comboCount + '! 🔥';
+        t.classList.add('show');
+        clearTimeout(t.tm);
+        t.tm = setTimeout(function() { t.classList.remove('show'); }, 800);
+      } else { comboCount = 1; }
+      lastShotTime = now;
+      arrowsRemaining--;
+      flyingArrows.push({ y: height - 95 });
+    });
+
+    function norm(a) { a = a % (Math.PI * 2); return a < 0 ? a + Math.PI * 2 : a; }
+    function diff(a, b) { let d = Math.abs(norm(a) - norm(b)); return d > Math.PI ? Math.PI * 2 - d : d; }
+
+    function update() {
+      timeTick += 0.03;
+      if (gameState === 'PLAYING') {
+        if (level === 1) currentSpeed = baseSpeed;
+        else if (isBoss(level)) currentSpeed = baseSpeed * Math.sin(timeTick * 0.85) * 1.45;
+        else if (level % 3 === 0) currentSpeed = Math.sin(timeTick * 0.6) > -0.3 ? baseSpeed : -baseSpeed * 0.9;
+        else currentSpeed = baseSpeed * (1 + 0.45 * Math.sin(timeTick * 1.2));
+
+        coreAngle = norm(coreAngle + currentSpeed);
+        const hitY = centerY + CORE_RADIUS + ARROW_LENGTH;
+
+        for (let i = flyingArrows.length - 1; i >= 0; i--) {
+          flyingArrows[i].y -= 34;
+          if (flyingArrows[i].y <= hitY) {
+            flyingArrows.splice(i, 1);
+            const imp = norm(Math.PI / 2 - coreAngle);
+            let hit = false;
+            for (let j = 0; j < attachedArrows.length; j++) {
+              if (diff(imp, attachedArrows[j]) < HIT_THRESHOLD) { hit = true; break; }
+            }
+            if (hit) {
+              gameState = 'GAMEOVER';
+              if (level % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
+              document.getElementById('gameover-modal').classList.add('active');
+            } else {
+              attachedArrows.push(imp);
+              if (arrowsRemaining === 0 && flyingArrows.length === 0) {
+                gameState = 'WIN';
+                const earned = (20 + Math.min(comboCount * 2, 12)) * (isBoss(level) ? 2 : 1);
+                points += earned;
+                localStorage.setItem('na_points', points);
+                document.getElementById('pts').textContent = points;
+                document.getElementById('win-details').innerHTML = 'તમને <strong>+' + earned + ' Points</strong> મળ્યા!<br>વોલેટ: <strong>' + points + ' / 1000</strong>';
+                if (level % 3 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
+                document.getElementById('win-modal').classList.add('active');
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function nextLevel() {
+      document.getElementById('win-modal').classList.remove('active');
+      level++;
+      localStorage.setItem('na_arrow_lvl', level);
+      initLevel();
+    }
+
+    function revivePlayer() {
+      const done = function() {
+        document.getElementById('gameover-modal').classList.remove('active');
+        arrowsRemaining += 1;
+        gameState = 'PLAYING';
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(done); else done();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      const col = getColor();
+      for (let i = 0; i < attachedArrows.length; i++) {
+        const a = coreAngle + attachedArrows[i];
+        ctx.strokeStyle = col; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(centerX + Math.cos(a) * CORE_RADIUS, centerY + Math.sin(a) * CORE_RADIUS);
+        ctx.lineTo(centerX + Math.cos(a) * (CORE_RADIUS + ARROW_LENGTH), centerY + Math.sin(a) * (CORE_RADIUS + ARROW_LENGTH));
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#0d1224'; ctx.strokeStyle = col; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(centerX, centerY, CORE_RADIUS, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(arrowsRemaining, centerX, centerY);
+
+      for (let i = 0; i < flyingArrows.length; i++) drawArrow(centerX, flyingArrows[i].y, col);
+      if (gameState === 'PLAYING' && arrowsRemaining > 0) drawArrow(centerX, height - 95, col);
+    }
+
+    function drawArrow(x, y, col) {
+      ctx.strokeStyle = col; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + ARROW_LENGTH); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x - 7, y + 10); ctx.lineTo(x + 7, y + 10); ctx.fill();
+    }
+
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    initLevel(); loop();
+  </script>
+</body>
+</html>
