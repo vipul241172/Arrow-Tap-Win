@@ -18,8 +18,8 @@ async function preloadInterstitial() {
   if (!AdMob) return;
   try {
     await AdMob.prepareInterstitial({
-      adId: AD_CONFIG.interstitialId,
-      isTesting: true
+      adId: AD_CONFIG.interstitialId
+     
     });
     interstitialReady = true;
   } catch (e) {
@@ -36,8 +36,8 @@ async function initAds() {
       adId: AD_CONFIG.bannerId,
       adSize: 'ADAPTIVE_BANNER',
       position: 'BOTTOM_CENTER',
-      margin: 0,
-      isTesting: true
+      margin: 0
+      
     });
     preloadInterstitial();
   } catch (e) {}
@@ -49,8 +49,7 @@ async function showInterstitialAd() {
   try {
     if (!interstitialReady) {
       await AdMob.prepareInterstitial({
-        adId: AD_CONFIG.interstitialId,
-        isTesting: true
+        adId: AD_CONFIG.interstitialId
       });
     }
     await AdMob.showInterstitial();
@@ -67,8 +66,7 @@ async function showRewardedAd(onRewardCallback) {
   }
   try {
     await AdMob.prepareRewardVideoAd({
-      adId: AD_CONFIG.rewardedId,
-      isTesting: true
+      adId: AD_CONFIG.rewardedId
     });
     await AdMob.showRewardVideoAd();
     setTimeout(onRewardCallback, 500);
