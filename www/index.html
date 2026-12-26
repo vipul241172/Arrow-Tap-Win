@@ -1,1 +1,176 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Games: Play & Win</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
+    body { background: #090b12; color: #fff; min-height: 100vh; padding: 16px 16px 75px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .app-title { font-size: 20px; font-weight: 800; color: #00f3ff; }
+    .wallet-pill { background: rgba(255, 215, 0, 0.15); border: 1.5px solid #ffd700; color: #ffd700; padding: 8px 14px; border-radius: 20px; font-weight: 700; cursor: pointer; }
+    .wallet-banner { background: linear-gradient(135deg, #161b2e, #1e2642); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 16px; padding: 16px; margin-bottom: 22px; text-align: center; }
+    .progress-bg { width: 100%; height: 10px; background: #0c0f1c; border-radius: 8px; overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd700, #00e676); transition: width 0.3s; }
+    .section-title { font-size: 16px; color: #b0b8d1; margin-bottom: 12px; font-weight: 700; }
+    .game-card { background: #14192b; border: 1px solid rgba(0, 243, 255, 0.25); border-radius: 16px; padding: 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: #fff; }
+    .game-info h3 { font-size: 18px; color: #00f3ff; margin-bottom: 4px; }
+    .game-info p { font-size: 13px; color: #9aa4c4; }
+    .play-tag { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; font-weight: 800; padding: 8px 16px; border-radius: 12px; font-size: 14px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .btn-withdraw { background: #2b324d; color: #7d87a8; }
+    .btn-withdraw.ready { background: linear-gradient(135deg, #00e676, #00b248); color: #041c0d; }
+    .btn-primary { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
+    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.9); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+    .modal.active { display: flex; }
+    .modal-box { background: #161b2e; border: 1.5px solid #00f3ff; border-radius: 18px; padding: 20px; width: 100%; max-width: 360px; }
+    .form-group { margin-bottom: 12px; text-align: left; }
+    .form-group label { display: block; font-size: 13px; color: #b0b8d1; margin-bottom: 5px; }
+    .form-group input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: #0c0f1c; color: #fff; }
+    #qr-preview { max-width: 110px; margin-top: 8px; display: none; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="app-title">🎮 Neon Game Hub</div>
+    <div class="wallet-pill" onclick="openWallet()">🪙 <span id="pts-top">0</span> / 1000</div>
+  </div>
+
+  <div class="wallet-banner">
+    <div style="font-size: 15px; color: #ffd700; font-weight: 700;">કોમન રિવોર્ડ વોલેટ (1000 Pts = ₹2)</div>
+    <div class="progress-bg"><div class="progress-fill" id="prog-bar"></div></div>
+    <button id="w-btn" class="btn btn-withdraw" onclick="openWallet()">Withdraw ₹2 (1000 Pts જરૂરી)</button>
+  </div>
+
+  <div class="section-title">તમારી મનપસંદ ગેમ પસંદ કરો:</div>
+
+  <a href="arrow.html" class="game-card">
+    <div class="game-info">
+      <h3>🎯 Neon Arrow</h3>
+      <p>ચક્ર પર નિશાન લગાવો • +20 Pts / Level</p>
+    </div>
+    <div class="play-tag">PLAY</div>
+  </a>
+
+  <a href="sudoku.html" class="game-card" style="border-color: rgba(0,255,170,0.35);">
+    <div class="game-info">
+      <h3 style="color:#00ffaa;">🧩 Mind Sudoku (6x6)</h3>
+      <p>બુદ્ધિ અને લોજિકની ગેમ • +25 Pts / Win</p>
+    </div>
+    <div class="play-tag" style="background: linear-gradient(135deg, #00ffaa, #00b248);">PLAY</div>
+  </a>
+
+  <a href="memory.html" class="game-card" style="border-color: rgba(255,42,109,0.35);">
+    <div class="game-info">
+      <h3 style="color:#ff9900;">🧠 Brain Matrix</h3>
+      <p>યાદશક્તિ અને પેટર્ન ચેલેન્જ • +20 Pts / Win</p>
+    </div>
+    <div class="play-tag" style="background: linear-gradient(135deg, #ff9900, #ff2a6d); color:#fff;">PLAY</div>
+  </a>
+
+  <div class="modal" id="wallet-modal">
+    <div class="modal-box">
+      <h3 style="color:#ffd700; text-align:center; margin-bottom:10px;">💰 ₹2 વિથડ્રોલ (QR Code)</h3>
+      <p style="font-size:13px; color:#b0b8d1; text-align:center; margin-bottom:14px;">
+        બેલેન્સ: <strong id="pts-modal" style="color:#fff;">0</strong> / 1000 Points
+      </p>
+      <div id="w-form" style="display:none;">
+        <div class="form-group">
+          <label>તમારું નામ (Player Name):</label>
+          <input type="text" id="p-name" placeholder="તમારું પૂરું નામ લખો" />
+        </div>
+        <div class="form-group">
+          <label>Payment QR Code ફોટો અપલોડ કરો:</label>
+          <input type="file" id="qr-file" accept="image/*" onchange="previewQR(event)" />
+          <img id="qr-preview" />
+        </div>
+        <button class="btn btn-primary" onclick="sendWithdraw()">📩 ₹2 રિક્વેસ્ટ મોકલો</button>
+      </div>
+      <p id="w-msg" style="color:#ff2a6d; font-size:13px; text-align:center; display:none;">
+        વિથડ્રોલ કરવા માટે 1000 પોઈન્ટ્સ પૂરા કરો!
+      </p>
+      <button class="btn btn-secondary" onclick="closeWallet()">બંધ કરો</button>
+    </div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script>
+    const ADMIN_EMAIL = "allthebestgujarat@gmail.com";
+    let points = parseInt(localStorage.getItem('na_points')) || 0;
+
+    function refreshUI() {
+      points = parseInt(localStorage.getItem('na_points')) || 0;
+      document.getElementById('pts-top').textContent = points;
+      document.getElementById('pts-modal').textContent = points;
+      document.getElementById('prog-bar').style.width = Math.min((points / 1000) * 100, 100) + '%';
+      const btn = document.getElementById('w-btn');
+      if (points >= 1000) {
+        btn.classList.add('ready');
+        btn.textContent = '✅ Withdraw ₹2 Now!';
+      } else {
+        btn.classList.remove('ready');
+        btn.textContent = 'Withdraw ₹2 (હજુ ' + (1000 - points) + ' Pts બાકી)';
+      }
+    }
+
+    function openWallet() {
+      refreshUI();
+      document.getElementById('wallet-modal').classList.add('active');
+      if (points >= 1000) {
+        document.getElementById('w-form').style.display = 'block';
+        document.getElementById('w-msg').style.display = 'none';
+      } else {
+        document.getElementById('w-form').style.display = 'none';
+        document.getElementById('w-msg').style.display = 'block';
+      }
+    }
+
+    function closeWallet() {
+      document.getElementById('wallet-modal').classList.remove('active');
+    }
+
+    function previewQR(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = function(ev) {
+        const img = document.getElementById('qr-preview');
+        img.src = ev.target.result;
+        img.style.display = 'block';
+      };
+      r.readAsDataURL(f);
+    }
+
+    function sendWithdraw() {
+      if (points < 1000) return;
+      const name = document.getElementById('p-name').value.trim();
+      const file = document.getElementById('qr-file').files[0];
+      if (!name || !file) {
+        alert("કૃપા કરીને તમારું નામ અને Payment QR Code ફોટો પસંદ કરો.");
+        return;
+      }
+      points -= 1000;
+      localStorage.setItem('na_points', points);
+      refreshUI();
+
+      const reqId = "TXN" + Math.floor(100000 + Math.random() * 900000);
+      const sub = encodeURIComponent("Neon Games Withdraw ₹2 (" + reqId + ")");
+      const body = encodeURIComponent(
+        "નમસ્તે Admin,\n\nમેં 1000 Points પૂરા કર્યા છે. મારો QR Code સ્કેન કરીને ₹2 મોકલો:\n" +
+        "• Request ID: " + reqId + "\n• Name: " + name + "\n• Amount: ₹2\n\n" +
+        "⚠️ ખાસ સૂચના: આ ઈમેલમાં તમારો Payment QR Code ફોટો Attach કરીને Send કરો."
+      );
+      alert("હવે તમારી Email એપ ખુલશે, તેમાં તમારો QR Code ફોટો Attach કરીને Send દબાવો.");
+      window.location.href = "mailto:" + ADMIN_EMAIL + "?subject=" + sub + "&body=" + body;
+      closeWallet();
+    }
+
+    window.addEventListener('pageshow', refreshUI);
+    refreshUI();
+  </script>
+</body>
+</html>
 
