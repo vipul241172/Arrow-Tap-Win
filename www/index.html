@@ -19,25 +19,26 @@
     .game-info p { font-size: 12px; color: #9aa4c4; }
     .play-tag { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; font-weight: 800; padding: 8px 15px; border-radius: 12px; font-size: 13px; }
     .btn { width: 100%; padding: 11px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
-    .btn-video { background: linear-gradient(135deg, #ff9900, #ff2a6d); color: #fff; box-shadow: 0 0 12px rgba(255, 42, 109, 0.4); }
+    .btn-video { background: linear-gradient(135deg, #ff9900, #ff2a6d); color: #fff; }
     .btn-withdraw { background: #2b324d; color: #7d87a8; }
     .btn-withdraw.ready { background: linear-gradient(135deg, #00e676, #00b248); color: #041c0d; }
     .btn-primary { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; }
     .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
-    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.9); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.92); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
     .modal.active { display: flex; }
-    .modal-box { background: #161b2e; border: 1.5px solid #00f3ff; border-radius: 18px; padding: 20px; width: 100%; max-width: 360px; }
+    .modal-box { background: #161b2e; border: 1.5px solid #00f3ff; border-radius: 18px; padding: 20px; width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto; }
     .form-group { margin-bottom: 12px; text-align: left; }
     .form-group label { display: block; font-size: 13px; color: #b0b8d1; margin-bottom: 5px; }
     .form-group input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: #0c0f1c; color: #fff; }
-    #qr-preview { max-width: 110px; margin-top: 8px; display: none; border-radius: 8px; }
+    #qr-preview { max-width: 110px; margin-top: 8px; display: none; border-radius: 8px; border: 1px solid #00e676; }
+    #status-txt { font-size: 13px; text-align: center; margin-top: 10px; font-weight: 700; }
   </style>
 </head>
 <body>
 
   <div class="header">
     <div class="app-title">🎮 Neon Game Hub</div>
-    <div class="wallet-pill" onclick="openWallet()">🪙 <span id="pts-top">0</span> / 1000</div>
+    <div class="wallet-pill" onclick="openWallet()">🪙 <span id="pts-top">0</span> Pts</div>
   </div>
 
   <div class="wallet-banner">
@@ -75,50 +76,74 @@
 
   <div class="modal" id="wallet-modal">
     <div class="modal-box">
-      <h3 style="color:#ffd700; text-align:center; margin-bottom:10px;">💰 ₹2 વિથડ્રોલ (QR Code)</h3>
-      <p style="font-size:13px; color:#b0b8d1; text-align:center; margin-bottom:14px;">
-        બેલેન્સ: <strong id="pts-modal" style="color:#fff;">0</strong> / 1000 Points
+      <h3 id="modal-heading" style="color:#ffd700; text-align:center; margin-bottom:8px;">💰 વિથડ્રોલ (QR Code)</h3>
+      <p style="font-size:13px; color:#b0b8d1; text-align:center; margin-bottom:12px;">
+        કુલ બેલેન્સ: <strong id="pts-modal" style="color:#fff;">0</strong> Points (<strong id="rupee-val" style="color:#00e676;">₹0</strong>)
       </p>
-      <div id="w-form" style="display:none;">
-        <div class="form-group">
-          <label>તમારું નામ (Player Name):</label>
-          <input type="text" id="p-name" placeholder="તમારું પૂરું નામ લખો" />
-        </div>
-        <div class="form-group">
-          <label>Payment QR Code ફોટો અપલોડ કરો:</label>
-          <input type="file" id="qr-file" accept="image/*" onchange="previewQR(event)" />
-          <img id="qr-preview" />
-        </div>
-        <button class="btn btn-primary" onclick="sendWithdraw()">📩 ₹2 રિક્વેસ્ટ મોકલો</button>
+            <div id="w-form" style="display:none;">
+        <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+        <form id="withdraw-form-el" action="https://formsubmit.co/allthebestgujarat@gmail.com" method="POST" enctype="multipart/form-data" target="hidden_iframe" onsubmit="return handleFormSubmit()">
+          <input type="hidden" name="_subject" id="f-subject" value="Neon Games Withdraw Request" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="Request_ID" id="f-reqid" />
+          <input type="hidden" name="Payout_Amount" id="f-amount" />
+          <input type="hidden" name="Points_Redeemed" id="f-pts" />
+
+          <div class="form-group">
+            <label>તમારું નામ (Player Name):</label>
+            <input type="text" name="Player_Name" id="p-name" placeholder="તમારું પૂરું નામ લખો" required />
+          </div>
+          <div class="form-group">
+            <label>તમારા મોબાઈલમાંથી Payment QR Code અપલોડ કરો:</label>
+            <input type="file" name="attachment" id="qr-file" accept="image/*" onchange="previewQR(event)" required />
+            <img id="qr-preview" />
+          </div>
+          <button type="submit" id="submit-btn" class="btn btn-primary">📩 વિથડ્રોલ રિક્વેસ્ટ મોકલો</button>
+        </form>
       </div>
-      <p id="w-msg" style="color:#ff2a6d; font-size:13px; text-align:center; display:none;">
-        વિથડ્રોલ કરવા માટે 1000 પોઈન્ટ્સ પૂરા કરો!
+
+      <p id="w-msg" style="color:#ff6b9d; font-size:13px; text-align:center; display:none;">
+        વિથડ્રોલ કરવા માટે ઓછામાં ઓછા 1000 પોઈન્ટ્સ પૂરા કરો!
       </p>
+      <div id="status-txt"></div>
       <button class="btn btn-secondary" onclick="closeWallet()">બંધ કરો</button>
     </div>
   </div>
 
   <script src="ads.js"></script>
   <script>
-    const ADMIN_EMAIL = "allthebestgujarat@gmail.com";
+    const FORMSUBMIT_URL = "https://formsubmit.co";
     let points = parseInt(localStorage.getItem('na_points')) || 0;
+
+    function getClaimable() {
+      const units = Math.floor(points / 1000);
+      return {
+        units: units,
+        ptsToDeduct: units * 1000,
+        rupees: units * 2
+      };
+    }
 
     function refreshUI() {
       points = parseInt(localStorage.getItem('na_points')) || 0;
+      const claim = getClaimable();
+
       document.getElementById('pts-top').textContent = points;
       document.getElementById('pts-modal').textContent = points;
-      document.getElementById('prog-bar').style.width = Math.min((points / 1000) * 100, 100) + '%';
+      document.getElementById('rupee-val').textContent = '₹' + claim.rupees;
+      document.getElementById('prog-bar').style.width = Math.min(((points % 1000) / 1000) * 100 || (points >= 1000 ? 100 : 0), 100) + '%';
+
       const btn = document.getElementById('w-btn');
-      if (points >= 1000) {
+      if (claim.units >= 1) {
         btn.classList.add('ready');
-        btn.textContent = '✅ Withdraw ₹2 Now!';
+        btn.textContent = '✅ Withdraw ₹' + claim.rupees + ' Now! (' + claim.ptsToDeduct + ' Pts)';
       } else {
         btn.classList.remove('ready');
         btn.textContent = 'Withdraw ₹2 (હજુ ' + (1000 - points) + ' Pts બાકી)';
       }
     }
 
-        function watchBonusAd() {
+    function watchBonusAd() {
       const reward = function() {
         points += 15;
         localStorage.setItem('na_points', points);
@@ -134,11 +159,17 @@
 
     function openWallet() {
       refreshUI();
+      document.getElementById('status-txt').textContent = '';
       document.getElementById('wallet-modal').classList.add('active');
-      if (points >= 1000) {
+      const claim = getClaimable();
+
+      if (claim.units >= 1) {
+        document.getElementById('modal-heading').textContent = '💰 Withdraw ₹' + claim.rupees + ' (QR Code)';
+        document.getElementById('submit-btn').textContent = '📩 ₹' + claim.rupees + ' રિક્વેસ્ટ મોકલો';
         document.getElementById('w-form').style.display = 'block';
         document.getElementById('w-msg').style.display = 'none';
       } else {
+        document.getElementById('modal-heading').textContent = '💰 મારું વોલેટ';
         document.getElementById('w-form').style.display = 'none';
         document.getElementById('w-msg').style.display = 'block';
       }
@@ -158,28 +189,41 @@
       r.readAsDataURL(f);
     }
 
-    function sendWithdraw() {
-      if (points < 1000) return;
+        function handleFormSubmit() {
+      const claim = getClaimable();
+      if (claim.units < 1) return false;
+
       const name = document.getElementById('p-name').value.trim();
       const file = document.getElementById('qr-file').files[0];
+      const statusEl = document.getElementById('status-txt');
+      const submitBtn = document.getElementById('submit-btn');
+
       if (!name || !file) {
-        alert("કૃપા કરીને તમારું નામ અને Payment QR Code ફોટો પસંદ કરો.");
-        return;
+        statusEl.style.color = '#ff6b9d';
+        statusEl.textContent = '⚠️ કૃપા કરીને નામ લખો અને QR Code ફોટો પસંદ કરો.';
+        return false;
       }
-      points -= 1000;
-      localStorage.setItem('na_points', points);
-      refreshUI();
 
       const reqId = "TXN" + Math.floor(100000 + Math.random() * 900000);
-      const sub = encodeURIComponent("Neon Games Withdraw ₹2 (" + reqId + ")");
-      const body = encodeURIComponent(
-        "નમસ્તે Admin,\n\nમેં 1000 Points પૂરા કર્યા છે. મારો QR Code સ્કેન કરીને ₹2 મોકલો:\n" +
-        "• Request ID: " + reqId + "\n• Name: " + name + "\n• Amount: ₹2\n\n" +
-        "⚠️ ખાસ સૂચના: આ ઈમેલમાં તમારો Payment QR Code ફોટો Attach કરીને Send કરો."
-      );
-      alert("હવે તમારી Email એપ ખુલશે, તેમાં તમારો QR Code ફોટો Attach કરીને Send દબાવો.");
-      window.location.href = "mailto:" + ADMIN_EMAIL + "?subject=" + sub + "&body=" + body;
-      closeWallet();
+      document.getElementById('f-subject').value = "Neon Games Withdraw ₹" + claim.rupees + " (" + reqId + ")";
+      document.getElementById('f-reqid').value = reqId;
+      document.getElementById('f-amount').value = "₹" + claim.rupees;
+      document.getElementById('f-pts').value = claim.ptsToDeduct + " Points";
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ QR Code મોકલાઈ રહ્યો છે...';
+
+      setTimeout(function() {
+        points -= claim.ptsToDeduct;
+        localStorage.setItem('na_points', points);
+        refreshUI();
+        document.getElementById('w-form').style.display = 'none';
+        statusEl.style.color = '#00e676';
+        statusEl.textContent = '✅ તમારી ₹' + claim.rupees + ' ની રિક્વેસ્ટ અને QR Code allthebestgujarat@gmail.com પર મોકલાઈ ગયા છે!';
+        submitBtn.disabled = false;
+      }, 2500);
+
+      return true;
     }
 
     window.addEventListener('pageshow', refreshUI);
