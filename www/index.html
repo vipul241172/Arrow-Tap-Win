@@ -6,19 +6,20 @@
   <title>Neon Games: Play & Win</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
-    body { background: #090b12; color: #fff; min-height: 100vh; padding: 16px 16px 75px; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    body { background: #090b12; color: #fff; min-height: 100vh; padding: 14px 14px 75px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .app-title { font-size: 20px; font-weight: 800; color: #00f3ff; }
-    .wallet-pill { background: rgba(255, 215, 0, 0.15); border: 1.5px solid #ffd700; color: #ffd700; padding: 8px 14px; border-radius: 20px; font-weight: 700; cursor: pointer; }
-    .wallet-banner { background: linear-gradient(135deg, #161b2e, #1e2642); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 16px; padding: 16px; margin-bottom: 22px; text-align: center; }
+    .wallet-pill { background: rgba(255, 215, 0, 0.15); border: 1.5px solid #ffd700; color: #ffd700; padding: 7px 14px; border-radius: 20px; font-weight: 700; cursor: pointer; }
+    .wallet-banner { background: linear-gradient(135deg, #161b2e, #1e2642); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 16px; padding: 14px; margin-bottom: 18px; text-align: center; }
     .progress-bg { width: 100%; height: 10px; background: #0c0f1c; border-radius: 8px; overflow: hidden; margin: 10px 0; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd700, #00e676); transition: width 0.3s; }
-    .section-title { font-size: 16px; color: #b0b8d1; margin-bottom: 12px; font-weight: 700; }
-    .game-card { background: #14192b; border: 1px solid rgba(0, 243, 255, 0.25); border-radius: 16px; padding: 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: #fff; }
-    .game-info h3 { font-size: 18px; color: #00f3ff; margin-bottom: 4px; }
-    .game-info p { font-size: 13px; color: #9aa4c4; }
-    .play-tag { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; font-weight: 800; padding: 8px 16px; border-radius: 12px; font-size: 14px; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .section-title { font-size: 15px; color: #b0b8d1; margin-bottom: 10px; font-weight: 700; }
+    .game-card { background: #14192b; border: 1px solid rgba(0, 243, 255, 0.25); border-radius: 16px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: #fff; }
+    .game-info h3 { font-size: 17px; color: #00f3ff; margin-bottom: 3px; }
+    .game-info p { font-size: 12px; color: #9aa4c4; }
+    .play-tag { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; font-weight: 800; padding: 8px 15px; border-radius: 12px; font-size: 13px; }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-video { background: linear-gradient(135deg, #ff9900, #ff2a6d); color: #fff; box-shadow: 0 0 12px rgba(255, 42, 109, 0.4); }
     .btn-withdraw { background: #2b324d; color: #7d87a8; }
     .btn-withdraw.ready { background: linear-gradient(135deg, #00e676, #00b248); color: #041c0d; }
     .btn-primary { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; }
@@ -40,9 +41,10 @@
   </div>
 
   <div class="wallet-banner">
-    <div style="font-size: 15px; color: #ffd700; font-weight: 700;">કોમન રિવોર્ડ વોલેટ (1000 Pts = ₹2)</div>
+    <div style="font-size: 14px; color: #ffd700; font-weight: 700;">કોમન રિવોર્ડ વોલેટ (1000 Pts = ₹2)</div>
     <div class="progress-bg"><div class="progress-fill" id="prog-bar"></div></div>
     <button id="w-btn" class="btn btn-withdraw" onclick="openWallet()">Withdraw ₹2 (1000 Pts જરૂરી)</button>
+    <button class="btn btn-video" onclick="watchBonusAd()">🎬 Watch Video & Get +15 Pts</button>
   </div>
 
   <div class="section-title">તમારી મનપસંદ ગેમ પસંદ કરો:</div>
@@ -50,15 +52,15 @@
   <a href="arrow.html" class="game-card">
     <div class="game-info">
       <h3>🎯 Neon Arrow</h3>
-      <p>ચક્ર પર નિશાન લગાવો • +20 Pts / Level</p>
+      <p>ચક્ર પર નિશાન લગાવો • +10 to 12 Pts / Level</p>
     </div>
     <div class="play-tag">PLAY</div>
   </a>
 
   <a href="sudoku.html" class="game-card" style="border-color: rgba(0,255,170,0.35);">
     <div class="game-info">
-      <h3 style="color:#00ffaa;">🧩 Mind Sudoku (6x6)</h3>
-      <p>બુદ્ધિ અને લોજિકની ગેમ • +25 Pts / Win</p>
+      <h3 style="color:#00ffaa;">🧩 Mind Sudoku (4x4)</h3>
+      <p>બુદ્ધિ અને લોજિકની ગેમ • +12 Pts / Win</p>
     </div>
     <div class="play-tag" style="background: linear-gradient(135deg, #00ffaa, #00b248);">PLAY</div>
   </a>
@@ -66,7 +68,7 @@
   <a href="memory.html" class="game-card" style="border-color: rgba(255,42,109,0.35);">
     <div class="game-info">
       <h3 style="color:#ff9900;">🧠 Brain Matrix</h3>
-      <p>યાદશક્તિ અને પેટર્ન ચેલેન્જ • +20 Pts / Win</p>
+      <p>યાદશક્તિ અને પેટર્ન ચેલેન્જ • +10 Pts / Win</p>
     </div>
     <div class="play-tag" style="background: linear-gradient(135deg, #ff9900, #ff2a6d); color:#fff;">PLAY</div>
   </a>
@@ -116,6 +118,16 @@
       }
     }
 
+    function watchBonusAd() {
+      const reward = function() {
+        points += 15;
+        localStorage.setItem('na_points', points);
+        refreshUI();
+        alert('🎉 અભિનંદન! તમને +15 બોનસ પોઈન્ટ્સ મળ્યા!');
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(reward); else reward();
+    }
+
     function openWallet() {
       refreshUI();
       document.getElementById('wallet-modal').classList.add('active');
@@ -128,9 +140,7 @@
       }
     }
 
-    function closeWallet() {
-      document.getElementById('wallet-modal').classList.remove('active');
-    }
+    function closeWallet() { document.getElementById('wallet-modal').classList.remove('active'); }
 
     function previewQR(e) {
       const f = e.target.files[0];
@@ -173,4 +183,3 @@
   </script>
 </body>
 </html>
-
