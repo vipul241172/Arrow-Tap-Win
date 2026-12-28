@@ -432,7 +432,7 @@
     <div class="modal-card">
       <div class="modal-title" id="winTitle">🏆 LEVEL 1 COMPLETE!</div>
       <div class="modal-sub">All math puzzles solved with sniper precision!</div>
-      <div class="reward-box">+10 Points Added! 🪙</div>
+      <div class="reward-box">+5 Points Added! 🪙</div>
       <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
     </div>
   </div>
@@ -843,7 +843,7 @@
               setupWave();
             }, 700);
           } else {
-            addPoints(10);
+            addPoints(5);
             document.getElementById('winTitle').innerText = `🏆 LEVEL ${currentLevel} COMPLETE!`;
             setTimeout(() => {
               document.getElementById('winModal').style.display = 'flex';
