@@ -1,118 +1,1030 @@
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Brain Matrix</title>
+  <title>Brain Memory Hub - Play & Win</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
-    body { background: #090b12; color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 60px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,153,0,0.25); }
-    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 12px; border-radius: 16px; text-decoration: none; font-size: 13px; font-weight: 700; }
-    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
-    .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
-    #status { font-size: 17px; font-weight: 700; color: #ff9900; margin-bottom: 18px; text-align: center; }
-    .matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 320px; aspect-ratio: 1; }
-    .tile { background: #161b2e; border: 1.5px solid rgba(255,255,255,0.12); border-radius: 12px; cursor: pointer; transition: background 0.15s, transform 0.1s; }
-    .tile.glow { background: #00f3ff; box-shadow: 0 0 18px #00f3ff; border-color: #fff; }
-    .tile.correct { background: #00e676; border-color: #fff; }
-    .tile.wrong { background: #ff2a6d; border-color: #fff; }
-    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.9); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
-    .modal.active { display: flex; }
-    .modal-box { background: #161b2e; border: 1.5px solid #ff9900; border-radius: 18px; padding: 22px; width: 100%; max-width: 330px; text-align: center; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    :root {
+      --bg-dark: #090d16;
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff007f;
+      --neon-green: #00ff88;
+      --neon-amber: #ffbe0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #16213e 0%, var(--bg-dark) 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      padding-bottom: 60px;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: rgba(17, 24, 39, 0.9);
+      border-bottom: 1px solid rgba(0, 243, 255, 0.28);
+      z-index: 10;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .level-badge {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--neon-cyan);
+    }
+
+    .right-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-btn {
+      background: rgba(0, 243, 255, 0.15);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wallet-pill {
+      background: #0f172a;
+      border: 1px solid var(--neon-amber);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--neon-amber);
+    }
+
+    .hud-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px 4px;
+    }
+
+    .hearts-box { font-size: 14px; }
+
+    .status-pill {
+      background: rgba(0, 243, 255, 0.14);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .timer-box {
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(0, 255, 136, 0.15);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .timer-box.danger {
+      background: rgba(255, 0, 127, 0.25);
+      border-color: var(--neon-pink);
+      color: #ff4d94;
+    }
+  </style>
+  <style>
+    .timer-track {
+      width: 100%;
+      max-width: 480px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+      transition: width 0.25s linear;
+    }
+
+    /* Larger & Bold Hindi Tip Bar */
+    .hindi-tip {
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffbe0b;
+      padding: 5px 10px 3px;
+      line-height: 1.35;
+    }
+
+    .hindi-bold {
+      display: block;
+      margin-top: 4px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffbe0b;
+      line-height: 1.4;
+    }
+
+    .board-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 12px;
+    }
+
+    .memory-grid {
+      display: grid;
+      gap: 7px;
+      width: 100%;
+      max-width: 265px;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 10px;
+      border-radius: 16px;
+      border: 2px solid rgba(0, 243, 255, 0.4);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+    }
+
+    .tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 11px;
+      background: #1e293b;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .tile.revealed {
+      background: rgba(0, 243, 255, 0.28);
+      border-color: var(--neon-cyan);
+    }
+
+    .tile.solved {
+      background: rgba(0, 255, 136, 0.3);
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .tile.wrong {
+      background: rgba(255, 0, 127, 0.35);
+      border-color: var(--neon-pink);
+    }
+
+    .tile.hinted {
+      border: 2px solid var(--neon-amber);
+      background: rgba(255, 190, 11, 0.3);
+      box-shadow: 0 0 14px rgba(255, 190, 11, 0.7);
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 12px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #1e293b;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.hint-btn {
+      flex: 1.35;
+      border: 1.5px solid var(--neon-amber);
+      background: rgba(255, 190, 11, 0.2);
+      color: var(--neon-amber);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.94);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      background: #1e293b;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 22px;
+      padding: 16px;
+      width: 100%;
+      max-width: 375px;
+      text-align: center;
+    }
+
+    .mode-card {
+      width: 100%;
+      background: #0f172a;
+      border: 1.5px solid rgba(0, 243, 255, 0.45);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .mode-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .mode-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .big-mode-icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .mode-desc {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.38;
+    }
+
+    .reward-box {
+      background: rgba(255, 190, 11, 0.15);
+      border: 1px dashed var(--neon-amber);
+      color: var(--neon-amber);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 10px;
+      border-radius: 12px;
+      margin: 12px 0;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--neon-green), #059669);
+      color: #022c22;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <a href="index.html" class="home-btn">🏠 Home</a>
-    <div id="lvl-txt" style="font-weight:800; color:#ff9900;">ROUND 1</div>
-    <div class="wallet-pill">🪙 <span id="pts">0</span></div>
+
+  <div class="header">
+    <a href="index.html" class="back-btn">⬅ Home</a>
+    <div class="level-badge"><span id="modeTitleBadge">NUMBERS</span> • LVL <span id="levelDisplay">1</span></div>
+    <div class="right-tools">
+      <button class="help-btn" onclick="openHowTo()">?</button>
+      <div class="wallet-pill">🪙 <span id="walletDisplay">0</span></div>
+    </div>
   </div>
 
-  <div class="main">
-    <div id="status">ચમકતા ખાના ધ્યાનથી જુઓ...</div>
-    <div class="matrix" id="matrix"></div>
+  <div class="hud-bar">
+    <div class="hearts-box" id="heartsDisplay">❤️❤️❤️</div>
+    <div class="status-pill" id="statusBanner">👀 Watch Carefully...</div>
+    <div class="timer-box" id="timerBadge">⏱️ 30s</div>
+  </div>
+  <div class="timer-track">
+    <div class="timer-fill" id="timerBar"></div>
   </div>
 
-  <div class="modal" id="win-modal">
-    <div class="modal-box">
-      <h2 style="color:#00e676; margin-bottom:8px;">🧠 ગજબ યાદશક્તિ!</h2>
-      <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:14px;"></p>
-      <button class="btn" style="background:linear-gradient(135deg,#ff9900,#ff2a6d); color:#fff;" onclick="nextRound()">આગળનો રાઉન્ડ ➔</button>
-      <a href="index.html" class="btn" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 હોમ પર જાઓ</a>
+  <div class="hindi-tip" id="hindiTipText">चमकते हुए खानों को ध्यान से देखें और याद रखें!</div>
+
+  <div class="board-stage">
+    <div class="memory-grid" id="memoryGrid"></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="openDashboard()">🎮 Modes</button>
+    <button class="ctrl-btn" onclick="initLevel(currentLevel)">🔄 Restart</button>
+    <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Hint (Ad)</button>
+  </div>
+
+  <!-- 3-in-1 Brain Memory Dashboard -->
+  <div class="modal-overlay" id="dashboardModal" style="display: flex;">
+    <div class="modal-card">
+      <div style="font-size: 28px; margin-bottom: 2px;">🧠⚡</div>
+      <div style="font-size: 20px; font-weight: 800; color: var(--neon-cyan);">BRAIN MEMORY HUB</div>
+      <div style="font-size: 12px; color: #94a3b8; margin-bottom: 10px;">
+        Select a Brain Challenge
+        <span class="hindi-bold" style="margin-top: 2px;">अपना पसंदीदा दिमागी खेल चुनें!</span>
+      </div>
+
+      <div class="mode-card" style="border-color: #00f3ff;" onclick="selectGameMode('numbers')">
+        <div class="mode-head" style="color: #00f3ff;">
+          <div class="mode-title-wrap">
+            <span class="big-mode-icon">🔢</span>
+            <span>Number & Reverse Order</span>
+          </div>
+          <span style="font-size: 11px; background: rgba(0,243,255,0.15); padding: 2px 7px; border-radius: 8px;" id="lvlTagNumbers">LVL 1</span>
+        </div>
+        <div class="mode-desc">
+          Memorize number positions in 3s, then tap them in ascending or reverse order!
+          <span class="hindi-bold">नंबरों की जगह याद रखें और सही या उल्टे क्रम में टैप करें!</span>
+        </div>
+      </div>
+
+      <div class="mode-card" style="border-color: #00ff88;" onclick="selectGameMode('pairs')">
+        <div class="mode-head" style="color: #00ff88;">
+          <div class="mode-title-wrap">
+            <span class="big-mode-icon">🃏</span>
+            <span>Math & Icon Pair Match</span>
+          </div>
+          <span style="font-size: 11px; background: rgba(0,255,136,0.15); padding: 2px 7px; border-radius: 8px;" id="lvlTagPairs">LVL 1</span>
+        </div>
+        <div class="mode-desc">
+          Starts with 2 pairs! Adds +1 pair every 7 levels (up to 6 pairs).
+          <span class="hindi-bold">2 जोड़ी से शुरू करें! एक जैसी तस्वीरों और गणित के जवाबों की जोड़ी मिलाएं!</span>
+        </div>
+      </div>
+
+      <div class="mode-card" style="border-color: #ff007f;" onclick="selectGameMode('path')">
+        <div class="mode-head" style="color: #ff007f;">
+          <div class="mode-title-wrap">
+            <span class="big-mode-icon">🧭</span>
+            <span>Safe Path Memory</span>
+          </div>
+          <span style="font-size: 11px; background: rgba(255,0,127,0.15); padding: 2px 7px; border-radius: 8px;" id="lvlTagPath">LVL 1</span>
+        </div>
+        <div class="mode-desc">
+          Memorize the glowing green route from START to FINISH and avoid hidden bombs!
+          <span class="hindi-bold">बम से बचते हुए सुरक्षित रास्ता याद रखें और पार करें!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reverse Order Alert Popup Modal -->
+  <div class="modal-overlay" id="reverseAlertModal">
+    <div class="modal-card" style="border-color: var(--neon-amber);">
+      <div style="font-size: 34px; margin-bottom: 6px;">🔄⚠️</div>
+      <div style="font-size: 19px; font-weight: 800; color: var(--neon-amber); margin-bottom: 8px;">REVERSE ORDER CHALLENGE!</div>
+      <div style="font-size: 15px; font-weight: 800; color: #fff; line-height: 1.6; margin-bottom: 14px;">
+        अभी नंबरों को <span style="color: #ffbe0b;">उल्टे क्रम (Reverse Order)</span> में याद रखें और टैप करें!<br/>
+        <span style="color: #00f3ff; font-weight: 900; font-size: 17px;" id="reverseExampleText">(जैसे: 5 ➔ 4 ➔ 3 ➔ 2 ➔ 1)</span>
+      </div>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #ffbe0b, #f59e0b); color: #1e1b08;" onclick="confirmReverseStart()">OK, Start ▶</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="howToModal">
+    <div class="modal-card" style="border-color: var(--neon-amber);">
+      <div style="font-size: 20px; font-weight: 800; color: var(--neon-amber); margin-bottom: 8px;">📖 HOW TO PLAY</div>
+      <div style="font-size: 12.5px; color: #e2e8f0; text-align: left; line-height: 1.5; margin-bottom: 14px;">
+        • <b>3 Seconds Preview:</b> Every level starts with a 3-second flash.<br/>
+        • <b>💡 Hint (Ad):</b> Watch an ad to highlight the next correct move.<br/>
+        • <b>Win Reward:</b> Complete any level to earn <b>+10 Points 🪙</b>!
+        <span class="hindi-bold" style="margin-top: 8px;">हर लेवल के शुरू में 3 सेकंड ध्यान से देखें। पूरा लेवल जीतने पर +10 पॉइंट्स आपके वॉलेट में जुड़ेंगे!</span>
+      </div>
+      <button class="primary-btn" onclick="closeHowTo()">Got It! ▶</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-card" style="border-color: var(--neon-green);">
+      <div style="font-size: 23px; font-weight: 800; color: var(--neon-green);" id="winTitle">🏆 SHARP MEMORY!</div>
+      <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 6px;">
+        Level Cleared! Ready for the next challenge?
+        <span class="hindi-bold">शानदार! आपने यह लेवल पूरा कर लिया है!</span>
+      </div>
+      <div class="reward-box">+10 Points Added! 🪙</div>
+      <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
+      <button class="secondary-btn" onclick="openDashboard()">Switch Game Mode</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="loseModal">
+    <div class="modal-card" style="border-color: var(--neon-pink);">
+      <div style="font-size: 22px; font-weight: 800; color: var(--neon-pink);">💥 OUT OF LIVES / TIME!</div>
+      <div style="font-size: 12.5px; color: #cbd5e1; margin: 8px 0 14px;">
+        Watch a short video to restore +2 Lives & +15 Seconds!
+        <span class="hindi-bold">छोटा वीडियो देखें और +2 लाइफ व +15 सेकंड पाएं!</span>
+      </div>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #ffbe0b, #f59e0b); color: #1e1b08;" onclick="revivePlayer()">🎬 Revive (+2 ❤️ & +15s)</button>
+      <button class="secondary-btn" onclick="initLevel(currentLevel)">Restart Level</button>
     </div>
   </div>
 
   <script src="ads.js"></script>
   <script>
-    let points = parseInt(localStorage.getItem('na_points')) || 0;
-    let round = 1;
-    let pattern = [];
-    let found = [];
-    let canTap = false;
+    let currentMode = localStorage.getItem('na_mem_mode') || 'numbers';
+    let currentLevel = 1;
+    let lives = 3;
+    let maxTime = 30;
+    let timeLeft = 30;
+    let timerInterval = null;
+    let previewTimeout = null;
+    let phase = 'PREVIEW';
 
-    function startRound() {
-      document.getElementById('win-modal').classList.remove('active');
-      document.getElementById('pts').textContent = points;
-      document.getElementById('lvl-txt').textContent = 'ROUND ' + round;
-      document.getElementById('status').textContent = 'ચમકતા ખાના યાદ રાખો...';
-      canTap = false;
-      pattern = [];
-      found = [];
+    let numBoard = [];
+    let numSequence = [];
+    let numStepIdx = 0;
+    let isReverseOrder = false;
 
-      const count = Math.min(3 + round, 9);
-      while (pattern.length < count) {
-        let r = Math.floor(Math.random() * 16);
-        if (!pattern.includes(r)) pattern.push(r);
-      }
+    let pairCards = [];
+    let flippedIndices = [];
+    let matchedCount = 0;
 
-      const m = document.getElementById('matrix');
-      m.innerHTML = '';
-      for (let i = 0; i < 16; i++) {
-        const t = document.createElement('div');
-        t.className = 'tile' + (pattern.includes(i) ? ' glow' : '');
-        t.onclick = function() { tapTile(t, i); };
-        m.appendChild(t);
-      }
+    let pathGridSize = 4;
+    let safePathIndices = [];
+    let pathStepIdx = 0;
 
-      setTimeout(function() {
-        document.querySelectorAll('.tile').forEach(function(el) {
-          el.classList.remove('glow');
-        });
-        document.getElementById('status').textContent = 'હવે તે જ ખાના પર TAP કરો!';
-        canTap = true;
-      }, 1400);
+    function openHowTo() { document.getElementById('howToModal').style.display = 'flex'; }
+    function closeHowTo() { document.getElementById('howToModal').style.display = 'none'; }
+
+    function refreshDashboardTags() {
+      ['numbers', 'pairs', 'path'].forEach(m => {
+        const lvl = parseInt(localStorage.getItem('na_mem_v3_lvl_' + m) || '1', 10);
+        const el = document.getElementById('lvlTag' + m.charAt(0).toUpperCase() + m.slice(1));
+        if (el) el.innerText = 'LVL ' + lvl;
+      });
     }
 
-    function tapTile(el, idx) {
-      if (!canTap || found.includes(idx)) return;
-      if (pattern.includes(idx)) {
-        el.classList.add('correct');
-        found.push(idx);
-        if (found.length === pattern.length) {
-          canTap = false;
-          points += 10;
-          localStorage.setItem('na_points', points);
-          document.getElementById('pts').textContent = points;
-          document.getElementById('win-msg').innerHTML = 'તમને <strong>+10 Points</strong> મળ્યા!<br>વોલેટ: <strong>' + points + ' / 1000</strong>';
-          if (round % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
-          document.getElementById('win-modal').classList.add('active');
+    function openDashboard() {
+      stopAllTimers();
+      refreshDashboardTags();
+      document.getElementById('winModal').style.display = 'none';
+      document.getElementById('loseModal').style.display = 'none';
+      document.getElementById('reverseAlertModal').style.display = 'none';
+      document.getElementById('dashboardModal').style.display = 'flex';
+    }
+
+    function selectGameMode(mode) {
+      currentMode = mode;
+      localStorage.setItem('na_mem_mode', mode);
+      currentLevel = parseInt(localStorage.getItem('na_mem_v3_lvl_' + mode) || '1', 10);
+      document.getElementById('dashboardModal').style.display = 'none';
+      initLevel(currentLevel);
+    }
+
+    function playMemSfx(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+
+        if (type === 'ok') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'bad') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(165, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          osc.frequency.setValueAtTime(1046, now + 0.3);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+          osc.start(now); osc.stop(now + 0.5);
+        }
+      } catch (e) {}
+    }
+
+    function updateWalletUI() {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10);
+      document.getElementById('walletDisplay').innerText = pts;
+    }
+
+    function addPoints(amount) {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10) + amount;
+      localStorage.setItem('na_points', pts);
+      updateWalletUI();
+    }
+
+    function updateHeartsUI() {
+      const full = Math.max(0, lives);
+      const empty = Math.max(0, 3 - full);
+      document.getElementById('heartsDisplay').innerText = '❤️'.repeat(full) + '🖤'.repeat(empty);
+    }
+
+    function stopAllTimers() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      if (previewTimeout) { clearTimeout(previewTimeout); previewTimeout = null; }
+    }
+
+    function startPlayTimer(seconds) {
+      if (timerInterval) clearInterval(timerInterval);
+      maxTime = seconds;
+      timeLeft = seconds;
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (phase !== 'PLAY') return;
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          stopAllTimers();
+          phase = 'OVER';
+          document.getElementById('loseModal').style.display = 'flex';
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const badge = document.getElementById('timerBadge');
+      const bar = document.getElementById('timerBar');
+      badge.innerText = `⏱️ ${Math.max(0, timeLeft)}s`;
+      const pct = Math.max(0, (timeLeft / maxTime) * 100);
+      bar.style.width = pct + '%';
+
+      if (timeLeft <= 6) {
+        badge.classList.add('danger');
+        bar.style.background = '#ff007f';
+      } else {
+        badge.classList.remove('danger');
+        bar.style.background = 'linear-gradient(90deg, #00ff88, #00f3ff)';
+      }
+    }
+
+    function handleMistake(tileEl) {
+      playMemSfx('bad');
+      if (navigator.vibrate) navigator.vibrate(110);
+      if (tileEl) {
+        tileEl.classList.add('wrong');
+        setTimeout(() => tileEl.classList.remove('wrong'), 400);
+      }
+      lives--;
+      updateHeartsUI();
+      if (lives <= 0) {
+        stopAllTimers();
+        phase = 'OVER';
+        setTimeout(() => {
+          document.getElementById('loseModal').style.display = 'flex';
+        }, 350);
+      }
+    }
+
+    function handleLevelWin() {
+      stopAllTimers();
+      phase = 'OVER';
+      playMemSfx('win');
+      addPoints(10);
+      document.getElementById('winTitle').innerText = `🏆 LEVEL ${currentLevel} CLEARED!`;
+      setTimeout(() => {
+        document.getElementById('winModal').style.display = 'flex';
+        if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
+      }, 450);
+    }
+  </script>
+  <script>
+    function initLevel(lvl) {
+      stopAllTimers();
+      currentLevel = lvl;
+      localStorage.setItem('na_mem_v3_lvl_' + currentMode, currentLevel);
+
+      document.getElementById('winModal').style.display = 'none';
+      document.getElementById('loseModal').style.display = 'none';
+      document.getElementById('reverseAlertModal').style.display = 'none';
+      document.getElementById('levelDisplay').innerText = currentLevel;
+      updateWalletUI();
+
+      lives = 3;
+      updateHeartsUI();
+      phase = 'PREVIEW';
+
+      const names = { numbers: 'NUMBERS', pairs: 'PAIR MATCH', path: 'SAFE PATH' };
+      document.getElementById('modeTitleBadge').innerText = names[currentMode];
+
+      if (currentMode === 'numbers') setupNumbersMode();
+      else if (currentMode === 'pairs') setupPairsMode();
+      else setupPathMode();
+    }
+
+    function setupNumbersMode() {
+      const grid = document.getElementById('memoryGrid');
+      const cols = currentLevel <= 2 ? 3 : (currentLevel <= 6 ? 4 : 5);
+      const totalCells = cols * cols;
+      const count = Math.min(totalCells - 1, 3 + Math.floor((currentLevel + 1) / 2));
+      isReverseOrder = (currentLevel >= 3 && currentLevel % 2 === 1);
+
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      grid.innerHTML = '';
+
+      numBoard = new Array(totalCells).fill(0);
+      numSequence = [];
+      numStepIdx = 0;
+
+      const indices = Array.from({ length: totalCells }, (_, i) => i).sort(() => Math.random() - 0.5).slice(0, count);
+      indices.forEach((cellIdx, i) => {
+        const val = i + 1;
+        numBoard[cellIdx] = val;
+        numSequence.push({ val, cellIdx });
+      });
+
+      if (isReverseOrder) {
+        numSequence.sort((a, b) => b.val - a.val);
+      }
+
+      for (let i = 0; i < totalCells; i++) {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.id = 'tile-' + i;
+        tile.onclick = () => onNumberTileTap(i, tile);
+        grid.appendChild(tile);
+      }
+
+      if (isReverseOrder) {
+        const exampleStr = numSequence.map(s => s.val).join(' ➔ ');
+        document.getElementById('reverseExampleText').innerText = `(जैसे: ${exampleStr})`;
+        document.getElementById('statusBanner').innerText = '⚠️ Reverse Order Mode!';
+        document.getElementById('hindiTipText').innerText = 'उल्टा क्रम याद रखें — OK दबाकर शुरू करें!';
+        document.getElementById('reverseAlertModal').style.display = 'flex';
+      } else {
+        beginNumbersPreview();
+      }
+    }
+
+    function confirmReverseStart() {
+      document.getElementById('reverseAlertModal').style.display = 'none';
+      beginNumbersPreview();
+    }
+
+    function beginNumbersPreview() {
+      const totalCells = numBoard.length;
+      for (let i = 0; i < totalCells; i++) {
+        const tile = document.getElementById('tile-' + i);
+        if (numBoard[i] > 0) {
+          tile.innerText = numBoard[i];
+          tile.classList.add('revealed');
+        }
+      }
+
+      document.getElementById('statusBanner').innerText = '👀 Memorize Numbers (3s)';
+      document.getElementById('hindiTipText').innerText = isReverseOrder
+        ? 'उल्टा क्रम याद रखें! अभी बड़े से छोटे नंबर पर टैप करना होगा!'
+        : 'नंबरों की जगह ध्यान से याद रखें!';
+
+      previewTimeout = setTimeout(() => {
+        for (let i = 0; i < totalCells; i++) {
+          const t = document.getElementById('tile-' + i);
+          t.innerText = numBoard[i] > 0 ? '?' : '';
+          t.classList.remove('revealed');
+        }
+        phase = 'PLAY';
+        const firstVal = numSequence[0].val;
+        const lastVal = numSequence[numSequence.length - 1].val;
+        document.getElementById('statusBanner').innerText = isReverseOrder
+          ? `🔄 Reverse: Tap ${firstVal} ➔ ${lastVal}`
+          : `▶️ Tap Order: 1 ➔ ${lastVal}`;
+        startPlayTimer(Math.max(18, 28 - Math.floor(currentLevel * 0.4)));
+      }, 3000);
+    }
+
+    function onNumberTileTap(idx, tileEl) {
+      if (phase !== 'PLAY') return;
+      if (tileEl.classList.contains('solved')) return;
+
+      const target = numSequence[numStepIdx];
+      if (idx === target.cellIdx) {
+        tileEl.classList.remove('hinted');
+        tileEl.classList.add('solved');
+        tileEl.innerText = target.val;
+        playMemSfx('ok');
+        numStepIdx++;
+
+        if (numStepIdx >= numSequence.length) {
+          handleLevelWin();
+        } else {
+          document.getElementById('statusBanner').innerText = `Next: Tap ${numSequence[numStepIdx].val}`;
         }
       } else {
-        canTap = false;
-        el.classList.add('wrong');
-        document.getElementById('status').textContent = 'ખોટું ખાનું! ફરી પ્રયાસ કરો...';
-        setTimeout(startRound, 1000);
+        handleMistake(tileEl);
+      }
+    }
+  </script>
+  <script>
+    function setupPairsMode() {
+      const grid = document.getElementById('memoryGrid');
+
+      // Lvl 1-7: 2 Pairs | Lvl 8-14: 3 Pairs | Lvl 15-21: 4 Pairs | Lvl 22-28: 5 Pairs | Lvl 29+: 6 Pairs
+      const numPairs = Math.min(6, 2 + Math.floor((currentLevel - 1) / 7));
+      const totalCells = numPairs * 2;
+      const cols = numPairs === 2 ? 2 : (numPairs <= 4 ? numPairs : 3);
+
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      grid.innerHTML = '';
+
+      const iconPool = ['🚀','💎','🔥','⚡','🎯','👑','🍀','🦊','🎲','🌟'];
+      const mathPairs = [
+        ['2+3', '5'], ['4×2', '8'], ['9−3', '6'], ['3×4', '12'],
+        ['15÷3', '5'], ['7+6', '13'], ['5×3', '15'], ['18−9', '9']
+      ];
+
+      let deck = [];
+      const useMath = currentLevel >= 4;
+      for (let p = 0; p < numPairs; p++) {
+        if (useMath && p === 0) {
+          const mp = mathPairs[(currentLevel + p) % mathPairs.length];
+          deck.push({ pairId: p, label: mp[0], matched: false });
+          deck.push({ pairId: p, label: mp[1], matched: false });
+        } else {
+          const ic = iconPool[(currentLevel + p) % iconPool.length];
+          deck.push({ pairId: p, label: ic, matched: false });
+          deck.push({ pairId: p, label: ic, matched: false });
+        }
+      }
+
+      pairCards = deck.sort(() => Math.random() - 0.5);
+      flippedIndices = [];
+      matchedCount = 0;
+
+      document.getElementById('statusBanner').innerText = `👀 Memorize ${numPairs} Pairs (3s)`;
+      document.getElementById('hindiTipText').innerText = useMath
+        ? 'एक जैसी तस्वीरों और गणित के जवाबों की जोड़ी मिलाएं!'
+        : `ध्यान से देखें! सभी ${numPairs} जोड़ियों को याद रखें और मिलाएं!`;
+
+      pairCards.forEach((card, i) => {
+        const tile = document.createElement('div');
+        tile.className = 'tile revealed';
+        tile.id = 'tile-' + i;
+        tile.style.fontSize = card.label.length > 2 ? '14px' : '22px';
+        tile.innerText = card.label;
+        tile.onclick = () => onPairTileTap(i, tile);
+        grid.appendChild(tile);
+      });
+
+      previewTimeout = setTimeout(() => {
+        pairCards.forEach((_, i) => {
+          const t = document.getElementById('tile-' + i);
+          t.innerText = '?';
+          t.classList.remove('revealed');
+        });
+        phase = 'PLAY';
+        document.getElementById('statusBanner').innerText = `Pairs: 0/${numPairs}`;
+        startPlayTimer(18 + numPairs * 3);
+      }, 3000);
+    }
+
+    function onPairTileTap(idx, tileEl) {
+      if (phase !== 'PLAY') return;
+      const card = pairCards[idx];
+      if (card.matched || flippedIndices.includes(idx) || flippedIndices.length >= 2) return;
+
+      tileEl.classList.remove('hinted');
+      tileEl.classList.add('revealed');
+      tileEl.innerText = card.label;
+      flippedIndices.push(idx);
+
+      if (flippedIndices.length === 2) {
+        const [i1, i2] = flippedIndices;
+        const c1 = pairCards[i1];
+        const c2 = pairCards[i2];
+        const t1 = document.getElementById('tile-' + i1);
+        const t2 = document.getElementById('tile-' + i2);
+
+        if (c1.pairId === c2.pairId) {
+          c1.matched = true;
+          c2.matched = true;
+          t1.classList.remove('revealed'); t1.classList.add('solved');
+          t2.classList.remove('revealed'); t2.classList.add('solved');
+          playMemSfx('ok');
+          flippedIndices = [];
+          matchedCount++;
+
+          const totalPairs = pairCards.length / 2;
+          document.getElementById('statusBanner').innerText = `Pairs: ${matchedCount}/${totalPairs}`;
+          if (matchedCount === totalPairs) {
+            handleLevelWin();
+          }
+        } else {
+          setTimeout(() => {
+            t1.classList.remove('revealed'); t1.innerText = '?';
+            t2.classList.remove('revealed'); t2.innerText = '?';
+            flippedIndices = [];
+          }, 550);
+          handleMistake(t2);
+        }
+      }
+    }
+  </script>
+  <script>
+    function setupPathMode() {
+      const grid = document.getElementById('memoryGrid');
+      pathGridSize = currentLevel <= 3 ? 4 : 5;
+      const totalCells = pathGridSize * pathGridSize;
+
+      grid.style.gridTemplateColumns = `repeat(${pathGridSize}, 1fr)`;
+      grid.innerHTML = '';
+
+      let r = 0;
+      let c = Math.floor(Math.random() * pathGridSize);
+      safePathIndices = [r * pathGridSize + c];
+
+      while (r < pathGridSize - 1) {
+        const moves = [];
+        if (r + 1 < pathGridSize) moves.push([r + 1, c]);
+        if (r + 1 < pathGridSize) moves.push([r + 1, c]);
+        if (c - 1 >= 0 && !safePathIndices.includes(r * pathGridSize + (c - 1))) moves.push([r, c - 1]);
+        if (c + 1 < pathGridSize && !safePathIndices.includes(r * pathGridSize + (c + 1))) moves.push([r, c + 1]);
+
+        const [nr, nc] = moves[Math.floor(Math.random() * moves.length)];
+        r = nr;
+        c = nc;
+        safePathIndices.push(r * pathGridSize + c);
+      }
+
+      pathStepIdx = 1;
+      document.getElementById('statusBanner').innerText = '👀 Memorize Safe Route (3s)';
+      document.getElementById('hindiTipText').innerText = 'हरा सुरक्षित रास्ता याद रखें — गलत खाने में बम है!';
+
+      for (let i = 0; i < totalCells; i++) {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.id = 'tile-' + i;
+
+        if (i === safePathIndices[0]) {
+          tile.innerText = '🚩';
+          tile.classList.add('solved');
+        } else if (i === safePathIndices[safePathIndices.length - 1]) {
+          tile.innerText = '🏁';
+          tile.classList.add('revealed');
+        } else if (safePathIndices.includes(i)) {
+          tile.innerText = '🐾';
+          tile.classList.add('revealed');
+        }
+
+        tile.onclick = () => onPathTileTap(i, tile);
+        grid.appendChild(tile);
+      }
+
+      previewTimeout = setTimeout(() => {
+        for (let i = 0; i < totalCells; i++) {
+          if (i === safePathIndices[0]) continue;
+          const t = document.getElementById('tile-' + i);
+          t.classList.remove('revealed');
+          t.innerText = (i === safePathIndices[safePathIndices.length - 1]) ? '🏁' : '';
+        }
+        phase = 'PLAY';
+        document.getElementById('statusBanner').innerText = '👣 Step Along Safe Path!';
+        startPlayTimer(Math.max(18, 28 - Math.floor(currentLevel * 0.4)));
+      }, 3000);
+    }
+
+    function onPathTileTap(idx, tileEl) {
+      if (phase !== 'PLAY') return;
+      if (tileEl.classList.contains('solved')) return;
+
+      const expectedIdx = safePathIndices[pathStepIdx];
+      if (idx === expectedIdx) {
+        tileEl.classList.remove('hinted');
+        tileEl.classList.add('solved');
+        tileEl.innerText = (pathStepIdx === safePathIndices.length - 1) ? '🏆' : '👣';
+        playMemSfx('ok');
+        pathStepIdx++;
+
+        if (pathStepIdx >= safePathIndices.length) {
+          handleLevelWin();
+        }
+      } else {
+        tileEl.innerText = '💣';
+        setTimeout(() => {
+          if (!tileEl.classList.contains('solved')) tileEl.innerText = '';
+        }, 450);
+        handleMistake(tileEl);
       }
     }
 
-    function nextRound() {
-      round++;
-      startRound();
+    function nextLevel() {
+      initLevel(currentLevel + 1);
     }
 
-    startRound();
+    function revivePlayer() {
+      const doRevive = () => {
+        lives = 2;
+        updateHeartsUI();
+        document.getElementById('loseModal').style.display = 'none';
+        phase = 'PLAY';
+        startPlayTimer(Math.max(15, timeLeft + 15));
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(doRevive);
+      else doRevive();
+    }
+
+    function useHint() {
+      if (phase !== 'PLAY') return;
+      const applyHint = () => {
+        if (currentMode === 'numbers') {
+          const target = numSequence[numStepIdx];
+          if (target) {
+            const tile = document.getElementById('tile-' + target.cellIdx);
+            if (tile) tile.classList.add('hinted');
+          }
+        } else if (currentMode === 'pairs') {
+          const firstUnmatchedIdx = pairCards.findIndex(c => !c.matched);
+          if (firstUnmatchedIdx !== -1) {
+            const pid = pairCards[firstUnmatchedIdx].pairId;
+            pairCards.forEach((c, idx) => {
+              if (c.pairId === pid) {
+                const t = document.getElementById('tile-' + idx);
+                if (t) t.classList.add('hinted');
+              }
+            });
+          }
+        } else if (currentMode === 'path') {
+          for (let s = pathStepIdx; s < Math.min(safePathIndices.length, pathStepIdx + 2); s++) {
+            const t = document.getElementById('tile-' + safePathIndices[s]);
+            if (t) t.classList.add('hinted');
+          }
+        }
+      };
+
+      if (typeof showRewardedAd === 'function') showRewardedAd(applyHint);
+      else applyHint();
+    }
+
+    updateWalletUI();
+    refreshDashboardTags();
   </script>
 </body>
 </html>
