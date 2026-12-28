@@ -146,7 +146,7 @@
 
     .hindi-bold {
       display: block;
-      margin-top: 5px;
+      margin-top: 6px;
       font-size: 14px;
       font-weight: 800;
       color: #ffd700;
@@ -302,7 +302,6 @@
     <button class="ctrl-btn" onclick="initLevel(currentLevel)">🔄 Restart</button>
     <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Hint (Ad)</button>
   </div>
-
   <!-- How to Play Modal -->
   <div class="modal-overlay" id="howToModal">
     <div class="modal-card">
@@ -354,13 +353,14 @@
     let hitsNeeded = 2;
     let levelLocked = false;
 
-    const targetCenter = { x: 170, y: 122, r: 22 };
-    const bowPos = { x: 170, y: 312 };
+    const targetCenter = { x: 170, y: 118, r: 21 };
+    const bowPos = { x: 170, y: 315 };
 
     let fishAngle = 0;
-    let shields = [];     // { radius, speed, gapCount, gapSize, angle, color }
-    let activeArrow = null; // { x, y, vy }
-    let brokenArrows = [];  // { x, y, vx, vy, rot, alpha }
+    let shields = [];
+    let activeArrow = null;
+    let arrowTrail = [];
+    let brokenArrows = [];
     let particles = [];
     let bowPull = 0;
     let slowMoFrames = 0;
@@ -382,10 +382,10 @@
         if (type === 'shoot') {
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
-          gain.gain.setValueAtTime(0.2, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
-          osc.start(now); osc.stop(now + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+          osc.start(now); osc.stop(now + 0.16);
         } else if (type === 'clang') {
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(190, now);
@@ -431,6 +431,7 @@
       hitsNeeded = Math.min(5, 2 + Math.floor((currentLevel - 1) / 2));
       levelLocked = false;
       activeArrow = null;
+      arrowTrail = [];
       brokenArrows = [];
       particles = [];
       slowMoFrames = 0;
@@ -444,10 +445,9 @@
       updateHeartsUI();
       updateWalletUI();
 
-      // Configure Rotating Shields based on Level
       shields = [];
-      const baseSpeed = Math.min(0.052, 0.018 + (currentLevel - 1) * 0.0028);
-      const innerGap = Math.max(0.75, 1.45 - (currentLevel - 1) * 0.04); // radians
+      const baseSpeed = Math.min(0.048, 0.018 + (currentLevel - 1) * 0.0025);
+      const innerGap = Math.max(0.85, 1.5 - (currentLevel - 1) * 0.035);
 
       shields.push({
         radius: 54,
@@ -455,7 +455,7 @@
         gapCount: currentLevel >= 5 ? 2 : 1,
         gapSize: innerGap,
         angle: 0,
-        color: '#cd7f32' // Royal Bronze
+        color: '#cd7f32'
       });
 
       if (currentLevel >= 3) {
@@ -463,9 +463,9 @@
           radius: 84,
           speed: -baseSpeed * 0.85,
           gapCount: 2,
-          gapSize: Math.max(0.72, 1.25 - (currentLevel - 3) * 0.03),
+          gapSize: Math.max(0.8, 1.3 - (currentLevel - 3) * 0.03),
           angle: Math.PI / 2,
-          color: '#00f3ff' // Energy Ring
+          color: '#00f3ff'
         });
       }
     }
@@ -477,23 +477,28 @@
       return res;
     }
 
-    // Check if bottom fire line (angle = PI/2) is clear of all rotating shield segments
-    function isBottomPathClear() {
-      const fireAngle = Math.PI / 2; // Bottom of the circle
-      for (const s of shields) {
-        const sectorSpan = (Math.PI * 2) / s.gapCount;
-        for (let g = 0; g < s.gapCount; g++) {
-          const gapStart = normalizeAngle(s.angle + g * sectorSpan);
-          const gapEnd = normalizeAngle(gapStart + s.gapSize);
-          let inThisGap = false;
-          if (gapStart < gapEnd) {
-            inThisGap = (fireAngle >= gapStart && fireAngle <= gapEnd);
-          } else {
-            inThisGap = (fireAngle >= gapStart || fireAngle <= gapEnd);
-          }
-          if (inThisGap) break;
-          if (g === s.gapCount - 1) return false;
+    function isAngleInShieldGap(shield, checkAngle) {
+      const normCheck = normalizeAngle(checkAngle);
+      const sectorSpan = (Math.PI * 2) / shield.gapCount;
+      const margin = 0.06; // Small safety margin for arrow width
+
+      for (let g = 0; g < shield.gapCount; g++) {
+        const gapStart = normalizeAngle(shield.angle + g * sectorSpan + margin);
+        const gapEnd = normalizeAngle(shield.angle + g * sectorSpan + shield.gapSize - margin);
+
+        if (gapStart < gapEnd) {
+          if (normCheck >= gapStart && normCheck <= gapEnd) return true;
+        } else {
+          if (normCheck >= gapStart || normCheck <= gapEnd) return true;
         }
+      }
+      return false;
+    }
+
+    function isBottomPathClear() {
+      const fireAngle = Math.PI / 2; // Bottom (6 o'clock)
+      for (const s of shields) {
+        if (!isAngleInShieldGap(s, fireAngle)) return false;
       }
       return true;
     }
@@ -503,7 +508,6 @@
       ctx.translate(x, y);
       ctx.rotate(rot);
 
-      // Outer Golden Halo
       ctx.beginPath();
       ctx.arc(0, 0, targetCenter.r, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255, 215, 0, 0.14)';
@@ -512,7 +516,6 @@
       ctx.strokeStyle = '#ffd700';
       ctx.stroke();
 
-      // Golden Fish Body
       ctx.fillStyle = '#ffd700';
       ctx.shadowColor = '#ffd700';
       ctx.shadowBlur = 12;
@@ -520,7 +523,6 @@
       ctx.ellipse(2, 0, 12, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Fish Tail
       ctx.beginPath();
       ctx.moveTo(-9, 0);
       ctx.lineTo(-16, -6);
@@ -529,7 +531,6 @@
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Fish Eye (Bullseye)
       ctx.fillStyle = '#ff2a6d';
       ctx.beginPath();
       ctx.arc(7, -1.5, 2.5, 0, Math.PI * 2);
@@ -542,7 +543,6 @@
       ctx.save();
       ctx.translate(x, y);
 
-      // Bow Wooden/Golden Arc
       ctx.strokeStyle = '#ffd700';
       ctx.lineWidth = 4.5;
       ctx.lineCap = 'round';
@@ -550,7 +550,6 @@
       ctx.arc(0, 18, 42, Math.PI * 1.15, Math.PI * 1.85);
       ctx.stroke();
 
-      // Bowstring
       const leftTipX = Math.cos(Math.PI * 1.15) * 42;
       const leftTipY = 18 + Math.sin(Math.PI * 1.15) * 42;
       const rightTipX = Math.cos(Math.PI * 1.85) * 42;
@@ -564,9 +563,8 @@
       ctx.lineTo(rightTipX, rightTipY);
       ctx.stroke();
 
-      // Loaded Arrow on Bow (if no arrow currently flying)
       if (!activeArrow && !levelLocked && lives > 0) {
-        drawArrowShape(0, -16 + pullOffset);
+        drawArrowShape(0, -18 + pullOffset);
       }
 
       ctx.restore();
@@ -575,29 +573,31 @@
     function drawArrowShape(ax, ay) {
       ctx.save();
       ctx.translate(ax, ay);
-      // Shaft
+
       ctx.strokeStyle = '#ffd700';
-      ctx.lineWidth = 3;
+      ctx.shadowColor = '#ffd700';
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.moveTo(0, -18);
-      ctx.lineTo(0, 20);
+      ctx.lineTo(0, 22);
       ctx.stroke();
+      ctx.shadowBlur = 0;
 
-      // Arrowhead
       ctx.fillStyle = '#00ff88';
       ctx.beginPath();
-      ctx.moveTo(0, -25);
+      ctx.moveTo(0, -26);
       ctx.lineTo(-6, -14);
       ctx.lineTo(6, -14);
       ctx.closePath();
       ctx.fill();
 
-      // Feathers
       ctx.fillStyle = '#ff2a6d';
       ctx.beginPath();
-      ctx.moveTo(0, 14); ctx.lineTo(-5, 22); ctx.lineTo(0, 20);
-      ctx.moveTo(0, 14); ctx.lineTo(5, 22); ctx.lineTo(0, 20);
+      ctx.moveTo(0, 15); ctx.lineTo(-5, 24); ctx.lineTo(0, 21);
+      ctx.moveTo(0, 15); ctx.lineTo(5, 24); ctx.lineTo(0, 21);
       ctx.fill();
+
       ctx.restore();
     }
   </script>
@@ -619,14 +619,14 @@
     function fireArrow() {
       if (levelLocked || lives <= 0 || activeArrow) return;
       playBowSfx('shoot');
-      bowPull = 10;
-      activeArrow = { x: bowPos.x, y: bowPos.y - 25, vy: -11.5 };
+      bowPull = 12;
+      arrowTrail = [];
+      activeArrow = { x: bowPos.x, y: bowPos.y - 22, vy: -5.5 };
     }
 
     function updateAndDraw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Slow-Mo Timer for Hint
       let speedMult = 1;
       if (slowMoFrames > 0) {
         slowMoFrames--;
@@ -636,9 +636,8 @@
         }
       }
 
-      if (bowPull > 0) bowPull = Math.max(0, bowPull - 1.2);
+      if (bowPull > 0) bowPull = Math.max(0, bowPull - 1.1);
 
-      // Rotate Fish & Shields
       if (!levelLocked) {
         fishAngle += 0.025 * speedMult;
         for (const s of shields) {
@@ -666,8 +665,8 @@
         ctx.strokeStyle = s.color;
         ctx.shadowColor = s.color;
         ctx.shadowBlur = 10;
-        ctx.lineWidth = 9;
-        ctx.lineCap = 'round';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'butt';
 
         for (let g = 0; g < s.gapCount; g++) {
           const startSolid = s.angle + g * sectorSpan + s.gapSize;
@@ -684,31 +683,36 @@
       // Draw Central Golden Fish Target
       drawGoldenFish(targetCenter.x, targetCenter.y, fishAngle);
 
-      // Update & Draw Flying Arrow
-      if (activeArrow) {
-        activeArrow.y += activeArrow.vy;
-        const tipY = activeArrow.y - 24;
-        const distToTarget = targetCenter.y - tipY;
+      // Update & Draw Glowing Arrow Trail
+      for (let i = arrowTrail.length - 1; i >= 0; i--) {
+        const tr = arrowTrail[i];
+        tr.alpha -= 0.07;
+        if (tr.alpha <= 0) {
+          arrowTrail.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(255, 215, 0, ${tr.alpha})`;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, 3.5 * tr.alpha, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-        // Check Shield Collision at bottom angle (Math.PI / 2)
+      // Update & Draw Flying Arrow with Swept Shield Collision
+      if (activeArrow) {
+        const prevTipY = activeArrow.y - 26;
+        activeArrow.y += activeArrow.vy;
+        const currTipY = activeArrow.y - 26;
+
+        arrowTrail.push({ x: activeArrow.x, y: activeArrow.y + 18, alpha: 0.9 });
+
+        const prevDist = prevTipY - targetCenter.y;
+        const currDist = currTipY - targetCenter.y;
+
         let hitShield = null;
         for (const s of shields) {
-          if (Math.abs(distToTarget - s.radius) <= 7) {
-            const fireAngle = Math.PI / 2;
-            const sectorSpan = (Math.PI * 2) / s.gapCount;
-            let insideAnyGap = false;
-
-            for (let g = 0; g < s.gapCount; g++) {
-              const gapStart = normalizeAngle(s.angle + g * sectorSpan);
-              const gapEnd = normalizeAngle(gapStart + s.gapSize);
-              if (gapStart < gapEnd) {
-                if (fireAngle >= gapStart && fireAngle <= gapEnd) insideAnyGap = true;
-              } else {
-                if (fireAngle >= gapStart || fireAngle <= gapEnd) insideAnyGap = true;
-              }
-            }
-
-            if (!insideAnyGap) {
+          // Check if arrow tip crossed this shield's radius during this frame
+          if (prevDist >= s.radius - 5 && currDist <= s.radius + 5) {
+            if (!isAngleInShieldGap(s, Math.PI / 2)) {
               hitShield = s;
               break;
             }
@@ -718,10 +722,11 @@
         if (hitShield) {
           playBowSfx('clang');
           if (navigator.vibrate) navigator.vibrate(120);
-          spawnParticles(activeArrow.x, tipY, '#ff2a6d');
+          const impactY = targetCenter.y + hitShield.radius;
+          spawnParticles(activeArrow.x, impactY, '#ff2a6d');
           brokenArrows.push({
             x: activeArrow.x,
-            y: activeArrow.y,
+            y: impactY + 18,
             vx: (Math.random() < 0.5 ? -3 : 3),
             vy: 3.5,
             rot: 0,
@@ -737,8 +742,7 @@
               document.getElementById('loseModal').style.display = 'flex';
             }, 350);
           }
-        } else if (distToTarget <= targetCenter.r) {
-          // Bullseye Hit!
+        } else if (currDist <= targetCenter.r) {
           playBowSfx('hit');
           if (navigator.vibrate) navigator.vibrate([45, 35, 70]);
           spawnParticles(targetCenter.x, targetCenter.y + 15, '#ffd700');
@@ -755,7 +759,7 @@
               if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
             }, 450);
           }
-        } else if (tipY < 0) {
+        } else if (currTipY < 0) {
           activeArrow = null;
         } else {
           drawArrowShape(activeArrow.x, activeArrow.y);
@@ -799,7 +803,6 @@
         ctx.globalAlpha = 1;
       }
 
-      // Draw Royal Bow at Bottom
       drawRoyalBow(bowPos.x, bowPos.y, bowPull);
 
       requestAnimationFrame(updateAndDraw);
@@ -827,7 +830,7 @@
     function useHint() {
       if (levelLocked) return;
       const activateSlowMo = () => {
-        slowMoFrames = 360; // 6 Seconds Slow Motion + Aim Guide
+        slowMoFrames = 360;
         document.getElementById('slowBadge').classList.add('active');
       };
       if (typeof showRewardedAd === 'function') showRewardedAd(activateSlowMo);
