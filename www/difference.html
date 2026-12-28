@@ -1082,7 +1082,7 @@
           levelCompleted = true;
           stopTimer();
           playDiffSfx('win');
-          addPoints(10);
+          addPoints(5);
           setTimeout(() => {
             document.getElementById('winModal').style.display = 'flex';
             if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
