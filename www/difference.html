@@ -40,9 +40,8 @@
       justify-content: space-between;
       align-items: center;
       padding: 7px 14px;
-      background: rgba(17, 24, 39, 0.9);
+      background: rgba(17, 24, 39, 0.92);
       border-bottom: 1px solid rgba(0, 255, 136, 0.28);
-      backdrop-filter: blur(8px);
       z-index: 10;
     }
 
@@ -84,7 +83,7 @@
     }
 
     .wallet-pill {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
+      background: #0f172a;
       border: 1px solid var(--neon-amber);
       padding: 4px 10px;
       border-radius: 20px;
@@ -132,35 +131,41 @@
       background: rgba(255, 0, 127, 0.25);
       border-color: var(--neon-pink);
       color: #ff4d94;
-      animation: warnBlink 0.45s infinite alternate;
     }
-
-    @keyframes warnBlink {
-      from { transform: scale(1); }
-      to { transform: scale(1.08); }
-    }
+  </style>
+  <style>
     .timer-track {
       width: 100%;
       max-width: 480px;
       height: 4px;
       background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
     }
 
     .timer-fill {
       height: 100%;
       width: 100%;
       background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
-      transition: width 0.25s linear, background 0.3s ease;
+      transition: width 0.25s linear;
     }
 
     .hindi-tip {
       width: 100%;
       max-width: 480px;
       text-align: center;
-      font-size: 11px;
-      color: #cbd5e1;
-      padding: 3px 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffbe0b;
+      padding: 4px 8px 2px;
+      line-height: 1.35;
+    }
+
+    .hindi-bold {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffbe0b;
+      line-height: 1.4;
     }
 
     .dual-stage {
@@ -218,7 +223,7 @@
       padding: 9px 6px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(30, 41, 59, 0.92);
+      background: #1e293b;
       color: #fff;
       font-size: 12px;
       font-weight: 700;
@@ -228,7 +233,7 @@
     .ctrl-btn.hint-btn {
       flex: 1.35;
       border: 1.5px solid var(--neon-amber);
-      background: linear-gradient(135deg, rgba(255, 190, 11, 0.24), rgba(245, 158, 11, 0.12));
+      background: rgba(255, 190, 11, 0.22);
       color: var(--neon-amber);
       box-shadow: 0 0 12px rgba(255, 190, 11, 0.28);
     }
@@ -236,30 +241,23 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 15, 0.9);
-      backdrop-filter: blur(6px);
+      background: rgba(4, 7, 15, 0.92);
       display: none;
       justify-content: center;
       align-items: center;
       z-index: 100;
-      padding: 20px;
+      padding: 18px;
     }
 
     .modal-card {
       background: linear-gradient(160deg, #1e293b, #0f172a);
       border: 2px solid var(--neon-green);
       border-radius: 22px;
-      padding: 22px;
+      padding: 20px;
       width: 100%;
-      max-width: 345px;
+      max-width: 350px;
       text-align: center;
       box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
-      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
     }
 
     .modal-title {
@@ -273,7 +271,7 @@
       font-size: 13px;
       color: #cbd5e1;
       margin-bottom: 14px;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     .reward-box {
@@ -362,8 +360,8 @@
       <div class="modal-sub" style="text-align: left;">
         1. <b>20 Unique Worlds:</b> Explore 10 Nature scenes & 10 Neon Space/City worlds!<br/><br/>
         2. <b>Tap Differences:</b> Spot missing items, color changes, or flipped objects in either picture. Wrong taps cost <b>1 Heart ❤️</b>.<br/><br/>
-        3. <b>Hint & Reward:</b> Use <b>💡 Hint (Ad)</b> to highlight a hidden spot. Clear a level to win <b>+10 Points 🪙</b>!<br/>
-        <span style="color: #ffbe0b; font-size: 12px;">(हर लेवल में नई तस्वीर आएगी — सभी अंतर ढूंढने पर +10 पॉइंट्स मिलेंगे!)</span>
+        3. <b>Hint & Reward:</b> Use <b>💡 Hint (Ad)</b> to highlight a hidden spot. Clear a level to win <b>+5 Points 🪙</b>!
+        <span class="hindi-bold">हर लेवल में नई तस्वीर आएगी — सभी अंतर ढूंढने पर +5 पॉइंट्स मिलेंगे!</span>
       </div>
       <button class="primary-btn" style="background: linear-gradient(90deg, #00f3ff, #0284c7); color: #041e2c;" onclick="closeHowTo()">Got It! Let's Spot ▶</button>
     </div>
@@ -372,7 +370,10 @@
   <div class="modal-overlay" id="winModal">
     <div class="modal-card">
       <div class="modal-title" id="winTitle">🏆 EAGLE EYE!</div>
-      <div class="modal-sub">All differences spotted! Ready for the next world?</div>
+      <div class="modal-sub">
+        All differences spotted! Ready for the next world?
+        <span class="hindi-bold">शानदार! आपने सभी अंतर ढूंढ लिए हैं!</span>
+      </div>
       <div class="reward-box">+5 Points Added! 🪙</div>
       <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
     </div>
@@ -381,14 +382,17 @@
   <div class="modal-overlay" id="loseModal">
     <div class="modal-card" style="border-color: var(--neon-pink);">
       <div class="modal-title" style="color: var(--neon-pink);">💥 TIME OR LIVES OUT!</div>
-      <div class="modal-sub">Watch a short video to restore +2 Lives & +25 Seconds!</div>
+      <div class="modal-sub">
+        Watch a short video to restore +2 Lives & +25 Seconds!
+        <span class="hindi-bold">छोटा वीडियो देखें और +2 लाइफ व +25 सेकंड पाएं!</span>
+      </div>
       <button class="primary-btn" style="background: linear-gradient(90deg, #ffbe0b, #f59e0b); color: #1e1b08;" onclick="revivePlayer()">🎬 Revive (+2 ❤️ & +25s)</button>
       <button class="secondary-btn" onclick="initLevel(currentLevel)">Restart Level</button>
     </div>
   </div>
 
   <script src="ads.js"></script>
-  <script>
+    <script>
     const topCanvas = document.getElementById('topCanvas');
     const bottomCanvas = document.getElementById('bottomCanvas');
     const topCtx = topCanvas.getContext('2d');
@@ -410,39 +414,42 @@
     function openHowTo() { document.getElementById('howToModal').style.display = 'flex'; }
     function closeHowTo() { document.getElementById('howToModal').style.display = 'none'; }
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playDiffSfx(type) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
 
-      if (type === 'found') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(920, now + 0.16);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-        osc.start(now); osc.stop(now + 0.16);
-      } else if (type === 'wrong') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(75, now + 0.2);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-        osc.start(now); osc.stop(now + 0.2);
-      } else if (type === 'win') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523, now);
-        osc.frequency.setValueAtTime(659, now + 0.1);
-        osc.frequency.setValueAtTime(784, now + 0.2);
-        osc.frequency.setValueAtTime(1046, now + 0.3);
-        gain.gain.setValueAtTime(0.26, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-        osc.start(now); osc.stop(now + 0.5);
-      }
+        if (type === 'found') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.16);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+          osc.start(now); osc.stop(now + 0.16);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.2);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+          osc.start(now); osc.stop(now + 0.2);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          osc.frequency.setValueAtTime(1046, now + 0.3);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+          osc.start(now); osc.stop(now + 0.5);
+        }
+      } catch (e) {}
     }
 
     function updateWalletUI() {
@@ -502,6 +509,8 @@
         bar.style.background = 'linear-gradient(90deg, #00ff88, #00f3ff)';
       }
     }
+  </script>
+  <script>
     const SCENE_CONFIGS = [
       {
         name: 'GREEN VALLEY',
@@ -654,6 +663,8 @@
         ]
       }
     ];
+  </script>
+  <script>
     SCENE_CONFIGS.push(
       {
         name: 'OUTER SPACE',
@@ -806,6 +817,8 @@
         ]
       }
     );
+  </script>
+  <script>
     function initLevel(lvl) {
       currentLevel = lvl;
       localStorage.setItem('na_diff_level', currentLevel);
@@ -889,7 +902,8 @@
         ctx.fillStyle = '#4ade80'; ctx.fillRect(0, 95, w, 70);
       } else if (idx === 10) {
         ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#fff'; [[30,20],[140,18],[250,45],[80,95],[310,110]].forEach(([x,y]) => ctx.fillRect(x,y,2,2));
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(30, 20, 2, 2); ctx.fillRect(140, 18, 2, 2); ctx.fillRect(250, 45, 2, 2);
       } else if (idx === 11) {
         ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, 125);
         ctx.fillStyle = '#334155'; ctx.fillRect(0, 125, w, 40);
@@ -912,7 +926,8 @@
         ctx.fillStyle = '#334155'; ctx.fillRect(0, 115, w, 50);
       } else if (idx === 17) {
         ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#38bdf8'; [[45,35],[190,22],[295,60],[75,115],[240,120]].forEach(([x,y]) => ctx.fillRect(x,y,2,2));
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(45, 35, 2, 2); ctx.fillRect(190, 22, 2, 2); ctx.fillRect(295, 60, 2, 2);
       } else if (idx === 18) {
         ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, w, 105);
         ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 105, w, 60);
@@ -922,6 +937,8 @@
         ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 100, w, 65);
       }
     }
+  </script>
+  <script>
     function drawSingleObject(ctx, obj, isBottom) {
       if (!isBottom && obj.modType === 'extra') return;
       if (isBottom && obj.modType === 'missing') return;
@@ -1053,6 +1070,8 @@
 
       requestAnimationFrame(renderBothCanvases);
     }
+  </script>
+  <script>
     function handleCanvasTap(e, canvasEl) {
       if (levelCompleted || lives <= 0) return;
       const rect = canvasEl.getBoundingClientRect();
