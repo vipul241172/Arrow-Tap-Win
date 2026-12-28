@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neon Arrow - Play & Win</title>
+  <title>Matsyavedh Royal Archery - Play & Win</title>
   <style>
     :root {
-      --bg-dark: #090d16;
-      --neon-cyan: #00f3ff;
-      --neon-pink: #ff007f;
+      --bg-dark: #12070c;
+      --royal-gold: #ffd700;
+      --royal-amber: #ff9f1c;
       --neon-green: #00ff88;
-      --neon-amber: #ffbe0b;
+      --neon-pink: #ff2a6d;
+      --neon-cyan: #00f3ff;
     }
 
     * {
@@ -23,14 +24,14 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #16213e 0%, var(--bg-dark) 100%);
+      background: radial-gradient(circle at top, #2d111d 0%, var(--bg-dark) 100%);
       color: #fff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       overflow: hidden;
-      padding-bottom: 65px;
+      padding-bottom: 60px;
     }
 
     .header {
@@ -39,225 +40,136 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
-      background: rgba(17, 24, 39, 0.85);
-      border-bottom: 1px solid rgba(0, 243, 255, 0.2);
-      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      background: rgba(24, 10, 16, 0.92);
+      border-bottom: 1px solid rgba(255, 215, 0, 0.35);
+      z-index: 10;
     }
 
     .back-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      padding: 6px 12px;
+      background: rgba(255, 215, 0, 0.12);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      color: var(--royal-gold);
+      padding: 5px 10px;
       border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       text-decoration: none;
     }
 
     .level-badge {
-      font-size: 18px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: var(--royal-gold);
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+    }
+
+    .right-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-btn {
+      background: rgba(255, 215, 0, 0.15);
+      border: 1px solid var(--royal-gold);
+      color: var(--royal-gold);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
       font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--neon-cyan);
-      text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+      cursor: pointer;
     }
 
     .wallet-pill {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid var(--neon-amber);
-      padding: 6px 12px;
+      background: #1c0c13;
+      border: 1px solid var(--royal-gold);
+      padding: 4px 10px;
       border-radius: 20px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
-      color: var(--neon-amber);
-      box-shadow: 0 0 10px rgba(255, 190, 11, 0.25);
+      color: var(--royal-gold);
     }
 
-    .status-bar {
+    .hud-bar {
       width: 100%;
       max-width: 480px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 16px;
+      padding: 7px 14px 4px;
     }
 
-    .hearts {
-      font-size: 18px;
-      letter-spacing: 2px;
+    .hearts-box {
+      font-size: 15px;
+      letter-spacing: 1px;
     }
 
-    .hindi-tip {
-      font-size: 12px;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.06);
+    .hits-pill {
+      background: rgba(255, 215, 0, 0.15);
+      border: 1px solid var(--royal-gold);
+      color: var(--royal-gold);
+      padding: 4px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .slow-badge {
       padding: 4px 10px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .tutorial-banner {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      background: rgba(0, 243, 255, 0.12);
-      border: 1px solid rgba(0, 243, 255, 0.4);
-      padding: 6px 14px;
-      border-radius: 12px;
-      margin-top: 4px;
+      background: rgba(0, 255, 136, 0.16);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
       font-size: 12px;
-      color: #e0f2fe;
-      animation: pulseGlow 2s infinite;
+      font-weight: 800;
+      visibility: hidden;
     }
 
-    .hand-icon {
-      font-size: 18px;
-      display: inline-block;
-      animation: tapHand 1.2s infinite ease-in-out;
+    .slow-badge.active {
+      visibility: visible;
     }
-
-    @keyframes tapHand {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-4px) scale(0.85); }
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 5px rgba(0, 243, 255, 0.2); }
-      50% { box-shadow: 0 0 14px rgba(0, 243, 255, 0.5); }
-    }
-
-    .board-wrapper {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+  </style>
+  <style>
+    .hindi-tip {
       width: 100%;
-      padding: 10px;
-      position: relative;
+      max-width: 480px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffd700;
+      padding: 4px 10px;
+      line-height: 1.35;
     }
 
-    .grid-board {
-      position: relative;
-      background: rgba(15, 23, 42, 0.75);
-      border: 2px solid rgba(0, 243, 255, 0.25);
-      border-radius: 20px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 243, 255, 0.08);
-      padding: 10px;
+    .hindi-bold {
+      display: block;
+      margin-top: 5px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffd700;
+      line-height: 1.4;
     }
 
-    .arrow-tile {
-      position: absolute;
-      border-radius: 14px;
+    .canvas-wrap {
+      flex: 1;
+      width: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
+      padding: 4px;
+      position: relative;
+    }
+
+    #archeryCanvas {
+      background: radial-gradient(circle at 50% 35%, #261019 0%, #0d0508 100%);
+      border: 2px solid rgba(255, 215, 0, 0.45);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), inset 0 0 25px rgba(255, 215, 0, 0.1);
+      touch-action: none;
       cursor: pointer;
-      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
-      z-index: 2;
-    }
-
-    .arrow-tile:active {
-      transform: scale(0.92);
-    }
-
-    .theme-cyan {
-      background: linear-gradient(145deg, #00f3ff, #0284c7);
-      box-shadow: 0 5px 0 #0369a1, 0 8px 15px rgba(0, 243, 255, 0.4);
-      color: #041e2c;
-    }
-    .theme-pink {
-      background: linear-gradient(145deg, #ff2a85, #be185d);
-      box-shadow: 0 5px 0 #831843, 0 8px 15px rgba(255, 0, 127, 0.4);
-      color: #fff;
-    }
-    .theme-green {
-      background: linear-gradient(145deg, #00ff88, #059669);
-      box-shadow: 0 5px 0 #065f46, 0 8px 15px rgba(0, 255, 136, 0.4);
-      color: #022c22;
-    }
-    .theme-amber {
-      background: linear-gradient(145deg, #ffd166, #d97706);
-      box-shadow: 0 5px 0 #92400e, 0 8px 15px rgba(255, 190, 11, 0.4);
-      color: #271502;
-    }
-    .theme-purple {
-      background: linear-gradient(145deg, #c084fc, #7e22ce);
-      box-shadow: 0 5px 0 #581c87, 0 8px 15px rgba(192, 132, 252, 0.4);
-      color: #fff;
-    }
-
-    .arrow-tile::after {
-      content: '';
-      position: absolute;
-      top: 3px;
-      left: 6px;
-      right: 6px;
-      height: 35%;
-      border-radius: 10px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
-      pointer-events: none;
-    }
-
-    .arrow-svg {
-      width: 58%;
-      height: 58%;
-      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
-    }
-
-    .fly-UP {
-      transition: transform 0.38s cubic-bezier(0.4, 0, 0.8, 0.2), opacity 0.38s ease !important;
-      transform: translateY(-450px) scale(0.85) !important;
-      opacity: 0 !important;
-      z-index: 10;
-      pointer-events: none;
-    }
-    .fly-DOWN {
-      transition: transform 0.38s cubic-bezier(0.4, 0, 0.8, 0.2), opacity 0.38s ease !important;
-      transform: translateY(450px) scale(0.85) !important;
-      opacity: 0 !important;
-      z-index: 10;
-      pointer-events: none;
-    }
-    .fly-LEFT {
-      transition: transform 0.38s cubic-bezier(0.4, 0, 0.8, 0.2), opacity 0.38s ease !important;
-      transform: translateX(-450px) scale(0.85) !important;
-      opacity: 0 !important;
-      z-index: 10;
-      pointer-events: none;
-    }
-    .fly-RIGHT {
-      transition: transform 0.38s cubic-bezier(0.4, 0, 0.8, 0.2), opacity 0.38s ease !important;
-      transform: translateX(450px) scale(0.85) !important;
-      opacity: 0 !important;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .blocked-hit {
-      background: linear-gradient(145deg, #ff4d4d, #b91c1c) !important;
-      box-shadow: 0 5px 0 #7f1d1d, 0 0 20px #ff0000 !important;
-      animation: bumpShake 0.35s ease;
-    }
-
-    @keyframes bumpShake {
-      0% { transform: translate(0, 0); }
-      20% { transform: translate(-6px, 0); }
-      40% { transform: translate(6px, 0); }
-      60% { transform: translate(-4px, 0); }
-      80% { transform: translate(4px, 0); }
-      100% { transform: translate(0, 0); }
-    }
-
-    .hint-glow {
-      animation: hintPulse 0.8s infinite alternate !important;
-      outline: 3px solid #fff;
-    }
-
-    @keyframes hintPulse {
-      from { transform: scale(1); filter: brightness(1); }
-      to { transform: scale(1.08); filter: brightness(1.3); }
     }
 
     .controls {
@@ -265,214 +177,232 @@
       max-width: 480px;
       display: flex;
       justify-content: center;
-      gap: 12px;
-      padding: 10px 16px;
+      gap: 8px;
+      padding: 6px 12px;
     }
 
     .ctrl-btn {
       flex: 1;
-      padding: 11px;
+      padding: 10px 6px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      background: #240f18;
       color: #fff;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .ctrl-btn.hint-btn {
-      border-color: var(--neon-amber);
-      color: var(--neon-amber);
+      flex: 1.4;
+      border: 1.5px solid var(--royal-gold);
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.25), rgba(255, 159, 28, 0.15));
+      color: var(--royal-gold);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
     }
 
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 15, 0.85);
-      backdrop-filter: blur(6px);
+      background: rgba(8, 3, 6, 0.93);
       display: none;
       justify-content: center;
       align-items: center;
       z-index: 100;
-      padding: 20px;
+      padding: 18px;
     }
 
     .modal-card {
-      background: linear-gradient(160deg, #1e293b, #0f172a);
-      border: 2px solid var(--neon-cyan);
+      background: linear-gradient(160deg, #2a121d, #14070c);
+      border: 2px solid var(--royal-gold);
       border-radius: 22px;
-      padding: 24px;
+      padding: 20px;
       width: 100%;
-      max-width: 340px;
+      max-width: 350px;
       text-align: center;
-      box-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
-      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
     }
 
     .modal-title {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 800;
-      color: var(--neon-green);
+      color: var(--royal-gold);
       margin-bottom: 8px;
     }
 
     .modal-sub {
-      font-size: 14px;
-      color: #cbd5e1;
-      margin-bottom: 18px;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.5;
     }
 
     .reward-box {
-      background: rgba(255, 190, 11, 0.15);
-      border: 1px dashed var(--neon-amber);
-      color: var(--neon-amber);
-      font-size: 18px;
+      background: rgba(255, 215, 0, 0.15);
+      border: 1px dashed var(--royal-gold);
+      color: var(--royal-gold);
+      font-size: 17px;
       font-weight: 800;
       padding: 10px;
       border-radius: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .primary-btn {
       width: 100%;
-      padding: 13px;
+      padding: 12px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(90deg, var(--neon-cyan), #0284c7);
-      color: #041e2c;
-      font-size: 16px;
-      font-weight: 800;
+      background: linear-gradient(90deg, #ffd700, #f59e0b);
+      color: #1c0c04;
+      font-size: 15px;
+      font-weight: 900;
       cursor: pointer;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .secondary-btn {
       width: 100%;
-      padding: 11px;
+      padding: 10px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 12px;
       background: transparent;
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 99;
     }
   </style>
 </head>
 <body>
 
-  <canvas id="confettiCanvas"></canvas>
-
   <div class="header">
     <a href="index.html" class="back-btn">⬅ Home</a>
-    <div class="level-badge">LEVEL <span id="levelDisplay">1</span></div>
-    <div class="wallet-pill">🪙 <span id="walletDisplay">0</span></div>
+    <div class="level-badge">🏹 MATSYAVEDH • LVL <span id="levelDisplay">1</span></div>
+    <div class="right-tools">
+      <button class="help-btn" onclick="openHowTo()">?</button>
+      <div class="wallet-pill">🪙 <span id="walletDisplay">0</span></div>
+    </div>
   </div>
 
-  <div class="status-bar">
-    <div class="hearts" id="heartsDisplay">❤️❤️❤️</div>
-    <div class="hindi-tip">जिस तीर का रास्ता साफ है, उस पर टैप करें!</div>
+  <div class="hud-bar">
+    <div class="hearts-box" id="heartsDisplay">❤️❤️❤️</div>
+    <div class="hits-pill">🐟 Hits: <span id="hitsDisplay">0/2</span></div>
+    <div class="slow-badge" id="slowBadge">🐢 SLOW-MO</div>
   </div>
 
-  <div class="tutorial-banner" id="tutorialBanner">
-    <span class="hand-icon">👆</span>
-    <span>Tap an arrow whose path to the edge is completely clear!</span>
-  </div>
+  <div class="hindi-tip">घूमती ढाल की खाली जगह से तीर चलाकर सुनहरी मछली को भेदें!</div>
 
-  <div class="board-wrapper">
-    <div class="grid-board" id="gridBoard"></div>
+  <div class="canvas-wrap">
+    <canvas id="archeryCanvas" width="340" height="345"></canvas>
   </div>
 
   <div class="controls">
+    <button class="ctrl-btn" onclick="openHowTo()">📖 Guide</button>
     <button class="ctrl-btn" onclick="initLevel(currentLevel)">🔄 Restart</button>
     <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Hint (Ad)</button>
   </div>
 
-  <div class="modal-overlay" id="winModal">
+  <!-- How to Play Modal -->
+  <div class="modal-overlay" id="howToModal">
     <div class="modal-card">
-      <div class="modal-title">🎉 LEVEL CLEARED!</div>
-      <div class="modal-sub">Awesome! All arrows escaped smoothly.</div>
-      <div class="reward-box">+5 Points Added! 🪙</div>
-      <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
+      <div class="modal-title">🏹 HOW TO PLAY</div>
+      <div class="modal-sub" style="text-align: left;">
+        1. <b>Tap to Shoot:</b> Tap anywhere on the arena to fire a golden arrow from the royal bow.<br/><br/>
+        2. <b>Avoid Rotating Shields:</b> Time your shot through the open gaps to hit the Golden Fish. Hitting a shield breaks your arrow (<b>-1 ❤️</b>).<br/><br/>
+        3. <b>Hint & Reward:</b> Use <b>💡 Hint (Ad)</b> for Slow-Motion + Aim Guide. Clear a level to win <b>+5 Points 🪙</b>!
+        <span class="hindi-bold">घूमती हुई ढाल से बचते हुए सुनहरी मछली पर सटीक निशाना लगाएं। लेवल जीतने पर +5 पॉइंट्स मिलेंगे!</span>
+      </div>
+      <button class="primary-btn" onclick="closeHowTo()">Ready to Aim ▶</button>
     </div>
   </div>
 
+  <!-- Level Complete Modal -->
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-card" style="border-color: var(--neon-green);">
+      <div class="modal-title" style="color: var(--neon-green);" id="winTitle">🏆 BULLSEYE VICTORY!</div>
+      <div class="modal-sub">
+        Master Archer! You pierced the Golden Target!
+        <span class="hindi-bold">अद्भुत निशाना! आपने मत्स्यवेध पूरा कर लिया है!</span>
+      </div>
+      <div class="reward-box">+5 Points Added! 🪙</div>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #00ff88, #059669); color: #022c22;" onclick="nextLevel()">Next Level ➔</button>
+    </div>
+  </div>
+
+  <!-- Game Over / Revive Modal -->
   <div class="modal-overlay" id="loseModal">
     <div class="modal-card" style="border-color: var(--neon-pink);">
-      <div class="modal-title" style="color: var(--neon-pink);">💥 OUT OF LIVES!</div>
-      <div class="modal-sub">Blocked arrows cost lives. Watch a short video to revive!</div>
-      <button class="primary-btn" style="background: linear-gradient(90deg, #ffbe0b, #f59e0b);" onclick="revivePlayer()">🎬 Revive (+2 Lives)</button>
+      <div class="modal-title" style="color: var(--neon-pink);">💥 ARROWS BROKEN!</div>
+      <div class="modal-sub">
+        Your arrows hit the rotating shield! Watch a short ad for +2 Lives.
+        <span class="hindi-bold">तीर ढाल से टकरा गए! +2 लाइफ पाने के लिए छोटा वीडियो देखें।</span>
+      </div>
+      <button class="primary-btn" onclick="revivePlayer()">🎬 Revive (+2 ❤️)</button>
       <button class="secondary-btn" onclick="initLevel(currentLevel)">Restart Level</button>
     </div>
   </div>
 
   <script src="ads.js"></script>
   <script>
-    const DIRS = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
-    const THEMES = ['theme-cyan', 'theme-pink', 'theme-green', 'theme-amber', 'theme-purple'];
-    const SVG_ARROWS = {
-      UP: '<svg class="arrow-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>',
-      DOWN: '<svg class="arrow-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20l8-8h-5V4H9v8H4z"/></svg>',
-      LEFT: '<svg class="arrow-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M4 12l8 8v-5h8V9h-8V4z"/></svg>',
-      RIGHT: '<svg class="arrow-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-8-8v5H4v6h8v5z"/></svg>'
-    };
+    const canvas = document.getElementById('archeryCanvas');
+    const ctx = canvas.getContext('2d');
 
-    let currentLevel = parseInt(localStorage.getItem('na_arrow_level') || '1', 10);
+    let currentLevel = parseInt(localStorage.getItem('na_matsya_level') || '1', 10);
     let lives = 3;
-    let gridSize = 4;
-    let tiles = [];
-    let tileSize = 64;
-    const GAP = 8;
+    let hitsDone = 0;
+    let hitsNeeded = 2;
+    let levelLocked = false;
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTone(type) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+    const targetCenter = { x: 170, y: 122, r: 22 };
+    const bowPos = { x: 170, y: 312 };
 
-      const now = audioCtx.currentTime;
-      if (type === 'whoosh') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-        osc.start(now);
-        osc.stop(now + 0.18);
-      } else if (type === 'bonk') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(65, now + 0.22);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-        osc.start(now);
-        osc.stop(now + 0.22);
-      } else if (type === 'win') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.1);
-        osc.frequency.setValueAtTime(783.99, now + 0.2);
-        osc.frequency.setValueAtTime(1046.5, now + 0.3);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-        osc.start(now);
-        osc.stop(now + 0.5);
-      }
+    let fishAngle = 0;
+    let shields = [];     // { radius, speed, gapCount, gapSize, angle, color }
+    let activeArrow = null; // { x, y, vy }
+    let brokenArrows = [];  // { x, y, vx, vy, rot, alpha }
+    let particles = [];
+    let bowPull = 0;
+    let slowMoFrames = 0;
+
+    function openHowTo() { document.getElementById('howToModal').style.display = 'flex'; }
+    function closeHowTo() { document.getElementById('howToModal').style.display = 'none'; }
+
+    function playBowSfx(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
+
+        if (type === 'shoot') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'clang') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.25);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'hit') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587, now);
+          osc.frequency.setValueAtTime(880, now + 0.1);
+          osc.frequency.setValueAtTime(1174, now + 0.2);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+          osc.start(now); osc.stop(now + 0.42);
+        }
+      } catch (e) {}
     }
 
     function updateWalletUI() {
@@ -487,218 +417,425 @@
     }
 
     function updateHeartsUI() {
-      document.getElementById('heartsDisplay').innerText = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
-    }
-
-    function isPathClear(tile, currentTiles) {
-      for (const other of currentTiles) {
-        if (other.removed || other.id === tile.id) continue;
-        if (tile.dir === 'UP' && other.c === tile.c && other.r < tile.r) return false;
-        if (tile.dir === 'DOWN' && other.c === tile.c && other.r > tile.r) return false;
-        if (tile.dir === 'LEFT' && other.r === tile.r && other.c < tile.c) return false;
-        if (tile.dir === 'RIGHT' && other.r === tile.r && other.c > tile.c) return false;
-      }
-      return true;
-    }
-
-    function generateSolvableBoard(lvl) {
-      gridSize = lvl <= 2 ? 3 : (lvl <= 6 ? 4 : (lvl <= 14 ? 5 : 6));
-      const targetCount = Math.min(gridSize * gridSize - 1, 5 + lvl * 2);
-
-      let placed = [];
-      let allCells = [];
-      for (let r = 0; r < gridSize; r++) {
-        for (let c = 0; c < gridSize; c++) {
-          allCells.push({ r, c });
-        }
-      }
-      allCells.sort(() => Math.random() - 0.5);
-
-      let idCounter = 1;
-      for (const cell of allCells) {
-        if (placed.length >= targetCount) break;
-        const shuffledDirs = [...DIRS].sort(() => Math.random() - 0.5);
-        for (const dir of shuffledDirs) {
-          const candidate = {
-            id: idCounter,
-            r: cell.r,
-            c: cell.c,
-            dir: dir,
-            theme: THEMES[(idCounter + lvl) % THEMES.length],
-            removed: false
-          };
-          if (isPathClear(candidate, placed)) {
-            placed.push(candidate);
-            idCounter++;
-            break;
-          }
-        }
-      }
-      return placed;
+      const full = Math.max(0, lives);
+      const empty = Math.max(0, 3 - full);
+      document.getElementById('heartsDisplay').innerText = '❤️'.repeat(full) + '🖤'.repeat(empty);
     }
 
     function initLevel(lvl) {
       currentLevel = lvl;
-      localStorage.setItem('na_arrow_level', currentLevel);
-      document.getElementById('levelDisplay').innerText = currentLevel;
-      document.getElementById('winModal').style.display = 'none';
-      document.getElementById('loseModal').style.display = 'none';
-      document.getElementById('tutorialBanner').style.display = currentLevel <= 3 ? 'flex' : 'none';
+      localStorage.setItem('na_matsya_level', currentLevel);
 
       lives = 3;
+      hitsDone = 0;
+      hitsNeeded = Math.min(5, 2 + Math.floor((currentLevel - 1) / 2));
+      levelLocked = false;
+      activeArrow = null;
+      brokenArrows = [];
+      particles = [];
+      slowMoFrames = 0;
+
+      document.getElementById('levelDisplay').innerText = currentLevel;
+      document.getElementById('hitsDisplay').innerText = `${hitsDone}/${hitsNeeded}`;
+      document.getElementById('winModal').style.display = 'none';
+      document.getElementById('loseModal').style.display = 'none';
+      document.getElementById('slowBadge').classList.remove('active');
+
       updateHeartsUI();
       updateWalletUI();
 
-      tiles = generateSolvableBoard(currentLevel);
-      renderBoard();
-    }
+      // Configure Rotating Shields based on Level
+      shields = [];
+      const baseSpeed = Math.min(0.052, 0.018 + (currentLevel - 1) * 0.0028);
+      const innerGap = Math.max(0.75, 1.45 - (currentLevel - 1) * 0.04); // radians
 
-    function renderBoard() {
-      const board = document.getElementById('gridBoard');
-      board.innerHTML = '';
-
-      const maxBoardPx = Math.min(window.innerWidth - 40, 380);
-      tileSize = Math.floor((maxBoardPx - 20 - (gridSize - 1) * GAP) / gridSize);
-      const totalPx = 20 + gridSize * tileSize + (gridSize - 1) * GAP;
-
-      board.style.width = totalPx + 'px';
-      board.style.height = totalPx + 'px';
-
-      tiles.forEach(tile => {
-        if (tile.removed) return;
-        const el = document.createElement('div');
-        el.className = `arrow-tile ${tile.theme}`;
-        el.id = `tile-${tile.id}`;
-        el.style.width = tileSize + 'px';
-        el.style.height = tileSize + 'px';
-        el.style.left = (10 + tile.c * (tileSize + GAP)) + 'px';
-        el.style.top = (10 + tile.r * (tileSize + GAP)) + 'px';
-        el.innerHTML = SVG_ARROWS[tile.dir];
-
-        el.onclick = () => handleTileTap(tile, el);
-        board.appendChild(el);
+      shields.push({
+        radius: 54,
+        speed: baseSpeed,
+        gapCount: currentLevel >= 5 ? 2 : 1,
+        gapSize: innerGap,
+        angle: 0,
+        color: '#cd7f32' // Royal Bronze
       });
+
+      if (currentLevel >= 3) {
+        shields.push({
+          radius: 84,
+          speed: -baseSpeed * 0.85,
+          gapCount: 2,
+          gapSize: Math.max(0.72, 1.25 - (currentLevel - 3) * 0.03),
+          angle: Math.PI / 2,
+          color: '#00f3ff' // Energy Ring
+        });
+      }
+    }
+  </script>
+  <script>
+    function normalizeAngle(a) {
+      let res = a % (Math.PI * 2);
+      if (res < 0) res += Math.PI * 2;
+      return res;
     }
 
-    function handleTileTap(tile, el) {
-      if (tile.removed || lives <= 0) return;
-
-      if (isPathClear(tile, tiles)) {
-        tile.removed = true;
-        playTone('whoosh');
-        el.classList.remove('hint-glow');
-        el.classList.add(`fly-${tile.dir}`);
-
-        setTimeout(() => {
-          if (el.parentNode) el.remove();
-          checkWin();
-        }, 360);
-      } else {
-        playTone('bonk');
-        if (navigator.vibrate) navigator.vibrate(80);
-        el.classList.remove('blocked-hit');
-        void el.offsetWidth;
-        el.classList.add('blocked-hit');
-
-        lives--;
-        updateHeartsUI();
-        if (lives <= 0) {
-          setTimeout(() => {
-            document.getElementById('loseModal').style.display = 'flex';
-          }, 350);
+    // Check if bottom fire line (angle = PI/2) is clear of all rotating shield segments
+    function isBottomPathClear() {
+      const fireAngle = Math.PI / 2; // Bottom of the circle
+      for (const s of shields) {
+        const sectorSpan = (Math.PI * 2) / s.gapCount;
+        for (let g = 0; g < s.gapCount; g++) {
+          const gapStart = normalizeAngle(s.angle + g * sectorSpan);
+          const gapEnd = normalizeAngle(gapStart + s.gapSize);
+          let inThisGap = false;
+          if (gapStart < gapEnd) {
+            inThisGap = (fireAngle >= gapStart && fireAngle <= gapEnd);
+          } else {
+            inThisGap = (fireAngle >= gapStart || fireAngle <= gapEnd);
+          }
+          if (inThisGap) break;
+          if (g === s.gapCount - 1) return false;
         }
       }
+      return true;
     }
 
-    function checkWin() {
-      const remaining = tiles.filter(t => !t.removed);
-      if (remaining.length === 0) {
-        playTone('win');
-        launchConfetti();
-        addPoints(5);
+    function drawGoldenFish(x, y, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
 
-        setTimeout(() => {
-          document.getElementById('winModal').style.display = 'flex';
-          if (typeof onLevelComplete === 'function') {
-            onLevelComplete(currentLevel);
-          }
-        }, 500);
+      // Outer Golden Halo
+      ctx.beginPath();
+      ctx.arc(0, 0, targetCenter.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 215, 0, 0.14)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ffd700';
+      ctx.stroke();
+
+      // Golden Fish Body
+      ctx.fillStyle = '#ffd700';
+      ctx.shadowColor = '#ffd700';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 12, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fish Tail
+      ctx.beginPath();
+      ctx.moveTo(-9, 0);
+      ctx.lineTo(-16, -6);
+      ctx.lineTo(-16, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Fish Eye (Bullseye)
+      ctx.fillStyle = '#ff2a6d';
+      ctx.beginPath();
+      ctx.arc(7, -1.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawRoyalBow(x, y, pullOffset) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Bow Wooden/Golden Arc
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 18, 42, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+
+      // Bowstring
+      const leftTipX = Math.cos(Math.PI * 1.15) * 42;
+      const leftTipY = 18 + Math.sin(Math.PI * 1.15) * 42;
+      const rightTipX = Math.cos(Math.PI * 1.85) * 42;
+      const rightTipY = 18 + Math.sin(Math.PI * 1.85) * 42;
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(leftTipX, leftTipY);
+      ctx.lineTo(0, leftTipY + pullOffset);
+      ctx.lineTo(rightTipX, rightTipY);
+      ctx.stroke();
+
+      // Loaded Arrow on Bow (if no arrow currently flying)
+      if (!activeArrow && !levelLocked && lives > 0) {
+        drawArrowShape(0, -16 + pullOffset);
+      }
+
+      ctx.restore();
+    }
+
+    function drawArrowShape(ax, ay) {
+      ctx.save();
+      ctx.translate(ax, ay);
+      // Shaft
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(0, 20);
+      ctx.stroke();
+
+      // Arrowhead
+      ctx.fillStyle = '#00ff88';
+      ctx.beginPath();
+      ctx.moveTo(0, -25);
+      ctx.lineTo(-6, -14);
+      ctx.lineTo(6, -14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Feathers
+      ctx.fillStyle = '#ff2a6d';
+      ctx.beginPath();
+      ctx.moveTo(0, 14); ctx.lineTo(-5, 22); ctx.lineTo(0, 20);
+      ctx.moveTo(0, 14); ctx.lineTo(5, 22); ctx.lineTo(0, 20);
+      ctx.fill();
+      ctx.restore();
+    }
+  </script>
+  <script>
+    function spawnParticles(x, y, color) {
+      for (let i = 0; i < 20; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 3.8;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          color
+        });
       }
     }
+
+    function fireArrow() {
+      if (levelLocked || lives <= 0 || activeArrow) return;
+      playBowSfx('shoot');
+      bowPull = 10;
+      activeArrow = { x: bowPos.x, y: bowPos.y - 25, vy: -11.5 };
+    }
+
+    function updateAndDraw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Slow-Mo Timer for Hint
+      let speedMult = 1;
+      if (slowMoFrames > 0) {
+        slowMoFrames--;
+        speedMult = 0.35;
+        if (slowMoFrames === 0) {
+          document.getElementById('slowBadge').classList.remove('active');
+        }
+      }
+
+      if (bowPull > 0) bowPull = Math.max(0, bowPull - 1.2);
+
+      // Rotate Fish & Shields
+      if (!levelLocked) {
+        fishAngle += 0.025 * speedMult;
+        for (const s of shields) {
+          s.angle = normalizeAngle(s.angle + s.speed * speedMult);
+        }
+      }
+
+      // Draw Hint Aim Guide if Slow-Mo is Active
+      if (slowMoFrames > 0 && !levelLocked) {
+        const clearNow = isBottomPathClear();
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = clearNow ? '#00ff88' : 'rgba(255, 42, 109, 0.55)';
+        ctx.lineWidth = clearNow ? 3 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(bowPos.x, bowPos.y - 30);
+        ctx.lineTo(targetCenter.x, targetCenter.y + 24);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Rotating Shields
+      for (const s of shields) {
+        const sectorSpan = (Math.PI * 2) / s.gapCount;
+        ctx.strokeStyle = s.color;
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+
+        for (let g = 0; g < s.gapCount; g++) {
+          const startSolid = s.angle + g * sectorSpan + s.gapSize;
+          const endSolid = s.angle + (g + 1) * sectorSpan;
+          if (endSolid > startSolid) {
+            ctx.beginPath();
+            ctx.arc(targetCenter.x, targetCenter.y, s.radius, startSolid, endSolid);
+            ctx.stroke();
+          }
+        }
+        ctx.shadowBlur = 0;
+      }
+
+      // Draw Central Golden Fish Target
+      drawGoldenFish(targetCenter.x, targetCenter.y, fishAngle);
+
+      // Update & Draw Flying Arrow
+      if (activeArrow) {
+        activeArrow.y += activeArrow.vy;
+        const tipY = activeArrow.y - 24;
+        const distToTarget = targetCenter.y - tipY;
+
+        // Check Shield Collision at bottom angle (Math.PI / 2)
+        let hitShield = null;
+        for (const s of shields) {
+          if (Math.abs(distToTarget - s.radius) <= 7) {
+            const fireAngle = Math.PI / 2;
+            const sectorSpan = (Math.PI * 2) / s.gapCount;
+            let insideAnyGap = false;
+
+            for (let g = 0; g < s.gapCount; g++) {
+              const gapStart = normalizeAngle(s.angle + g * sectorSpan);
+              const gapEnd = normalizeAngle(gapStart + s.gapSize);
+              if (gapStart < gapEnd) {
+                if (fireAngle >= gapStart && fireAngle <= gapEnd) insideAnyGap = true;
+              } else {
+                if (fireAngle >= gapStart || fireAngle <= gapEnd) insideAnyGap = true;
+              }
+            }
+
+            if (!insideAnyGap) {
+              hitShield = s;
+              break;
+            }
+          }
+        }
+
+        if (hitShield) {
+          playBowSfx('clang');
+          if (navigator.vibrate) navigator.vibrate(120);
+          spawnParticles(activeArrow.x, tipY, '#ff2a6d');
+          brokenArrows.push({
+            x: activeArrow.x,
+            y: activeArrow.y,
+            vx: (Math.random() < 0.5 ? -3 : 3),
+            vy: 3.5,
+            rot: 0,
+            alpha: 1
+          });
+          activeArrow = null;
+          lives--;
+          updateHeartsUI();
+
+          if (lives <= 0) {
+            levelLocked = true;
+            setTimeout(() => {
+              document.getElementById('loseModal').style.display = 'flex';
+            }, 350);
+          }
+        } else if (distToTarget <= targetCenter.r) {
+          // Bullseye Hit!
+          playBowSfx('hit');
+          if (navigator.vibrate) navigator.vibrate([45, 35, 70]);
+          spawnParticles(targetCenter.x, targetCenter.y + 15, '#ffd700');
+          activeArrow = null;
+          hitsDone++;
+          document.getElementById('hitsDisplay').innerText = `${hitsDone}/${hitsNeeded}`;
+
+          if (hitsDone >= hitsNeeded) {
+            levelLocked = true;
+            addPoints(5);
+            document.getElementById('winTitle').innerText = `🏆 LEVEL ${currentLevel} CLEARED!`;
+            setTimeout(() => {
+              document.getElementById('winModal').style.display = 'flex';
+              if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
+            }, 450);
+          }
+        } else if (tipY < 0) {
+          activeArrow = null;
+        } else {
+          drawArrowShape(activeArrow.x, activeArrow.y);
+        }
+      }
+
+      // Draw Broken Arrows Falling
+      for (let i = brokenArrows.length - 1; i >= 0; i--) {
+        const b = brokenArrows[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.rot += 0.15;
+        b.alpha -= 0.03;
+        if (b.alpha <= 0) {
+          brokenArrows.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = b.alpha;
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rot);
+        drawArrowShape(0, 0);
+        ctx.restore();
+      }
+
+      // Draw Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.03;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Draw Royal Bow at Bottom
+      drawRoyalBow(bowPos.x, bowPos.y, bowPull);
+
+      requestAnimationFrame(updateAndDraw);
+    }
+
+    canvas.addEventListener('pointerdown', () => {
+      fireArrow();
+    });
 
     function nextLevel() {
       initLevel(currentLevel + 1);
     }
 
-    function useHint() {
-      const revealHint = () => {
-        const movable = tiles.find(t => !t.removed && isPathClear(t, tiles));
-        if (movable) {
-          const el = document.getElementById(`tile-${movable.id}`);
-          if (el) el.classList.add('hint-glow');
-        }
-      };
-
-      if (typeof showRewardedAd === 'function') {
-        showRewardedAd(revealHint);
-      } else {
-        revealHint();
-      }
-    }
-
     function revivePlayer() {
       const doRevive = () => {
         lives = 2;
+        levelLocked = false;
         updateHeartsUI();
         document.getElementById('loseModal').style.display = 'none';
       };
-
-      if (typeof showRewardedAd === 'function') {
-        showRewardedAd(doRevive);
-      } else {
-        doRevive();
-      }
+      if (typeof showRewardedAd === 'function') showRewardedAd(doRevive);
+      else doRevive();
     }
 
-    function launchConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const colors = ['#00f3ff', '#ff007f', '#00ff88', '#ffbe0b', '#c084fc'];
-      let particles = Array.from({ length: 65 }, () => ({
-        x: canvas.width / 2,
-        y: canvas.height / 2,
-        vx: (Math.random() - 0.5) * 14,
-        vy: (Math.random() - 0.7) * 14,
-        size: Math.random() * 7 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        life: 60
-      }));
-
-      function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let active = false;
-        particles.forEach(p => {
-          if (p.life > 0) {
-            active = true;
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += 0.35;
-            p.life--;
-            ctx.fillStyle = p.color;
-            ctx.fillRect(p.x, p.y, p.size, p.size);
-          }
-        });
-        if (active) requestAnimationFrame(animate);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      animate();
+    function useHint() {
+      if (levelLocked) return;
+      const activateSlowMo = () => {
+        slowMoFrames = 360; // 6 Seconds Slow Motion + Aim Guide
+        document.getElementById('slowBadge').classList.add('active');
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(activateSlowMo);
+      else activateSlowMo();
     }
 
-    window.addEventListener('resize', renderBoard);
     initLevel(currentLevel);
+    updateAndDraw();
   </script>
 </body>
 </html>
