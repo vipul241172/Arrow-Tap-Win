@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Rocket Landing Simulator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; touch-action: manipulation; font-family: 'Segoe UI', sans-serif; }
+    body { background: #060811; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 58px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(0,243,255,0.2); }
+    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 5px 10px; border-radius: 14px; text-decoration: none; font-size: 12px; font-weight: 700; }
+    .diff-badge { padding: 4px 10px; border-radius: 12px; font-weight: 800; font-size: 11px; letter-spacing: 0.5px; }
+    .diff-easy { background: rgba(0,230,118,0.2); border: 1px solid #00e676; color: #00e676; }
+    .diff-med { background: rgba(255,190,11,0.2); border: 1px solid #ffbe0b; color: #ffbe0b; }
+    .diff-hard { background: rgba(255,42,109,0.2); border: 1px solid #ff2a6d; color: #ff2a6d; }
+    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 5px 10px; border-radius: 14px; font-weight: 700; font-size: 13px; }
+    .hud-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; font-size: 12px; color: #b0b8d1; }
+    .fuel-wrap { width: 110px; height: 10px; background: #161b2e; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); display: inline-block; vertical-align: middle; }
+    .fuel-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff2a6d, #ffd700, #00e676); transition: width 0.1s; }
+    #game-wrap { flex: 1; display: flex; justify-content: center; align-items: center; padding: 6px 12px; position: relative; }
+    canvas { background: radial-gradient(circle at top, #101730 0%, #060811 100%); border-radius: 16px; border: 1.5px solid rgba(0,243,255,0.3); width: 100%; max-width: 400px; height: 100%; }
+    .hint-strip { text-align: center; font-size: 11px; color: #00f3ff; padding: 2px 10px; }
+    .controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 14px; max-width: 420px; width: 100%; margin: 0 auto; }
+    .ctrl-btn { flex: 1; padding: 14px 6px; border-radius: 14px; border: 1.5px solid #00f3ff; background: rgba(0,243,255,0.12); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; text-align: center; }
+    .ctrl-btn:active, .ctrl-btn.pressed { background: #00f3ff; color: #050811; transform: scale(0.96); }
+    .ctrl-thrust { flex: 1.5; border-color: #ff9900; background: rgba(255,153,0,0.18); color: #ffd700; }
+    .ctrl-thrust:active, .ctrl-thrust.pressed { background: #ff9900; color: #050811; }
+    .hint-btn { padding: 14px 10px; border-radius: 14px; border: none; background: linear-gradient(135deg, #ffd700, #ff9900); color: #050811; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.92); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+    .modal.active { display: flex; }
+    .modal-box { background: #14192b; border: 1.5px solid #00f3ff; border-radius: 20px; padding: 22px; width: 100%; max-width: 330px; text-align: center; }
+    .btn-main { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 10px; background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="index.html" class="home-btn">🏠 Home</a>
+    <div>
+      <span id="lvl-txt" style="font-weight:800; font-size:13px; color:#fff;">LVL 1</span>
+      <span id="diff-badge" class="diff-badge diff-easy">EASY</span>
+    </div>
+    <div class="wallet-pill">🪙 <span id="pts">0</span></div>
+  </div>
+
+  <div class="hud-bar">
+    <div>Fuel: <div class="fuel-wrap"><div class="fuel-fill" id="fuel-bar"></div></div></div>
+    <div id="wind-txt">Wind (हवा): 0</div>
+    <div id="speed-txt">Speed: Safe</div>
+  </div>
+
+  <div class="hint-strip" id="guide-msg">Land slowly on the green pad! (धीरे से हरे पैड पर उतारें)</div>
+
+  <div id="game-wrap">
+    <canvas id="simCanvas" width="360" height="420"></canvas>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="btn-left">⬅️ Left</button>
+    <button class="ctrl-btn ctrl-thrust" id="btn-up">🔥 THRUST (ऊपर)</button>
+    <button class="ctrl-btn" id="btn-right">Right ➡️</button>
+    <button class="hint-btn" onclick="useHint()">💡 Hint<br>(Ad)</button>
+  </div>
+
+  <div class="modal" id="win-modal">
+    <div class="modal-box">
+      <h2 style="color:#00e676; margin-bottom:6px;">🚀 Safe Landing!</h2>
+      <p style="font-size:12px; color:#00ffaa; margin-bottom:8px;">(सफल लैंडिंग!)</p>
+      <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:12px;"></p>
+      <button class="btn-main" onclick="nextLevel()">Next Level ➔</button>
+      <a href="index.html" class="btn-main" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 Back to Home</a>
+    </div>
+  </div>
+
+  <div class="modal" id="crash-modal">
+    <div class="modal-box" style="border-color:#ff2a6d;">
+      <h2 style="color:#ff2a6d; margin-bottom:6px;">💥 Rocket Crashed!</h2>
+      <p id="crash-reason" style="color:#b0b8d1; font-size:13px; margin-bottom:12px;"></p>
+      <button class="btn-main" style="background:linear-gradient(135deg,#ff9900,#ff2a6d); color:#fff;" onclick="initLevel()">🔄 Retry Level (फिर से खेलें)</button>
+    </div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script>
+    let points = parseInt(localStorage.getItem('na_points')) || 0;
+    let level = parseInt(localStorage.getItem('na_rocket_lvl')) || 1;
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let rocket = { x: 180, y: 50, vx: 0, vy: 0, angle: 0, fuel: 100 };
+    let pad = { x: 130, y: 385, w: 100, dir: 1, speed: 0 };
+    let stars = [];
+    let particles = [];
+    let gravity = 0.045;
+    let wind = 0;
+    let gameState = 'PLAYING';
+    let hintActive = false;
+    let keys = { left: false, right: false, up: false };
+
+    for (let s = 0; s < 35; s++) {
+      stars.push({ x: Math.random() * 360, y: Math.random() * 380, r: Math.random() * 1.5 + 0.5 });
+    }
+
+    let audioCtx = null;
+    function playSound(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'crash') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(35, now + 0.4);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+          osc.start(now); osc.stop(now + 0.4);
+        } else if (type === 'win') {
+          [523, 659, 784, 1046].forEach(function(f, i) {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = 'triangle'; o.connect(g); g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(f, now + i * 0.09);
+            g.gain.setValueAtTime(0.2, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.09 + 0.25);
+            o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.25);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function initLevel() {
+      document.getElementById('win-modal').classList.remove('active');
+      document.getElementById('crash-modal').classList.remove('active');
+      document.getElementById('pts').textContent = points;
+      document.getElementById('lvl-txt').textContent = 'LVL ' + level;
+
+      const badge = document.getElementById('diff-badge');
+      if (level <= 3) {
+        badge.textContent = 'EASY';
+        badge.className = 'diff-badge diff-easy';
+        wind = 0;
+        pad.w = 105;
+        pad.speed = 0;
+      } else if (level <= 7) {
+        badge.textContent = 'MEDIUM';
+        badge.className = 'diff-badge diff-med';
+        wind = (level % 2 === 0 ? 1 : -1) * (0.012 + (level - 3) * 0.003);
+        pad.w = 85;
+        pad.speed = 0;
+      } else {
+        badge.textContent = 'HARD';
+        badge.className = 'diff-badge diff-hard';
+        wind = (level % 2 === 0 ? 1 : -1) * 0.024;
+        pad.w = 72;
+        pad.speed = Math.min(0.8 + (level - 7) * 0.15, 2.2);
+      }
+
+      rocket = { x: 60 + Math.random() * 240, y: 45, vx: 0, vy: 0, angle: 0, fuel: 100 };
+      pad.x = 40 + Math.random() * (320 - pad.w - 40);
+      particles = [];
+      hintActive = false;
+      gameState = 'PLAYING';
+
+      const windDir = wind === 0 ? 'Calm (शांत)' : (wind > 0 ? 'Right ➔' : '⬅ Left');
+      document.getElementById('wind-txt').textContent = 'Wind: ' + windDir;
+      document.getElementById('guide-msg').textContent = 'Land slowly on the green pad! (धीरे से हरे पैड पर उतारें)';
+    }
+
+    function bindBtn(id, keyName) {
+      const el = document.getElementById(id);
+      const start = function(e) { e.preventDefault(); keys[keyName] = true; el.classList.add('pressed'); };
+      const end = function(e) { e.preventDefault(); keys[keyName] = false; el.classList.remove('pressed'); };
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointerleave', end);
+    }
+    bindBtn('btn-left', 'left');
+    bindBtn('btn-right', 'right');
+    bindBtn('btn-up', 'up');
+
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft') keys.left = true;
+      if (e.key === 'ArrowRight') keys.right = true;
+      if (e.key === 'ArrowUp' || e.key === ' ') keys.up = true;
+    });
+    window.addEventListener('keyup', function(e) {
+      if (e.key === 'ArrowLeft') keys.left = false;
+      if (e.key === 'ArrowRight') keys.right = false;
+      if (e.key === 'ArrowUp' || e.key === ' ') keys.up = false;
+    });
+
+    function useHint() {
+      if (gameState !== 'PLAYING') return;
+      const apply = function() {
+        hintActive = true;
+        rocket.fuel = Math.min(100, rocket.fuel + 25);
+        document.getElementById('guide-msg').textContent = '💡 Follow the green guide line & +25% Fuel added! (हरी लाइन को फॉलो करें)';
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(apply); else apply();
+    }
+
+    function spawnExhaust(x, y, vx, vy, color) {
+      particles.push({ x: x, y: y, vx: vx + (Math.random() - 0.5) * 1.5, vy: vy + Math.random() * 2, life: 1, color: color });
+    }
+    function update() {
+      if (pad.speed > 0) {
+        pad.x += pad.dir * pad.speed;
+        if (pad.x <= 15 || pad.x + pad.w >= 345) pad.dir *= -1;
+      }
+
+      if (gameState === 'PLAYING') {
+        if (keys.left && rocket.fuel > 0) {
+          rocket.vx -= 0.08;
+          rocket.angle = -0.18;
+          rocket.fuel = Math.max(0, rocket.fuel - 0.22);
+          spawnExhaust(rocket.x + 8, rocket.y, 2, 0, '#00f3ff');
+        } else if (keys.right && rocket.fuel > 0) {
+          rocket.vx += 0.08;
+          rocket.angle = 0.18;
+          rocket.fuel = Math.max(0, rocket.fuel - 0.22);
+          spawnExhaust(rocket.x - 8, rocket.y, -2, 0, '#00f3ff');
+        } else {
+          rocket.angle *= 0.85;
+        }
+
+        if (keys.up && rocket.fuel > 0) {
+          rocket.vy -= 0.115;
+          rocket.fuel = Math.max(0, rocket.fuel - 0.35);
+          spawnExhaust(rocket.x, rocket.y + 18, 0, 3, '#ff9900');
+        }
+
+        rocket.vy += gravity;
+        rocket.vx += wind;
+        rocket.x += rocket.vx;
+        rocket.y += rocket.vy;
+
+        document.getElementById('fuel-bar').style.width = rocket.fuel + '%';
+        const speedEl = document.getElementById('speed-txt');
+        if (rocket.vy > 2.2) {
+          speedEl.style.color = '#ff2a6d';
+          speedEl.textContent = 'Speed: Too Fast! (धीमे करें)';
+        } else {
+          speedEl.style.color = '#00e676';
+          speedEl.textContent = 'Speed: Safe ✓';
+        }
+
+        if (rocket.x < 15) { rocket.x = 15; rocket.vx = 0; }
+        if (rocket.x > 345) { rocket.x = 345; rocket.vx = 0; }
+
+        if (rocket.y + 18 >= pad.y) {
+          const onPad = (rocket.x >= pad.x + 6) && (rocket.x <= pad.x + pad.w - 6);
+          const safeSpeed = (rocket.vy <= 2.3) && (Math.abs(rocket.vx) <= 1.5);
+
+          if (onPad && safeSpeed) {
+            gameState = 'WIN';
+            rocket.y = pad.y - 18;
+            playSound('win');
+            for (let i = 0; i < 25; i++) spawnExhaust(rocket.x, rocket.y, (Math.random() - 0.5) * 6, -Math.random() * 5, '#00e676');
+            points += 10;
+            localStorage.setItem('na_points', points);
+            document.getElementById('pts').textContent = points;
+            document.getElementById('win-msg').innerHTML = 'You earned <strong>+10 Points</strong>!<br>Wallet: <strong>' + points + ' / 1000</strong>';
+            if (level % 3 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
+            setTimeout(function() { document.getElementById('win-modal').classList.add('active'); }, 500);
+          } else {
+            gameState = 'CRASH';
+            playSound('crash');
+            for (let i = 0; i < 35; i++) spawnExhaust(rocket.x, rocket.y, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, '#ff2a6d');
+            document.getElementById('crash-reason').textContent = !onPad
+              ? 'Missed the green landing pad! (हरे पैड से बाहर उतर गए)'
+              : 'Landed too fast! Use THRUST to slow down. (गति बहुत तेज थी)';
+            setTimeout(function() { document.getElementById('crash-modal').classList.add('active'); }, 500);
+          }
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        let p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.life -= 0.03;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function nextLevel() {
+      level++;
+      localStorage.setItem('na_rocket_lvl', level);
+      initLevel();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#ffffff';
+      stars.forEach(function(st) {
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = '#14192b';
+      ctx.fillRect(0, pad.y + 4, 360, 40);
+
+      ctx.shadowColor = '#00e676';
+      ctx.shadowBlur = 15;
+      ctx.fillStyle = '#00e676';
+      ctx.fillRect(pad.x, pad.y, pad.w, 8);
+      ctx.shadowBlur = 0;
+
+      if (hintActive && gameState === 'PLAYING') {
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = '#00ffaa';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rocket.x, rocket.y + 18);
+        ctx.lineTo(pad.x + pad.w / 2, pad.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (gameState !== 'CRASH') {
+        ctx.save();
+        ctx.translate(rocket.x, rocket.y);
+        ctx.rotate(rocket.angle);
+
+        ctx.shadowColor = '#00f3ff';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(10, 10);
+        ctx.lineTo(-10, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#00f3ff';
+        ctx.beginPath(); ctx.arc(0, -2, 4, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = '#ff9900';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-8, 8); ctx.lineTo(-14, 18);
+        ctx.moveTo(8, 8); ctx.lineTo(14, 18);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      particles.forEach(function(p) {
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      update();
+      requestAnimationFrame(draw);
+    }
+
+    initLevel();
+    draw();
+  </script>
+</body>
+</html>
