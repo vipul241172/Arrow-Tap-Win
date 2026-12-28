@@ -12,6 +12,7 @@
     .level-badge { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; font-weight: 800; padding: 6px 14px; border-radius: 20px; font-size: 14px; }
     .level-badge.boss { background: linear-gradient(135deg, #ff2a6d, #ff9900); color: #fff; }
     .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+    .how-btn { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; border: none; padding: 4px 12px; border-radius: 14px; font-size: 11px; font-weight: 800; cursor: pointer; margin-top: 6px; }
     #game-container { position: relative; flex: 1; width: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; }
     .combo-toast { position: absolute; top: 14px; font-size: 18px; font-weight: 900; color: #00ffaa; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
@@ -23,6 +24,14 @@
     .btn-primary { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; }
     .btn-reward { background: linear-gradient(135deg, #ff9900, #ff2a6d); color: #fff; }
     .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
+
+    /* Animated Demo CSS */
+    .demo-stage { background: #090d1a; border: 1px solid rgba(0,243,255,0.3); border-radius: 14px; height: 125px; margin: 12px 0; position: relative; overflow: hidden; }
+    .demo-wheel { width: 38px; height: 38px; border: 3px solid #00f3ff; border-radius: 50%; margin: 16px auto 0; animation: spinDemo 3s linear infinite; position: relative; }
+    .demo-pin { width: 3px; height: 22px; background: #ff2a6d; position: absolute; left: 15px; top: -22px; }
+    .demo-shoot { width: 3px; height: 24px; background: #00e676; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); animation: shootUp 1.6s infinite; }
+    @keyframes spinDemo { 100% { transform: rotate(360deg); } }
+    @keyframes shootUp { 0%, 30% { bottom: 10px; opacity: 1; } 70% { bottom: 68px; opacity: 1; } 100% { bottom: 68px; opacity: 0; } }
   </style>
 </head>
 <body>
@@ -32,9 +41,29 @@
     <div class="wallet-pill">🪙 <span id="pts">0</span></div>
   </div>
 
+  <div style="text-align:center;">
+    <button id="how-btn" class="how-btn" onclick="openHow()">❓ How to Play (कैसे खेलें)</button>
+  </div>
+
   <div id="game-container">
     <div id="combo-toast" class="combo-toast">COMBO! 🔥</div>
     <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <div class="modal-overlay" id="how-modal">
+    <div class="modal-card">
+      <h3 style="color:#00f3ff;">🎯 How to Play (कैसे खेलें?)</h3>
+      <div class="demo-stage">
+        <div class="demo-wheel"><div class="demo-pin"></div></div>
+        <div class="demo-shoot"></div>
+      </div>
+      <p style="font-size:13px; color:#ffd700; font-weight:700; margin-bottom:6px;">
+        1. घूमते हुए गोले में तीर मारने के लिए स्क्रीन पर टैप (Tap) करें।<br>
+        2. ध्यान रहे कि आपका तीर पहले से लगे तीरों से न टकराए!
+      </p>
+      <p style="font-size:11px; color:#9aa4c4;">(Tap to shoot arrows into the spinning core without hitting other arrows)</p>
+      <button class="btn btn-primary" onclick="closeHow()">Got it! Play Now ➔ (समझ गया)</button>
+    </div>
   </div>
 
   <div class="modal-overlay" id="win-modal">
@@ -63,10 +92,16 @@
     const ctx = canvas.getContext('2d');
     let width = 360, height = 560, centerX = 180, centerY = 195;
 
+    function openHow() { document.getElementById('how-modal').classList.add('active'); }
+    function closeHow() {
+      document.getElementById('how-modal').classList.remove('active');
+      localStorage.setItem('seen_arrow_demo', '1');
+    }
+
     function resizeCanvas() {
       const c = document.getElementById('game-container');
       width = canvas.width = c.clientWidth || window.innerWidth;
-      height = canvas.height = c.clientHeight || (window.innerHeight - 110);
+      height = canvas.height = c.clientHeight || (window.innerHeight - 135);
       centerX = width / 2;
       centerY = height * 0.35;
     }
@@ -91,6 +126,14 @@
       flyingArrows = [];
       comboCount = 0;
       timeTick = 0;
+
+      const howBtn = document.getElementById('how-btn');
+      if (level <= 3) {
+        howBtn.style.display = 'inline-block';
+        if (level === 1 && !localStorage.getItem('seen_arrow_demo')) openHow();
+      } else {
+        howBtn.style.display = 'none';
+      }
 
       const boss = isBoss(level);
       arrowsRemaining = Math.min(5 + Math.floor(level * 0.9) + (boss ? 3 : 0), 18);
@@ -156,8 +199,9 @@
                 localStorage.setItem('na_points', points);
                 document.getElementById('pts').textContent = points;
                 document.getElementById('win-details').innerHTML = 'You earned <strong>+' + earned + ' Points</strong>!<br>Wallet: <strong>' + points + ' / 1000</strong>';
-                if (level % 2 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
+                if (level % 3 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
                 document.getElementById('win-modal').classList.add('active');
+                if (typeof checkLevelMilestones === 'function') checkLevelMilestones(level);
               }
             }
           }
