@@ -170,11 +170,23 @@
       };
       if (typeof showRewardedAd === 'function') showRewardedAd(reward); else reward();
     }
-
+    function editPlayerName() {
+      const cur = localStorage.getItem('na_player_name') || '';
+      const newName = prompt('Enter Your Name (अपना नाम लिखें):', cur);
+      if (newName && newName.trim()) {
+        localStorage.setItem('na_player_name', newName.trim());
+        document.getElementById('wallet-player-name').textContent = newName.trim();
+        const pInput = document.getElementById('p-name');
+        if (pInput) pInput.value = newName.trim();
+      }
+    }
     function openWallet() {
       refreshUI();
       document.getElementById('status-txt').textContent = '';
       document.getElementById('wallet-modal').classList.add('active');
+            const savedName = localStorage.getItem('na_player_name') || 'Guest Player';
+      document.getElementById('wallet-player-name').textContent = savedName;
+      if (document.getElementById('p-name') && savedName !== 'Guest Player') document.getElementById('p-name').value = savedName;
       const claim = getClaimable();
       if (claim.units >= 1) {
         document.getElementById('modal-heading').textContent = '💰 Redeem ₹' + claim.rupees + ' (QR Code)';
@@ -236,7 +248,7 @@
         statusEl.textContent = '⚠️ Please enter your name and upload a QR Code image.';
         return;
       }
-
+      localStorage.setItem('na_player_name', name);
       submitBtn.disabled = true;
       submitBtn.textContent = '⏳ Sending QR Code...';
       statusEl.textContent = '';
