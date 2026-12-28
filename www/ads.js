@@ -1,10 +1,25 @@
+// =========================================================
+// TEST AD IDs (Active for Mobile User Testing)
+// =========================================================
+const AD_CONFIG = {
+  bannerId: 'ca-app-pub-3940256099942544/6300978111',
+  interstitialId: 'ca-app-pub-3940256099942544/1033173712',
+  rewardedId: 'ca-app-pub-3940256099942544/5224354917'
+};
+
+// =========================================================
+// YOUR REAL ADMOB IDs (Uncomment before Play Store Upload)
+// =========================================================
+/*
 const AD_CONFIG = {
   bannerId: 'ca-app-pub-9564082295690018/9468294771',
   interstitialId: 'ca-app-pub-9564082295690018/6211576041',
   rewardedId: 'ca-app-pub-9564082295690018/1398233069'
 };
+*/
 
 let interstitialReady = false;
+let globalLevelsCompleted = parseInt(localStorage.getItem('na_levels_played') || '0', 10);
 
 function getAdMob() {
   if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
@@ -17,21 +32,29 @@ async function preloadInterstitial() {
   const AdMob = getAdMob();
   if (!AdMob) return;
   try {
-    await AdMob.prepareInterstitial({ adId: AD_CONFIG.interstitialId });
+    await AdMob.prepareInterstitial({
+      adId: AD_CONFIG.interstitialId,
+      isTesting: true
+    });
     interstitialReady = true;
-  } catch (e) { interstitialReady = false; }
+  } catch (e) {
+    interstitialReady = false;
+  }
 }
 
 async function initAds() {
   const AdMob = getAdMob();
   if (!AdMob) return;
   try {
-    await AdMob.initialize();
+    await AdMob.initialize({
+      initializeForTesting: true
+    });
     await AdMob.showBanner({
       adId: AD_CONFIG.bannerId,
       adSize: 'ADAPTIVE_BANNER',
       position: 'BOTTOM_CENTER',
-      margin: 0
+      margin: 0,
+      isTesting: true
     });
     preloadInterstitial();
   } catch (e) {}
@@ -42,7 +65,10 @@ async function showInterstitialAd() {
   if (!AdMob) return;
   try {
     if (!interstitialReady) {
-      await AdMob.prepareInterstitial({ adId: AD_CONFIG.interstitialId });
+      await AdMob.prepareInterstitial({
+        adId: AD_CONFIG.interstitialId,
+        isTesting: true
+      });
     }
     await AdMob.showInterstitial();
     interstitialReady = false;
@@ -57,10 +83,33 @@ async function showRewardedAd(onRewardCallback) {
     return;
   }
   try {
-    await AdMob.prepareRewardVideoAd({ adId: AD_CONFIG.rewardedId });
+    await AdMob.prepareRewardVideoAd({
+      adId: AD_CONFIG.rewardedId,
+      isTesting: true
+    });
     await AdMob.showRewardVideoAd();
     setTimeout(onRewardCallback, 400);
-  } catch (e) { setTimeout(onRewardCallback, 400); }
+  } catch (e) {
+    setTimeout(onRewardCallback, 400);
+  }
+}
+
+// =========================================================
+// AUTOMATIC LEVEL COMPLETE HANDLER (Called by All Games)
+// =========================================================
+function onLevelComplete(lvl) {
+  globalLevelsCompleted++;
+  localStorage.setItem('na_levels_played', globalLevelsCompleted);
+
+  // Show Interstitial Ad every 3 levels completed
+  if (globalLevelsCompleted % 3 === 0) {
+    showInterstitialAd();
+  }
+
+  // Trigger 5-level & 10-level Milestone Popups
+  if (typeof checkLevelMilestones === 'function') {
+    checkLevelMilestones(lvl);
+  }
 }
 
 // Global Milestone System (Every 5 Levels Congrats + Every 10 Levels Bonus Ad/Skip)
@@ -78,17 +127,17 @@ function checkLevelMilestones(lvl) {
         '<div style="font-size:44px;margin-bottom:6px;">🎁🏆</div>' +
         '<h3 style="color:#ffd700;margin-bottom:6px;">Super Milestone, ' + playerName + '!</h3>' +
         '<p style="font-size:13px;color:#00ffaa;margin-bottom:8px;">Level ' + lvl + ' Completed! (लेवल ' + lvl + ' पूरा हुआ!)</p>' +
-        '<p style="font-size:13px;color:#b0b8d1;margin-bottom:14px;">Watch a short video to claim <strong>+25 Bonus Points</strong> or skip to continue.<br>(बोनस के लिए वीडियो देखें या Skip करें)</p>' +
-        '<button id="m-claim-btn" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff9900,#ff2a6d);color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:8px;">🎬 Watch Ad & Get +25 Pts</button>' +
+        '<p style="font-size:13px;color:#b0b8d1;margin-bottom:14px;">Watch a short video to claim <strong>+15 Bonus Points</strong> or skip to continue.<br>(बोनस के लिए वीडियो देखें या Skip करें)</p>' +
+        '<button id="m-claim-btn" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff9900,#ff2a6d);color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:8px;">🎬 Watch Ad & Get +15 Pts</button>' +
         '<button id="m-skip-btn" style="width:100%;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:#b0b8d1;font-weight:700;font-size:13px;cursor:pointer;">Skip (आगे बढ़ें) ➔</button>' +
       '</div>';
     document.body.appendChild(div);
 
     document.getElementById('m-claim-btn').onclick = function() {
       showRewardedAd(function() {
-        let pts = (parseInt(localStorage.getItem('na_points')) || 0) + 25;
+        let pts = (parseInt(localStorage.getItem('na_points')) || 0) + 15;
         localStorage.setItem('na_points', pts);
-        const ptsEl = document.getElementById('pts');
+        const ptsEl = document.getElementById('pts') || document.getElementById('walletDisplay');
         if (ptsEl) ptsEl.textContent = pts;
         div.remove();
       });
