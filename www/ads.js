@@ -17,14 +17,9 @@ async function preloadInterstitial() {
   const AdMob = getAdMob();
   if (!AdMob) return;
   try {
-    await AdMob.prepareInterstitial({
-      adId: AD_CONFIG.interstitialId
-     
-    });
+    await AdMob.prepareInterstitial({ adId: AD_CONFIG.interstitialId });
     interstitialReady = true;
-  } catch (e) {
-    interstitialReady = false;
-  }
+  } catch (e) { interstitialReady = false; }
 }
 
 async function initAds() {
@@ -37,7 +32,6 @@ async function initAds() {
       adSize: 'ADAPTIVE_BANNER',
       position: 'BOTTOM_CENTER',
       margin: 0
-      
     });
     preloadInterstitial();
   } catch (e) {}
@@ -48,9 +42,7 @@ async function showInterstitialAd() {
   if (!AdMob) return;
   try {
     if (!interstitialReady) {
-      await AdMob.prepareInterstitial({
-        adId: AD_CONFIG.interstitialId
-      });
+      await AdMob.prepareInterstitial({ adId: AD_CONFIG.interstitialId });
     }
     await AdMob.showInterstitial();
     interstitialReady = false;
@@ -61,17 +53,64 @@ async function showInterstitialAd() {
 async function showRewardedAd(onRewardCallback) {
   const AdMob = getAdMob();
   if (!AdMob) {
-    setTimeout(onRewardCallback, 800);
+    setTimeout(onRewardCallback, 700);
     return;
   }
   try {
-    await AdMob.prepareRewardVideoAd({
-      adId: AD_CONFIG.rewardedId
-    });
+    await AdMob.prepareRewardVideoAd({ adId: AD_CONFIG.rewardedId });
     await AdMob.showRewardVideoAd();
-    setTimeout(onRewardCallback, 500);
-  } catch (e) {
-    setTimeout(onRewardCallback, 500);
+    setTimeout(onRewardCallback, 400);
+  } catch (e) { setTimeout(onRewardCallback, 400); }
+}
+
+// Global Milestone System (Every 5 Levels Congrats + Every 10 Levels Bonus Ad/Skip)
+function checkLevelMilestones(lvl) {
+  const playerName = localStorage.getItem('na_player_name') || 'Champion';
+  const old = document.getElementById('global-milestone-modal');
+  if (old) old.remove();
+
+  if (lvl % 10 === 0) {
+    const div = document.createElement('div');
+    div.id = 'global-milestone-modal';
+    div.style.cssText = 'position:fixed;inset:0;background:rgba(5,7,15,0.94);display:flex;justify-content:center;align-items:center;padding:20px;z-index:9999;';
+    div.innerHTML =
+      '<div style="background:#161b2e;border:2px solid #ffd700;border-radius:20px;padding:22px;width:100%;max-width:330px;text-align:center;color:#fff;font-family:Segoe UI,sans-serif;">' +
+        '<div style="font-size:44px;margin-bottom:6px;">🎁🏆</div>' +
+        '<h3 style="color:#ffd700;margin-bottom:6px;">Super Milestone, ' + playerName + '!</h3>' +
+        '<p style="font-size:13px;color:#00ffaa;margin-bottom:8px;">Level ' + lvl + ' Completed! (लेवल ' + lvl + ' पूरा हुआ!)</p>' +
+        '<p style="font-size:13px;color:#b0b8d1;margin-bottom:14px;">Watch a short video to claim <strong>+25 Bonus Points</strong> or skip to continue.<br>(बोनस के लिए वीडियो देखें या Skip करें)</p>' +
+        '<button id="m-claim-btn" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff9900,#ff2a6d);color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:8px;">🎬 Watch Ad & Get +25 Pts</button>' +
+        '<button id="m-skip-btn" style="width:100%;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:#b0b8d1;font-weight:700;font-size:13px;cursor:pointer;">Skip (आगे बढ़ें) ➔</button>' +
+      '</div>';
+    document.body.appendChild(div);
+
+    document.getElementById('m-claim-btn').onclick = function() {
+      showRewardedAd(function() {
+        let pts = (parseInt(localStorage.getItem('na_points')) || 0) + 25;
+        localStorage.setItem('na_points', pts);
+        const ptsEl = document.getElementById('pts');
+        if (ptsEl) ptsEl.textContent = pts;
+        div.remove();
+      });
+    };
+    document.getElementById('m-skip-btn').onclick = function() { div.remove(); };
+  } else if (lvl % 5 === 0) {
+    const div = document.createElement('div');
+    div.id = 'global-milestone-modal';
+    div.style.cssText = 'position:fixed;inset:0;background:rgba(5,7,15,0.92);display:flex;justify-content:center;align-items:center;padding:20px;z-index:9999;';
+    div.innerHTML =
+      '<div style="background:#161b2e;border:2px solid #00f3ff;border-radius:20px;padding:22px;width:100%;max-width:330px;text-align:center;color:#fff;font-family:Segoe UI,sans-serif;">' +
+        '<div style="font-size:44px;margin-bottom:6px;">🎉🌟</div>' +
+        '<h3 style="color:#00f3ff;margin-bottom:6px;">Congratulations, ' + playerName + '!</h3>' +
+        '<p style="font-size:14px;color:#00e676;font-weight:700;margin-bottom:8px;">You cleared Level ' + lvl + '! (शाबाश! लेवल ' + lvl + ' पूरा हुआ)</p>' +
+        '<p style="font-size:12px;color:#b0b8d1;margin-bottom:14px;">Keep playing to unlock bigger rewards! (आगे भी ऐसे ही खेलते रहें)</p>' +
+        '<button id="m-ok-btn" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#00f3ff,#0077ff);color:#050811;font-weight:800;font-size:14px;cursor:pointer;">Continue Playing ➔</button>' +
+      '</div>';
+    document.body.appendChild(div);
+    document.getElementById('m-ok-btn').onclick = function() { div.remove(); };
   }
 }
 
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(initAds, 600);
+});
