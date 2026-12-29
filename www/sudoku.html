@@ -3,385 +3,739 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mind Sudoku 4x4 & 6x6</title>
+  <title>Mind Sudoku 4x4 & 6x6 - Play & Win</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
-    body { background: #090b12; color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 64px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(0,243,255,0.2); }
-    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 10px; border-radius: 14px; text-decoration: none; font-size: 12px; font-weight: 700; }
-    .timer-pill { background: rgba(255,42,109,0.18); border: 1px solid #ff2a6d; color: #ff6b9d; padding: 5px 12px; border-radius: 16px; font-weight: 800; font-size: 14px; }
-    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 5px 10px; border-radius: 16px; font-weight: 700; font-size: 13px; }
-    .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 12px; }
+    :root {
+      --bg-dark: #090d16;
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff2a6d;
+      --neon-green: #00ff88;
+      --neon-amber: #ffbe0b;
+    }
 
-    /* Mode Selector Tabs (4x4 vs 6x6) */
-    .mode-tabs { display: flex; gap: 8px; margin-bottom: 8px; background: #121729; padding: 4px; border-radius: 14px; border: 1px solid rgba(0,243,255,0.25); }
-    .mode-btn { padding: 6px 14px; border: none; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; background: transparent; color: #9aa4c4; transition: all 0.2s; }
-    .mode-btn.active { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; box-shadow: 0 0 12px rgba(0,243,255,0.4); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
 
-    .title-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 3px; }
-    .lvl-title { font-size: 15px; font-weight: 800; color: #00f3ff; }
-    .how-btn { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; border: none; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .rule-txt { font-size: 11px; color: #9aa4c4; margin-bottom: 5px; text-align: center; }
-    .status-msg { min-height: 19px; font-size: 12px; font-weight: 700; color: #ffd700; margin-bottom: 6px; text-align: center; }
+    body {
+      background: radial-gradient(circle at top, #102a36 0%, var(--bg-dark) 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      padding-bottom: 60px;
+    }
 
-    .grid { display: grid; gap: 4px; background: #263159; padding: 6px; border-radius: 14px; width: 100%; max-width: 310px; aspect-ratio: 1; border: 2px solid #00f3ff; }
-    .cell { display: flex; align-items: center; justify-content: center; font-weight: 800; color: #00f3ff; cursor: pointer; border-radius: 7px; transition: transform 0.1s; }
-    .box-0 { background: #13293d; border: 1.5px solid #00b4d8; }
-    .box-1 { background: #241738; border: 1.5px solid #9d4edd; }
-    .box-2 { background: #2b2112; border: 1.5px solid #f59e0b; }
-    .box-3 { background: #102e26; border: 1.5px solid #10b981; }
-    .box-4 { background: #2d142c; border: 1.5px solid #ff4d94; }
-    .box-5 { background: #18223d; border: 1.5px solid #3a86ff; }
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      background: rgba(17, 24, 39, 0.92);
+      border-bottom: 1px solid rgba(0, 255, 136, 0.35);
+      z-index: 10;
+    }
 
-    .cell.fixed { color: #ffffff; opacity: 0.92; cursor: default; }
-    .cell.selected { box-shadow: inset 0 0 0 3px #ffffff; transform: scale(0.95); }
-    .cell.error { background: #5c1026 !important; border-color: #ff2a6d !important; color: #ff6b9d !important; }
-    .cell.hint-glow { background: #4a3b00 !important; border: 2.5px solid #ffd700 !important; box-shadow: 0 0 14px #ffd700; }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
 
-    .num-pad { display: grid; gap: 8px; width: 100%; max-width: 310px; margin-top: 12px; }
-    .num-btn { background: #161b2e; border: 1.5px solid #00f3ff; color: #00f3ff; padding: 10px 0; border-radius: 11px; font-size: 19px; font-weight: 800; cursor: pointer; }
-    .num-btn.hint-num { background: #ffd700; color: #050811; border-color: #fff; animation: pulse 0.8s infinite alternate; }
-    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.07); } }
-    .hint-btn { width: 100%; max-width: 310px; margin-top: 10px; padding: 10px; border: none; border-radius: 12px; background: linear-gradient(135deg, #ffd700, #ff9900); color: #050811; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.92); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
-    .modal.active { display: flex; }
-    .modal-box { background: #161b2e; border: 1.5px solid #00f3ff; border-radius: 18px; padding: 22px; width: 100%; max-width: 335px; text-align: center; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .timer-pill {
+      padding: 4px 12px;
+      border-radius: 14px;
+      background: rgba(0, 255, 136, 0.16);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
 
-    .demo-row { display: grid; grid-template-columns: repeat(4, 38px); gap: 5px; justify-content: center; margin: 14px auto; }
-    .d-box { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 800; font-size: 18px; }
-    .d-anim { animation: fillDemo 2.2s infinite; border: 2px solid #ffd700; }
-    @keyframes fillDemo { 0%, 35% { color: transparent; background: #241738; } 50%, 100% { color: #ffd700; background: #4a3b00; } }
+    .timer-pill.danger {
+      background: rgba(255, 42, 109, 0.25);
+      border-color: var(--neon-pink);
+      color: #ff6b9d;
+    }
+
+    .wallet-pill {
+      background: #0f172a;
+      border: 1px solid var(--neon-amber);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--neon-amber);
+    }
+
+    .mode-switch {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      gap: 8px;
+      padding: 6px 14px 3px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      border-color: var(--neon-green);
+      background: rgba(0, 255, 136, 0.2);
+      color: var(--neon-green);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
+    }
+
+    .sub-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 14px 2px;
+    }
+
+    .level-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--neon-cyan);
+    }
+
+    .help-btn {
+      background: rgba(0, 243, 255, 0.15);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 3px 10px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+  <style>
+    .hindi-tip {
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffbe0b;
+      padding: 3px 10px 2px;
+      line-height: 1.35;
+    }
+
+    .hindi-bold {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffbe0b;
+      line-height: 1.4;
+    }
+
+    .board-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 12px;
+    }
+
+    .sudoku-grid {
+      display: grid;
+      gap: 4px;
+      width: 100%;
+      max-width: 270px;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 8px;
+      border-radius: 16px;
+      border: 2px solid rgba(0, 255, 136, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8);
+    }
+
+    .s-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .s-cell.box-alt {
+      background: #132536;
+    }
+
+    .s-cell.given {
+      color: var(--neon-cyan);
+      cursor: default;
+    }
+
+    .s-cell.selected {
+      border: 2.5px solid var(--neon-amber) !important;
+      background: rgba(255, 190, 11, 0.25) !important;
+    }
+
+    .s-cell.user-ok {
+      color: var(--neon-green);
+    }
+
+    .s-cell.user-wrong {
+      color: var(--neon-pink);
+      border-color: var(--neon-pink) !important;
+      background: rgba(255, 42, 109, 0.25) !important;
+    }
+
+    .numpad {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      padding: 4px 12px;
+    }
+
+    .num-btn {
+      flex: 1;
+      padding: 10px 0;
+      border-radius: 11px;
+      border: 1.5px solid rgba(0, 243, 255, 0.45);
+      background: #1e293b;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .num-btn:active {
+      transform: scale(0.93);
+      background: rgba(0, 243, 255, 0.28);
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 5px 12px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.hint-btn {
+      flex: 1.6;
+      border: 1.5px solid var(--neon-amber);
+      background: rgba(255, 190, 11, 0.22);
+      color: var(--neon-amber);
+      box-shadow: 0 0 10px rgba(255, 190, 11, 0.25);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.93);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 18px;
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 2px solid var(--neon-green);
+      border-radius: 22px;
+      padding: 20px;
+      width: 100%;
+      max-width: 350px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--neon-green);
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .reward-box {
+      background: rgba(255, 190, 11, 0.15);
+      border: 1px dashed var(--neon-amber);
+      color: var(--neon-amber);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--neon-green), #059669);
+      color: #022c22;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+    }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <a href="index.html" class="home-btn">🏠 Home</a>
-    <div class="timer-pill">⏱️ <span id="timer-txt">01:30</span></div>
-    <div class="wallet-pill">🪙 <span id="pts">0</span></div>
+
+  <div class="header">
+    <a href="index.html" class="back-btn">🏠 Home</a>
+    <div class="timer-pill" id="timerBadge">⏱️ 01:30</div>
+    <div class="wallet-pill">🪙 <span id="walletDisplay">0</span></div>
   </div>
 
-  <div class="main">
-    <div class="mode-tabs">
-      <button id="tab-4" class="mode-btn active" onclick="switchMode(4)">4x4 Classic (+12 Pts)</button>
-      <button id="tab-6" class="mode-btn" onclick="switchMode(6)">6x6 Pro (+18 Pts)</button>
-    </div>
-
-    <div class="title-row">
-      <div class="lvl-title" id="lvl-label">SUDOKU 4x4 - LEVEL 1</div>
-      <button id="how-btn" class="how-btn" onclick="openHow()">❓ How to Play</button>
-    </div>
-    <div class="rule-txt" id="rule-txt">Fill 1 to 4 once in each row, column, and colored box.</div>
-    <div class="status-msg" id="status-msg">Tap an empty cell and select a number</div>
-    <div class="grid" id="grid"></div>
-    <div class="num-pad" id="pad"></div>
-    <button class="hint-btn" onclick="useHint()">💡 Get Hint (Watch Ad)</button>
+  <div class="mode-switch">
+    <button class="mode-tab active" id="tab4" onclick="switchGridSize(4)">4x4 Classic (+5 Pts)</button>
+    <button class="mode-tab" id="tab6" onclick="switchGridSize(6)">6x6 Pro (+5 Pts)</button>
   </div>
 
-  <!-- Animated How to Play Modal (Hindi + English) -->
-  <div class="modal" id="how-modal">
-    <div class="modal-box">
-      <h3 style="color:#00f3ff;">🧩 How to Play (कैसे खेलें?)</h3>
-      <div class="demo-row">
-        <div class="d-box" style="background:#13293d;border:1px solid #00b4d8;">1</div>
-        <div class="d-box" style="background:#13293d;border:1px solid #00b4d8;">2</div>
-        <div class="d-box" style="background:#241738;border:1px solid #9d4edd;">3</div>
-        <div class="d-box d-anim">4</div>
+  <div class="sub-bar">
+    <div class="level-title" id="levelTitle">SUDOKU 4x4 - LEVEL 1</div>
+    <button class="help-btn" onclick="openHowTo()">❓ How to Play</button>
+  </div>
+
+  <div class="hindi-tip" id="hindiTipText">हर लाइन और रंगीन डिब्बे में 1 से 4 तक अंक केवल एक बार भरें!</div>
+
+  <div class="board-stage">
+    <div class="sudoku-grid" id="sudokuGrid"></div>
+  </div>
+
+  <div class="numpad" id="numpadBar"></div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="initLevel(currentLevel)">🔄 Reset</button>
+    <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Get Hint (Watch Ad)</button>
+  </div>
+  <!-- How to Play Modal -->
+  <div class="modal-overlay" id="howToModal">
+    <div class="modal-card" style="border-color: var(--neon-cyan);">
+      <div class="modal-title" style="color: var(--neon-cyan);">🧩 HOW TO PLAY</div>
+      <div class="modal-sub" style="text-align: left;">
+        1. <b>Fill Numbers Once:</b> Fill 1–4 (in 4x4) or 1–6 (in 6x6) once in every row, column, and colored box.<br/><br/>
+        2. <b>Tap & Select:</b> Tap any empty cell and choose the right number from the pad below.<br/><br/>
+        3. <b>Win Reward:</b> Complete any Sudoku puzzle to earn <b>+5 Points 🪙</b>!
+        <span class="hindi-bold">1. 4x4 में 1 से 4 अंक और 6x6 में 1 से 6 अंक हर आड़ी-खड़ी लाइन और रंगीन डिब्बे में केवल एक बार भरें।<br/>2. पूरा लेवल जीतने पर +5 पॉइंट्स मिलेंगे!</span>
       </div>
-      <p style="font-size:13px; color:#ffd700; font-weight:700; margin-bottom:6px;">
-        1. 4x4 में 1 से 4 अंक और 6x6 में 1 से 6 अंक हर आड़ी-खड़ी लाइन और रंगीन डिब्बे में केवल एक बार भरें।<br>
-        2. खाली डिब्बे पर टैप करें और नीचे से सही नंबर दबाएं!
-      </p>
-      <p style="font-size:11px; color:#9aa4c4;">(Switch between 4x4 and 6x6 anytime from top buttons)</p>
-      <button class="btn" style="background:linear-gradient(135deg,#00f3ff,#0077ff); color:#050811;" onclick="closeHow()">Got it! Play Now ➔ (समझ गया)</button>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #00f3ff, #0284c7); color: #041e2c;" onclick="closeHowTo()">Got it! Play Now ➔</button>
     </div>
   </div>
 
-  <div class="modal" id="win-modal">
-    <div class="modal-box">
-      <h2 style="color:#00e676; margin-bottom:8px;">🎉 Level Complete!</h2>
-      <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:14px;"></p>
-      <button class="btn" style="background:linear-gradient(135deg,#00f3ff,#0077ff); color:#050811;" onclick="nextLevel()">Next Level ➔</button>
-      <a href="index.html" class="btn" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 Back to Home</a>
+  <!-- Level Complete Modal -->
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-card">
+      <div class="modal-title" id="winTitle">🎉 Level Complete!</div>
+      <div class="modal-sub">
+        Brilliant logic! Every row, column, and box is solved!
+        <span class="hindi-bold">शानदार दिमाग! आपने सुडोकू पहेली हल कर ली है!</span>
+      </div>
+      <div class="reward-box">+5 Points Added! 🪙</div>
+      <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
+      <a href="index.html" class="secondary-btn">🏠 Back to Home</a>
     </div>
   </div>
 
-  <div class="modal" id="timeout-modal">
-    <div class="modal-box" style="border-color:#ff2a6d;">
-      <h2 style="color:#ff2a6d; margin-bottom:8px;">⌛ Time's Up!</h2>
-      <p style="color:#b0b8d1; font-size:14px; margin-bottom:14px;">Need more time to solve this puzzle?</p>
-      <button class="btn" style="background:linear-gradient(135deg,#ff9900,#ff2a6d); color:#fff;" onclick="addExtraTime()">🎬 Watch Ad (+45 Sec)</button>
-      <button class="btn" style="background:rgba(255,255,255,0.1); color:#fff;" onclick="startLevel()">🔄 Try Again</button>
+  <!-- Time's Up Modal -->
+  <div class="modal-overlay" id="loseModal">
+    <div class="modal-card" style="border-color: var(--neon-pink);">
+      <div class="modal-title" style="color: var(--neon-pink);">⌛ Time's Up!</div>
+      <div class="modal-sub">
+        Need more time to solve this puzzle?
+        <span class="hindi-bold">पहेली हल करने के लिए +45 सेकंड पाने हेतु छोटा वीडियो देखें!</span>
+      </div>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #ffbe0b, #f59e0b); color: #1e1b08;" onclick="addExtraTimeAd()">🎬 Watch Ad (+45 Sec)</button>
+      <button class="secondary-btn" onclick="initLevel(currentLevel)">🔄 Try Again</button>
     </div>
   </div>
 
   <script src="ads.js"></script>
   <script>
-    let points = parseInt(localStorage.getItem('na_points')) || 0;
-    let gridSize = parseInt(localStorage.getItem('na_sudoku_mode')) || 4;
-    let level4 = parseInt(localStorage.getItem('na_sudoku_lvl4')) || 1;
-    let level6 = parseInt(localStorage.getItem('na_sudoku_lvl6')) || 1;
+    let gridSize = parseInt(localStorage.getItem('na_sudoku_size') || '4', 10);
+    let currentLevel = parseInt(localStorage.getItem('na_sudoku_lvl_' + gridSize) || '1', 10);
+    let solution = [];
+    let puzzle = [];
+    let givenMask = [];
+    let selectedR = -1;
+    let selectedC = -1;
+    let timeLeft = 90;
+    let timerInterval = null;
+    let levelWon = false;
 
-    let solution = [], board = [], fixed = [], selectedIdx = -1;
-    let hintCell = -1, hintDigit = -1;
-    let timeLeft = 90, timerInterval = null, isPlaying = false;
+    function openHowTo() { document.getElementById('howToModal').style.display = 'flex'; }
+    function closeHowTo() { document.getElementById('howToModal').style.display = 'none'; }
 
-    function getCurrentLevel() { return gridSize === 4 ? level4 : level6; }
+    function playSudokuSfx(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
 
-    function openHow() { document.getElementById('how-modal').classList.add('active'); }
-    function closeHow() {
-      document.getElementById('how-modal').classList.remove('active');
-      localStorage.setItem('seen_sudoku_demo', '1');
+        if (type === 'ok') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+          osc.start(now); osc.stop(now + 0.12);
+        } else if (type === 'bad') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.18);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          osc.frequency.setValueAtTime(1046, now + 0.3);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+          osc.start(now); osc.stop(now + 0.48);
+        }
+      } catch (e) {}
     }
 
-    function switchMode(size) {
-      if (gridSize === size) return;
-      gridSize = size;
-      localStorage.setItem('na_sudoku_mode', gridSize);
-      startLevel();
+    function updateWalletUI() {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10);
+      document.getElementById('walletDisplay').innerText = pts;
     }
 
-    function getBoxIndex(idx) {
-      const r = Math.floor(idx / gridSize);
-      const c = idx % gridSize;
-      if (gridSize === 4) {
-        return (r < 2 ? 0 : 2) + (c < 2 ? 0 : 1);
-      } else {
-        return Math.floor(r / 2) * 2 + Math.floor(c / 3);
-      }
+    function addPoints(amount) {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10) + amount;
+      localStorage.setItem('na_points', pts);
+      updateWalletUI();
+    }
+
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
     }
 
     function updateTimerUI() {
-      const m = Math.floor(timeLeft / 60);
-      const s = timeLeft % 60;
-      document.getElementById('timer-txt').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const secs = String(timeLeft % 60).padStart(2, '0');
+      const badge = document.getElementById('timerBadge');
+      badge.innerText = `⏱️ ${mins}:${secs}`;
+      if (timeLeft <= 15) badge.classList.add('danger');
+      else badge.classList.remove('danger');
     }
 
-    function startTimer() {
-      clearInterval(timerInterval);
-      isPlaying = true;
-      timerInterval = setInterval(function() {
-        if (!isPlaying) return;
+    function startTimer(seconds) {
+      stopTimer();
+      timeLeft = seconds;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (levelWon) return;
         timeLeft--;
         updateTimerUI();
         if (timeLeft <= 0) {
-          isPlaying = false;
-          clearInterval(timerInterval);
-          document.getElementById('timeout-modal').classList.add('active');
+          stopTimer();
+          document.getElementById('loseModal').style.display = 'flex';
         }
       }, 1000);
     }
 
-    function addExtraTime() {
-      const done = function() {
-        document.getElementById('timeout-modal').classList.remove('active');
-        timeLeft = 45;
-        updateTimerUI();
-        startTimer();
-      };
-      if (typeof showRewardedAd === 'function') showRewardedAd(done); else done();
-    }
+    // Generate valid randomized 4x4 or 6x6 Sudoku board
+    function generateValidBoard(N) {
+      const boxR = 2;
+      const boxC = N === 4 ? 2 : 3;
+      const nums = Array.from({ length: N }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
 
-    function startLevel() {
-      document.getElementById('win-modal').classList.remove('active');
-      document.getElementById('timeout-modal').classList.remove('active');
-      document.getElementById('pts').textContent = points;
-
-      document.getElementById('tab-4').className = 'mode-btn' + (gridSize === 4 ? ' active' : '');
-      document.getElementById('tab-6').className = 'mode-btn' + (gridSize === 6 ? ' active' : '');
-
-      const curLvl = getCurrentLevel();
-      document.getElementById('lvl-label').textContent = 'SUDOKU ' + gridSize + 'x' + gridSize + ' - LEVEL ' + curLvl;
-      document.getElementById('rule-txt').textContent = 'Fill 1 to ' + gridSize + ' once in each row, column, and colored box.';
-      document.getElementById('status-msg').style.color = '#ffd700';
-      document.getElementById('status-msg').textContent = 'Tap an empty cell and select a number';
-
-      const howBtn = document.getElementById('how-btn');
-      if (curLvl <= 3) {
-        howBtn.style.display = 'inline-block';
-        if (curLvl === 1 && !localStorage.getItem('seen_sudoku_demo')) openHow();
-      } else {
-        howBtn.style.display = 'none';
+      let grid = [];
+      for (let r = 0; r < N; r++) {
+        const shift = (r * boxC + Math.floor(r / boxR)) % N;
+        const row = [];
+        for (let c = 0; c < N; c++) {
+          row.push(nums[(c + shift) % N]);
+        }
+        grid.push(row);
       }
 
-      selectedIdx = -1;
-      hintCell = -1;
-      hintDigit = -1;
-
-      if (gridSize === 4) {
-        const base4 = [
-          new Array(1, 2, 3, 4),
-          new Array(3, 4, 1, 2),
-          new Array(2, 1, 4, 3),
-          new Array(4, 3, 2, 1)
-        ];
-        const map4 = [1, 2, 3, 4].sort(function() { return Math.random() - 0.5; });
-        solution = [];
-        for (let r = 0; r < 4; r++) {
-          for (let c = 0; c < 4; c++) solution.push(map4[base4[r][c] - 1]);
-        }
-      } else {
-        const base6 = [
-          new Array(1, 2, 3, 4, 5, 6),
-          new Array(4, 5, 6, 1, 2, 3),
-          new Array(2, 3, 1, 5, 6, 4),
-          new Array(5, 6, 4, 2, 3, 1),
-          new Array(3, 1, 2, 6, 4, 5),
-          new Array(6, 4, 5, 3, 1, 2)
-        ];
-        const map6 = [1, 2, 3, 4, 5, 6].sort(function() { return Math.random() - 0.5; });
-        solution = [];
-        for (let r = 0; r < 6; r++) {
-          for (let c = 0; c < 6; c++) solution.push(map6[base6[r][c] - 1]);
+      // Swap rows within same band & columns within same stack for endless variety
+      for (let band = 0; band < N; band += boxR) {
+        if (Math.random() < 0.5) {
+          [grid[band], grid[band + 1]] = [grid[band + 1], grid[band]];
         }
       }
-
-      const totalCells = gridSize * gridSize;
-      board = solution.slice();
-      fixed = new Array(totalCells).fill(true);
-
-      let blanks = gridSize === 4
-        ? Math.min(6 + Math.floor(curLvl / 2), 11)
-        : Math.min(14 + Math.floor(curLvl / 2), 23);
-
-      while (blanks > 0) {
-        let idx = Math.floor(Math.random() * totalCells);
-        if (board[idx] !== 0) {
-          board[idx] = 0;
-          fixed[idx] = false;
-          blanks--;
-        }
-      }
-
-      timeLeft = gridSize === 4
-        ? Math.max(95 - (curLvl * 4), 45)
-        : Math.max(165 - (curLvl * 5), 80);
-
-      updateTimerUI();
-      render();
-      startTimer();
-    }
-    function render() {
-      const g = document.getElementById('grid');
-      g.style.gridTemplateColumns = 'repeat(' + gridSize + ', 1fr)';
-      g.innerHTML = '';
-
-      const totalCells = gridSize * gridSize;
-      for (let i = 0; i < totalCells; i++) {
-        const div = document.createElement('div');
-        const boxId = getBoxIndex(i);
-        div.style.fontSize = gridSize === 4 ? '25px' : '19px';
-        div.className = 'cell box-' + boxId + (fixed[i] ? ' fixed' : '') + (i === selectedIdx ? ' selected' : '') + (i === hintCell ? ' hint-glow' : '');
-        if (board[i] !== 0) {
-          div.textContent = board[i];
-          if (!fixed[i] && board[i] !== solution[i]) {
-            div.classList.add('error');
+      for (let stack = 0; stack < N; stack += boxC) {
+        const c1 = stack + Math.floor(Math.random() * boxC);
+        const c2 = stack + Math.floor(Math.random() * boxC);
+        if (c1 !== c2) {
+          for (let r = 0; r < N; r++) {
+            [grid[r][c1], grid[r][c2]] = [grid[r][c2], grid[r][c1]];
           }
         }
-        div.onclick = function() {
-          if (!fixed[i] && isPlaying) {
-            selectedIdx = i;
-            render();
-          }
-        };
-        g.appendChild(div);
       }
+      return grid;
+    }
+  </script>
+  <script>
+    function switchGridSize(size) {
+      gridSize = size;
+      localStorage.setItem('na_sudoku_size', gridSize);
+      currentLevel = parseInt(localStorage.getItem('na_sudoku_lvl_' + gridSize) || '1', 10);
+      initLevel(currentLevel);
+    }
 
-      const pad = document.getElementById('pad');
-      pad.style.gridTemplateColumns = 'repeat(' + gridSize + ', 1fr)';
+    function initLevel(lvl) {
+      currentLevel = lvl;
+      localStorage.setItem('na_sudoku_lvl_' + gridSize, currentLevel);
+
+      levelWon = false;
+      selectedR = -1;
+      selectedC = -1;
+
+      document.getElementById('tab4').classList.toggle('active', gridSize === 4);
+      document.getElementById('tab6').classList.toggle('active', gridSize === 6);
+      document.getElementById('levelTitle').innerText = `SUDOKU ${gridSize}x${gridSize} - LEVEL ${currentLevel}`;
+      document.getElementById('hindiTipText').innerText = `हर लाइन और रंगीन डिब्बे में 1 से ${gridSize} तक अंक केवल एक बार भरें!`;
+      document.getElementById('winModal').style.display = 'none';
+      document.getElementById('loseModal').style.display = 'none';
+      updateWalletUI();
+
+      solution = generateValidBoard(gridSize);
+      puzzle = solution.map(row => [...row]);
+      givenMask = Array.from({ length: gridSize }, () => Array(gridSize).fill(true));
+
+      const totalCells = gridSize * gridSize;
+      const blanks = gridSize === 4
+        ? Math.min(10, 5 + Math.floor((currentLevel - 1) / 2))
+        : Math.min(22, 12 + Math.floor((currentLevel - 1) / 2));
+
+      const coords = [];
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) coords.push([r, c]);
+      }
+      coords.sort(() => Math.random() - 0.5).slice(0, blanks).forEach(([r, c]) => {
+        puzzle[r][c] = 0;
+        givenMask[r][c] = false;
+      });
+
+      renderSudokuGrid();
+      renderNumpad();
+      startTimer(gridSize === 4 ? 90 : 150);
+    }
+
+    function renderSudokuGrid() {
+      const gridEl = document.getElementById('sudokuGrid');
+      gridEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+      gridEl.style.maxWidth = gridSize === 4 ? '250px' : '295px';
+      gridEl.innerHTML = '';
+
+      const boxR = 2;
+      const boxC = gridSize === 4 ? 2 : 3;
+
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          const cell = document.createElement('div');
+          cell.className = 's-cell';
+          cell.style.fontSize = gridSize === 4 ? '21px' : '17px';
+
+          const boxIdx = Math.floor(r / boxR) + Math.floor(c / boxC);
+          if (boxIdx % 2 === 1) cell.classList.add('box-alt');
+
+          if (r === selectedR && c === selectedC) cell.classList.add('selected');
+
+          const val = puzzle[r][c];
+          if (givenMask[r][c]) {
+            cell.classList.add('given');
+            cell.innerText = val;
+          } else if (val > 0) {
+            cell.innerText = val;
+            if (val === solution[r][c]) cell.classList.add('user-ok');
+            else cell.classList.add('user-wrong');
+          }
+
+          cell.onclick = () => {
+            if (levelWon || givenMask[r][c]) return;
+            selectedR = r;
+            selectedC = c;
+            renderSudokuGrid();
+          };
+
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderNumpad() {
+      const pad = document.getElementById('numpadBar');
       pad.innerHTML = '';
+
       for (let n = 1; n <= gridSize; n++) {
-        const b = document.createElement('button');
-        b.className = 'num-btn' + (n === hintDigit ? ' hint-num' : '');
-        b.textContent = n;
-        b.onclick = function() { inputNum(n); };
-        pad.appendChild(b);
+        const btn = document.createElement('button');
+        btn.className = 'num-btn';
+        btn.innerText = n;
+        btn.onclick = () => enterNumber(n);
+        pad.appendChild(btn);
       }
+
+      const clearBtn = document.createElement('button');
+      clearBtn.className = 'num-btn';
+      clearBtn.style.borderColor = '#ff2a6d';
+      clearBtn.style.color = '#ff2a6d';
+      clearBtn.innerText = '⌫';
+      clearBtn.onclick = () => enterNumber(0);
+      pad.appendChild(clearBtn);
     }
 
-    function inputNum(n) {
-      if (!isPlaying) return;
-      if (selectedIdx === -1 || fixed[selectedIdx]) {
-        document.getElementById('status-msg').style.color = '#ff6b9d';
-        document.getElementById('status-msg').textContent = '⚠️ Tap an empty cell first!';
-        return;
-      }
-      board[selectedIdx] = n;
-      if (selectedIdx === hintCell && n === hintDigit) {
-        hintCell = -1;
-        hintDigit = -1;
-      }
+    function enterNumber(num) {
+      if (levelWon || selectedR === -1 || selectedC === -1 || givenMask[selectedR][selectedC]) return;
 
-      const msgEl = document.getElementById('status-msg');
-      if (n !== solution[selectedIdx]) {
-        msgEl.style.color = '#ff6b9d';
-        msgEl.textContent = '❌ Wrong number! Try another digit.';
-      } else {
-        msgEl.style.color = '#00e676';
-        msgEl.textContent = '✅ Great! Correct number.';
-      }
-
-      render();
-
-      const allFilled = board.every(function(v) { return v !== 0; });
-      if (allFilled) {
-        const allCorrect = board.every(function(v, i) { return v === solution[i]; });
-        if (allCorrect) {
-          isPlaying = false;
-          clearInterval(timerInterval);
-          const curLvl = getCurrentLevel();
-          const rewardPts = gridSize === 4 ? 12 : 18;
-          points += rewardPts;
-          localStorage.setItem('na_points', points);
-          document.getElementById('pts').textContent = points;
-          document.getElementById('win-msg').innerHTML = 'You earned <strong>+' + rewardPts + ' Points</strong>!<br>Wallet: <strong>' + points + ' / 1000</strong>';
-          if (curLvl % 3 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
-          document.getElementById('win-modal').classList.add('active');
-          if (typeof checkLevelMilestones === 'function') checkLevelMilestones(curLvl);
+      puzzle[selectedR][selectedC] = num;
+      if (num > 0) {
+        if (num === solution[selectedR][selectedC]) {
+          playSudokuSfx('ok');
+          if (navigator.vibrate) navigator.vibrate(30);
         } else {
-          msgEl.style.color = '#ff2a6d';
-          msgEl.textContent = '⚠️ Fix the red incorrect numbers to win!';
+          playSudokuSfx('bad');
+          if (navigator.vibrate) navigator.vibrate(90);
         }
       }
+
+      renderSudokuGrid();
+      checkSudokuWin();
+    }
+
+    function checkSudokuWin() {
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          if (puzzle[r][c] !== solution[r][c]) return;
+        }
+      }
+
+      levelWon = true;
+      stopTimer();
+      playSudokuSfx('win');
+      addPoints(5);
+      document.getElementById('winTitle').innerText = `🎉 Level ${currentLevel} Complete!`;
+      setTimeout(() => {
+        document.getElementById('winModal').style.display = 'flex';
+        if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
+      }, 420);
+    }
+  </script>
+  <script>
+    function nextLevel() {
+      initLevel(currentLevel + 1);
+    }
+
+    function addExtraTimeAd() {
+      const grantTime = () => {
+        document.getElementById('loseModal').style.display = 'none';
+        startTimer(45);
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(grantTime);
+      else grantTime();
     }
 
     function useHint() {
-      if (!isPlaying) return;
-      let target = -1;
-      const totalCells = gridSize * gridSize;
-      for (let i = 0; i < totalCells; i++) {
-        if (!fixed[i] && board[i] !== solution[i]) {
-          target = i;
-          break;
+      if (levelWon) return;
+      const fillOneCell = () => {
+        // Prioritize currently selected empty/wrong cell, otherwise find first unsolved cell
+        if (selectedR !== -1 && selectedC !== -1 && !givenMask[selectedR][selectedC] && puzzle[selectedR][selectedC] !== solution[selectedR][selectedC]) {
+          puzzle[selectedR][selectedC] = solution[selectedR][selectedC];
+          playSudokuSfx('ok');
+          renderSudokuGrid();
+          checkSudokuWin();
+          return;
         }
-      }
-      if (target === -1) return;
 
-      const applyHint = function() {
-        selectedIdx = target;
-        hintCell = target;
-        hintDigit = solution[target];
-        const msgEl = document.getElementById('status-msg');
-        msgEl.style.color = '#ffd700';
-        msgEl.textContent = '💡 Tap [' + hintDigit + '] for the highlighted cell!';
-        render();
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            if (!givenMask[r][c] && puzzle[r][c] !== solution[r][c]) {
+              puzzle[r][c] = solution[r][c];
+              selectedR = r;
+              selectedC = c;
+              playSudokuSfx('ok');
+              renderSudokuGrid();
+              checkSudokuWin();
+              return;
+            }
+          }
+        }
       };
 
-      if (typeof showRewardedAd === 'function') showRewardedAd(applyHint); else applyHint();
+      if (typeof showRewardedAd === 'function') showRewardedAd(fillOneCell);
+      else fillOneCell();
     }
 
-    function nextLevel() {
-      if (gridSize === 4) {
-        level4++;
-        localStorage.setItem('na_sudoku_lvl4', level4);
-      } else {
-        level6++;
-        localStorage.setItem('na_sudoku_lvl6', level6);
-      }
-      startLevel();
-    }
-
-    startLevel();
+    initLevel(currentLevel);
   </script>
 </body>
 </html>
