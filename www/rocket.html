@@ -3,362 +3,786 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neon Rocket Landing Simulator</title>
+  <title>Neon Rocket Landing Simulator - Play & Win</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; touch-action: manipulation; font-family: 'Segoe UI', sans-serif; }
-    body { background: #060811; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 58px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(0,243,255,0.2); }
-    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 5px 10px; border-radius: 14px; text-decoration: none; font-size: 12px; font-weight: 700; }
-    .diff-badge { padding: 4px 10px; border-radius: 12px; font-weight: 800; font-size: 11px; letter-spacing: 0.5px; }
-    .diff-easy { background: rgba(0,230,118,0.2); border: 1px solid #00e676; color: #00e676; }
-    .diff-med { background: rgba(255,190,11,0.2); border: 1px solid #ffbe0b; color: #ffbe0b; }
-    .diff-hard { background: rgba(255,42,109,0.2); border: 1px solid #ff2a6d; color: #ff2a6d; }
-    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 5px 10px; border-radius: 14px; font-weight: 700; font-size: 13px; }
-    .hud-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; font-size: 12px; color: #b0b8d1; }
-    .fuel-wrap { width: 110px; height: 10px; background: #161b2e; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); display: inline-block; vertical-align: middle; }
-    .fuel-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff2a6d, #ffd700, #00e676); transition: width 0.1s; }
-    #game-wrap { flex: 1; display: flex; justify-content: center; align-items: center; padding: 6px 12px; position: relative; }
-    canvas { background: radial-gradient(circle at top, #101730 0%, #060811 100%); border-radius: 16px; border: 1.5px solid rgba(0,243,255,0.3); width: 100%; max-width: 400px; height: 100%; }
-    .hint-strip { text-align: center; font-size: 11px; color: #00f3ff; padding: 2px 10px; }
-    .controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 14px; max-width: 420px; width: 100%; margin: 0 auto; }
-    .ctrl-btn { flex: 1; padding: 14px 6px; border-radius: 14px; border: 1.5px solid #00f3ff; background: rgba(0,243,255,0.12); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; text-align: center; }
-    .ctrl-btn:active, .ctrl-btn.pressed { background: #00f3ff; color: #050811; transform: scale(0.96); }
-    .ctrl-thrust { flex: 1.5; border-color: #ff9900; background: rgba(255,153,0,0.18); color: #ffd700; }
-    .ctrl-thrust:active, .ctrl-thrust.pressed { background: #ff9900; color: #050811; }
-    .hint-btn { padding: 14px 10px; border-radius: 14px; border: none; background: linear-gradient(135deg, #ffd700, #ff9900); color: #050811; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.92); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
-    .modal.active { display: flex; }
-    .modal-box { background: #14192b; border: 1.5px solid #00f3ff; border-radius: 20px; padding: 22px; width: 100%; max-width: 330px; text-align: center; }
-    .btn-main { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 10px; background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; }
+    :root {
+      --bg-dark: #090d16;
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff2a6d;
+      --neon-green: #00ff88;
+      --neon-amber: #ffbe0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #16213e 0%, var(--bg-dark) 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      padding-bottom: 60px;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      background: rgba(17, 24, 39, 0.92);
+      border-bottom: 1px solid rgba(255, 190, 11, 0.35);
+      z-index: 10;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .level-badge {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--neon-amber);
+      text-shadow: 0 0 10px rgba(255, 190, 11, 0.55);
+    }
+
+    .right-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-btn {
+      background: rgba(0, 243, 255, 0.15);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wallet-pill {
+      background: #0f172a;
+      border: 1px solid var(--neon-amber);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--neon-amber);
+    }
+
+    .telemetry-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px 3px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .fuel-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--neon-cyan);
+    }
+
+    .fuel-track {
+      width: 78px;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 243, 255, 0.4);
+    }
+
+    .fuel-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+      transition: width 0.1s linear;
+    }
+
+    .speed-pill {
+      padding: 3px 9px;
+      border-radius: 10px;
+      background: rgba(0, 255, 136, 0.16);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .speed-pill.fast {
+      background: rgba(255, 42, 109, 0.25);
+      border-color: var(--neon-pink);
+      color: #ff6b9d;
+    }
+  </style>
+  <style>
+    .hindi-tip {
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffbe0b;
+      padding: 3px 8px 2px;
+      line-height: 1.35;
+    }
+
+    .hindi-bold {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffbe0b;
+      line-height: 1.4;
+    }
+
+    .canvas-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2px;
+    }
+
+    #rocketCanvas {
+      background: radial-gradient(circle at 50% 25%, #111936 0%, #050811 100%);
+      border: 2px solid rgba(0, 243, 255, 0.42);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+      touch-action: none;
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 11px 4px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(0, 243, 255, 0.4);
+      background: #1e293b;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:active, .ctrl-btn.pressed {
+      background: rgba(0, 243, 255, 0.3);
+      transform: scale(0.95);
+    }
+
+    .ctrl-btn.thrust-btn {
+      flex: 1.55;
+      border: 1.5px solid var(--neon-pink);
+      background: linear-gradient(135deg, rgba(255, 42, 109, 0.3), rgba(249, 115, 22, 0.25));
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255, 42, 109, 0.35);
+    }
+
+    .ctrl-btn.thrust-btn:active, .ctrl-btn.thrust-btn.pressed {
+      background: linear-gradient(135deg, #ff2a6d, #f97316);
+    }
+
+    .ctrl-btn.hint-btn {
+      flex: 1.15;
+      border: 1.5px solid var(--neon-amber);
+      background: rgba(255, 190, 11, 0.22);
+      color: var(--neon-amber);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.93);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 18px;
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 2px solid var(--neon-green);
+      border-radius: 22px;
+      padding: 20px;
+      width: 100%;
+      max-width: 350px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--neon-green);
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .reward-box {
+      background: rgba(255, 190, 11, 0.15);
+      border: 1px dashed var(--neon-amber);
+      color: var(--neon-amber);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--neon-green), #059669);
+      color: #022c22;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+    }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <a href="index.html" class="home-btn">🏠 Home</a>
-    <div>
-      <span id="lvl-txt" style="font-weight:800; font-size:13px; color:#fff;">LVL 1</span>
-      <span id="diff-badge" class="diff-badge diff-easy">EASY</span>
+
+  <div class="header">
+    <a href="index.html" class="back-btn">🏠 Home</a>
+    <div class="level-badge">🚀 LVL <span id="levelDisplay">1</span> • <span id="diffLabel">EASY</span></div>
+    <div class="right-tools">
+      <button class="help-btn" onclick="openHowTo()">?</button>
+      <div class="wallet-pill">🪙 <span id="walletDisplay">0</span></div>
     </div>
-    <div class="wallet-pill">🪙 <span id="pts">0</span></div>
   </div>
 
-  <div class="hud-bar">
-    <div>Fuel: <div class="fuel-wrap"><div class="fuel-fill" id="fuel-bar"></div></div></div>
-    <div id="wind-txt">Wind (हवा): 0</div>
-    <div id="speed-txt">Speed: Safe</div>
+  <div class="telemetry-bar">
+    <div class="fuel-wrap">
+      <span>Fuel:</span>
+      <div class="fuel-track"><div class="fuel-fill" id="fuelBar"></div></div>
+      <span id="fuelPctText">100%</span>
+    </div>
+    <div style="color: #94a3b8;">Wind (हवा): <b style="color:#fff;">0</b></div>
+    <div class="speed-pill" id="speedBadge">Speed: Safe</div>
   </div>
 
-  <div class="hint-strip" id="guide-msg">Land slowly on the green pad! (धीरे से हरे पैड पर उतारें)</div>
+  <div class="hindi-tip">धीरे से हरे पैड पर उतारें! (Tap Thrust to slow down vertically)</div>
 
-  <div id="game-wrap">
-    <canvas id="simCanvas" width="360" height="420"></canvas>
+  <div class="canvas-wrap">
+    <canvas id="rocketCanvas" width="335" height="330"></canvas>
   </div>
 
   <div class="controls">
-    <button class="ctrl-btn" id="btn-left">⬅️ Left</button>
-    <button class="ctrl-btn ctrl-thrust" id="btn-up">🔥 THRUST (ऊपर)</button>
-    <button class="ctrl-btn" id="btn-right">Right ➡️</button>
-    <button class="hint-btn" onclick="useHint()">💡 Hint<br>(Ad)</button>
+    <button class="ctrl-btn" id="btnLeft">⬅ Left</button>
+    <button class="ctrl-btn thrust-btn" id="btnThrust">🔥 THRUST (ऊपर)</button>
+    <button class="ctrl-btn" id="btnRight">Right ➡</button>
+    <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Hint (Ad)</button>
   </div>
 
-  <div class="modal" id="win-modal">
-    <div class="modal-box">
-      <h2 style="color:#00e676; margin-bottom:6px;">🚀 Safe Landing!</h2>
-      <p style="font-size:12px; color:#00ffaa; margin-bottom:8px;">(सफल लैंडिंग!)</p>
-      <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:12px;"></p>
-      <button class="btn-main" onclick="nextLevel()">Next Level ➔</button>
-      <a href="index.html" class="btn-main" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 Back to Home</a>
+  <!-- How to Play Modal -->
+  <div class="modal-overlay" id="howToModal">
+    <div class="modal-card" style="border-color: var(--neon-cyan);">
+      <div class="modal-title" style="color: var(--neon-cyan);">🚀 HOW TO PLAY</div>
+      <div class="modal-sub" style="text-align: left;">
+        1. <b>Straight Vertical Descent:</b> Your rocket drops straight down cleanly without drifting.<br/><br/>
+        2. <b>Left / Right & Thrust:</b> Use <b>⬅ Left</b> or <b>Right ➡</b> to align above the green pad, and hold <b>🔥 THRUST</b> to slow your landing speed to <b>Safe</b>.<br/><br/>
+        3. <b>Hint & Reward:</b> Tap <b>💡 Hint (Ad)</b> to refill 100% Fuel + show a vertical guide beam. Land safely to win <b>+5 Points 🪙</b>!
+        <span class="hindi-bold">धीरे से हरे पैड पर रॉकेट उतारें! सुरक्षित लैंडिंग करने पर +5 पॉइंट्स मिलेंगे।</span>
+      </div>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #00f3ff, #0284c7); color: #041e2c;" onclick="closeHowTo()">Ready to Land ▶</button>
     </div>
   </div>
 
-  <div class="modal" id="crash-modal">
-    <div class="modal-box" style="border-color:#ff2a6d;">
-      <h2 style="color:#ff2a6d; margin-bottom:6px;">💥 Rocket Crashed!</h2>
-      <p id="crash-reason" style="color:#b0b8d1; font-size:13px; margin-bottom:12px;"></p>
-      <button class="btn-main" style="background:linear-gradient(135deg,#ff9900,#ff2a6d); color:#fff;" onclick="initLevel()">🔄 Retry Level (फिर से खेलें)</button>
+  <!-- Safe Landing Modal -->
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-card">
+      <div class="modal-title" id="winTitle">🚀 Safe Landing!</div>
+      <div class="modal-sub">
+        Precision touchdown on the green pad!
+        <span class="hindi-bold">सफल लैंडिंग! शानदार नियंत्रण!</span>
+      </div>
+      <div class="reward-box">+5 Points Added! 🪙</div>
+      <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
+      <a href="index.html" class="secondary-btn">🏠 Back to Home</a>
+    </div>
+  </div>
+
+  <!-- Rocket Crashed Modal -->
+  <div class="modal-overlay" id="loseModal">
+    <div class="modal-card" style="border-color: var(--neon-pink);">
+      <div class="modal-title" style="color: var(--neon-pink);">💥 Rocket Crashed!</div>
+      <div class="modal-sub">
+        Land slower on the green pad! Watch an ad to refill fuel or retry.
+        <span class="hindi-bold">रॉकेट क्रैश हो गया! धीरे से हरे पैड पर उतारें।</span>
+      </div>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #ffbe0b, #f59e0b); color: #1e1b08;" onclick="initLevel(currentLevel)">🔄 Retry Level (फिर से खेलें)</button>
+      <a href="index.html" class="secondary-btn">🏠 Back to Home</a>
     </div>
   </div>
 
   <script src="ads.js"></script>
   <script>
-    let points = parseInt(localStorage.getItem('na_points')) || 0;
-    let level = parseInt(localStorage.getItem('na_rocket_lvl')) || 1;
-    const canvas = document.getElementById('simCanvas');
+    const canvas = document.getElementById('rocketCanvas');
     const ctx = canvas.getContext('2d');
 
-    let rocket = { x: 180, y: 50, vx: 0, vy: 0, angle: 0, fuel: 100 };
-    let pad = { x: 130, y: 385, w: 100, dir: 1, speed: 0 };
+    let currentLevel = parseInt(localStorage.getItem('na_rocket_level') || '1', 10);
+    const MAX_FUEL = 200; // Doubled Fuel Capacity!
+    const SAFE_LANDING_SPEED = 2.45;
+
+    let rocket = {
+      x: 167.5,
+      y: 44,
+      vy: 0,
+      w: 22,
+      h: 34,
+      fuel: MAX_FUEL
+    };
+
+    let pad = { x: 120, y: 304, w: 95, h: 10 };
+    let terrainPoints = [];
     let stars = [];
-    let particles = [];
-    let gravity = 0.045;
-    let wind = 0;
-    let gameState = 'PLAYING';
-    let hintActive = false;
-    let keys = { left: false, right: false, up: false };
+    let exhaustParticles = [];
 
-    for (let s = 0; s < 35; s++) {
-      stars.push({ x: Math.random() * 360, y: Math.random() * 380, r: Math.random() * 1.5 + 0.5 });
-    }
+    let holdLeft = false;
+    let holdRight = false;
+    let holdThrust = false;
+    let gameEnded = false;
+    let hintGuideActive = false;
 
-    let audioCtx = null;
-    function playSound(type) {
+    function openHowTo() { document.getElementById('howToModal').style.display = 'flex'; }
+    function closeHowTo() { document.getElementById('howToModal').style.display = 'none'; }
+
+    function playRocketSfx(type) {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
+
         if (type === 'crash') {
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(140, now);
-          osc.frequency.exponentialRampToValueAtTime(35, now + 0.4);
-          gain.gain.setValueAtTime(0.3, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-          osc.start(now); osc.stop(now + 0.4);
-        } else if (type === 'win') {
-          [523, 659, 784, 1046].forEach(function(f, i) {
-            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-            o.type = 'triangle'; o.connect(g); g.connect(audioCtx.destination);
-            o.frequency.setValueAtTime(f, now + i * 0.09);
-            g.gain.setValueAtTime(0.2, now + i * 0.09);
-            g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.09 + 0.25);
-            o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.25);
-          });
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.35);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now); osc.stop(now + 0.35);
+        } else if (type === 'land') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          osc.frequency.setValueAtTime(1046, now + 0.3);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+          osc.start(now); osc.stop(now + 0.48);
         }
       } catch (e) {}
     }
 
-    function initLevel() {
-      document.getElementById('win-modal').classList.remove('active');
-      document.getElementById('crash-modal').classList.remove('active');
-      document.getElementById('pts').textContent = points;
-      document.getElementById('lvl-txt').textContent = 'LVL ' + level;
+    function updateWalletUI() {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10);
+      document.getElementById('walletDisplay').innerText = pts;
+    }
 
-      const badge = document.getElementById('diff-badge');
-      if (level <= 3) {
-        badge.textContent = 'EASY';
-        badge.className = 'diff-badge diff-easy';
-        wind = 0;
-        pad.w = 105;
-        pad.speed = 0;
-      } else if (level <= 7) {
-        badge.textContent = 'MEDIUM';
-        badge.className = 'diff-badge diff-med';
-        wind = (level % 2 === 0 ? 1 : -1) * (0.012 + (level - 3) * 0.003);
-        pad.w = 85;
-        pad.speed = 0;
-      } else {
-        badge.textContent = 'HARD';
-        badge.className = 'diff-badge diff-hard';
-        wind = (level % 2 === 0 ? 1 : -1) * 0.024;
-        pad.w = 72;
-        pad.speed = Math.min(0.8 + (level - 7) * 0.15, 2.2);
+    function addPoints(amount) {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10) + amount;
+      localStorage.setItem('na_points', pts);
+      updateWalletUI();
+    }
+
+    function buildStars() {
+      stars = [];
+      for (let i = 0; i < 32; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * 240,
+          r: 1 + Math.random() * 1.5
+        });
       }
-
-      rocket = { x: 60 + Math.random() * 240, y: 45, vx: 0, vy: 0, angle: 0, fuel: 100 };
-      pad.x = 40 + Math.random() * (320 - pad.w - 40);
-      particles = [];
-      hintActive = false;
-      gameState = 'PLAYING';
-
-      const windDir = wind === 0 ? 'Calm (शांत)' : (wind > 0 ? 'Right ➔' : '⬅ Left');
-      document.getElementById('wind-txt').textContent = 'Wind: ' + windDir;
-      document.getElementById('guide-msg').textContent = 'Land slowly on the green pad! (धीरे से हरे पैड पर उतारें)';
     }
 
-    function bindBtn(id, keyName) {
-      const el = document.getElementById(id);
-      const start = function(e) { e.preventDefault(); keys[keyName] = true; el.classList.add('pressed'); };
-      const end = function(e) { e.preventDefault(); keys[keyName] = false; el.classList.remove('pressed'); };
-      el.addEventListener('pointerdown', start);
-      el.addEventListener('pointerup', end);
-      el.addEventListener('pointerleave', end);
-    }
-    bindBtn('btn-left', 'left');
-    bindBtn('btn-right', 'right');
-    bindBtn('btn-up', 'up');
+    function initLevel(lvl) {
+      currentLevel = lvl;
+      localStorage.setItem('na_rocket_level', currentLevel);
 
-    window.addEventListener('keydown', function(e) {
-      if (e.key === 'ArrowLeft') keys.left = true;
-      if (e.key === 'ArrowRight') keys.right = true;
-      if (e.key === 'ArrowUp' || e.key === ' ') keys.up = true;
-    });
-    window.addEventListener('keyup', function(e) {
-      if (e.key === 'ArrowLeft') keys.left = false;
-      if (e.key === 'ArrowRight') keys.right = false;
-      if (e.key === 'ArrowUp' || e.key === ' ') keys.up = false;
-    });
+      gameEnded = false;
+      holdLeft = false;
+      holdRight = false;
+      holdThrust = false;
+      hintGuideActive = false;
+      exhaustParticles = [];
 
-    function useHint() {
-      if (gameState !== 'PLAYING') return;
-      const apply = function() {
-        hintActive = true;
-        rocket.fuel = Math.min(100, rocket.fuel + 25);
-        document.getElementById('guide-msg').textContent = '💡 Follow the green guide line & +25% Fuel added! (हरी लाइन को फॉलो करें)';
+      document.getElementById('levelDisplay').innerText = currentLevel;
+      document.getElementById('diffLabel').innerText = currentLevel <= 3 ? 'EASY' : (currentLevel <= 7 ? 'MEDIUM' : 'HARD');
+      document.getElementById('winModal').style.display = 'none';
+      document.getElementById('loseModal').style.display = 'none';
+      updateWalletUI();
+
+      // Pad width adjusts slightly with level, always comfortable
+      const padW = Math.max(66, 102 - (currentLevel - 1) * 3);
+      const padX = 28 + Math.floor(Math.random() * (canvas.width - padW - 56));
+      pad = { x: padX, y: 302, w: padW, h: 10 };
+
+      // Spawn rocket upright at top
+      const startX = Math.min(canvas.width - 40, Math.max(40, padX + padW / 2 + ((currentLevel % 2 === 0 ? 1 : -1) * Math.min(85, 25 + currentLevel * 8))));
+      rocket = {
+        x: startX,
+        y: 38,
+        vy: 0.15,
+        w: 22,
+        h: 34,
+        fuel: MAX_FUEL
       };
-      if (typeof showRewardedAd === 'function') showRewardedAd(apply); else apply();
+
+      // Build clean flat-topped terrain around the landing pad
+      terrainPoints = [
+        { x: 0, y: 270 },
+        { x: Math.max(10, pad.x - 16), y: 286 },
+        { x: pad.x, y: pad.y },
+        { x: pad.x + pad.w, y: pad.y },
+        { x: Math.min(canvas.width - 10, pad.x + pad.w + 16), y: 286 },
+        { x: canvas.width, y: 270 }
+      ];
+
+      if (stars.length === 0) buildStars();
     }
-
-    function spawnExhaust(x, y, vx, vy, color) {
-      particles.push({ x: x, y: y, vx: vx + (Math.random() - 0.5) * 1.5, vy: vy + Math.random() * 2, life: 1, color: color });
-    }
-    function update() {
-      if (pad.speed > 0) {
-        pad.x += pad.dir * pad.speed;
-        if (pad.x <= 15 || pad.x + pad.w >= 345) pad.dir *= -1;
-      }
-
-      if (gameState === 'PLAYING') {
-        if (keys.left && rocket.fuel > 0) {
-          rocket.vx -= 0.08;
-          rocket.angle = -0.18;
-          rocket.fuel = Math.max(0, rocket.fuel - 0.22);
-          spawnExhaust(rocket.x + 8, rocket.y, 2, 0, '#00f3ff');
-        } else if (keys.right && rocket.fuel > 0) {
-          rocket.vx += 0.08;
-          rocket.angle = 0.18;
-          rocket.fuel = Math.max(0, rocket.fuel - 0.22);
-          spawnExhaust(rocket.x - 8, rocket.y, -2, 0, '#00f3ff');
-        } else {
-          rocket.angle *= 0.85;
-        }
-
-        if (keys.up && rocket.fuel > 0) {
-          rocket.vy -= 0.115;
-          rocket.fuel = Math.max(0, rocket.fuel - 0.35);
-          spawnExhaust(rocket.x, rocket.y + 18, 0, 3, '#ff9900');
-        }
-
-        rocket.vy += gravity;
-        rocket.vx += wind;
-        rocket.x += rocket.vx;
-        rocket.y += rocket.vy;
-
-        document.getElementById('fuel-bar').style.width = rocket.fuel + '%';
-        const speedEl = document.getElementById('speed-txt');
-        if (rocket.vy > 2.2) {
-          speedEl.style.color = '#ff2a6d';
-          speedEl.textContent = 'Speed: Too Fast! (धीमे करें)';
-        } else {
-          speedEl.style.color = '#00e676';
-          speedEl.textContent = 'Speed: Safe ✓';
-        }
-
-        if (rocket.x < 15) { rocket.x = 15; rocket.vx = 0; }
-        if (rocket.x > 345) { rocket.x = 345; rocket.vx = 0; }
-
-        if (rocket.y + 18 >= pad.y) {
-          const onPad = (rocket.x >= pad.x + 6) && (rocket.x <= pad.x + pad.w - 6);
-          const safeSpeed = (rocket.vy <= 2.3) && (Math.abs(rocket.vx) <= 1.5);
-
-          if (onPad && safeSpeed) {
-            gameState = 'WIN';
-            rocket.y = pad.y - 18;
-            playSound('win');
-            for (let i = 0; i < 25; i++) spawnExhaust(rocket.x, rocket.y, (Math.random() - 0.5) * 6, -Math.random() * 5, '#00e676');
-            points += 10;
-            localStorage.setItem('na_points', points);
-            document.getElementById('pts').textContent = points;
-            document.getElementById('win-msg').innerHTML = 'You earned <strong>+10 Points</strong>!<br>Wallet: <strong>' + points + ' / 1000</strong>';
-            if (level % 3 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
-            setTimeout(function() { document.getElementById('win-modal').classList.add('active'); }, 500);
-          } else {
-            gameState = 'CRASH';
-            playSound('crash');
-            for (let i = 0; i < 35; i++) spawnExhaust(rocket.x, rocket.y, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, '#ff2a6d');
-            document.getElementById('crash-reason').textContent = !onPad
-              ? 'Missed the green landing pad! (हरे पैड से बाहर उतर गए)'
-              : 'Landed too fast! Use THRUST to slow down. (गति बहुत तेज थी)';
-            setTimeout(function() { document.getElementById('crash-modal').classList.add('active'); }, 500);
-          }
-        }
-      }
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        let p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.life -= 0.03;
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-    }
-
-    function nextLevel() {
-      level++;
-      localStorage.setItem('na_rocket_lvl', level);
-      initLevel();
-    }
-
-    function draw() {
+  </script>
+  <script>
+    function drawScene() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = '#ffffff';
-      stars.forEach(function(st) {
-        ctx.globalAlpha = 0.5;
-        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.globalAlpha = 1;
+      // Stars
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      for (const s of stars) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      ctx.fillStyle = '#14192b';
-      ctx.fillRect(0, pad.y + 4, 360, 40);
-
-      ctx.shadowColor = '#00e676';
-      ctx.shadowBlur = 15;
-      ctx.fillStyle = '#00e676';
-      ctx.fillRect(pad.x, pad.y, pad.w, 8);
-      ctx.shadowBlur = 0;
-
-      if (hintActive && gameState === 'PLAYING') {
+      // Hint Vertical Alignment Guide Beam
+      if (hintGuideActive && !gameEnded) {
+        const padCenterX = pad.x + pad.w / 2;
         ctx.save();
-        ctx.setLineDash([6, 6]);
-        ctx.strokeStyle = '#00ffaa';
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(0, 255, 136, 0.55)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(rocket.x, rocket.y + 18);
-        ctx.lineTo(pad.x + pad.w / 2, pad.y);
+        ctx.moveTo(padCenterX, 20);
+        ctx.lineTo(padCenterX, pad.y);
         ctx.stroke();
         ctx.restore();
       }
 
-      if (gameState !== 'CRASH') {
-        ctx.save();
-        ctx.translate(rocket.x, rocket.y);
-        ctx.rotate(rocket.angle);
+      // Moon Terrain
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height);
+      for (const pt of terrainPoints) {
+        ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.closePath();
+      ctx.fill();
 
-        ctx.shadowColor = '#00f3ff';
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      terrainPoints.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      // Glowing Green Landing Pad
+      ctx.fillStyle = '#00ff88';
+      ctx.shadowColor = '#00ff88';
+      ctx.shadowBlur = 14;
+      ctx.fillRect(pad.x, pad.y, pad.w, pad.h);
+      ctx.shadowBlur = 0;
+
+      // Pad Beacons
+      ctx.fillStyle = '#ffd700';
+      ctx.fillRect(pad.x, pad.y - 6, 4, 6);
+      ctx.fillRect(pad.x + pad.w - 4, pad.y - 6, 4, 6);
+
+      // Exhaust Particles
+      for (let i = exhaustParticles.length - 1; i >= 0; i--) {
+        const p = exhaustParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.045;
+        if (p.alpha <= 0) {
+          exhaustParticles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.moveTo(0, -18);
-        ctx.lineTo(10, 10);
-        ctx.lineTo(-10, 10);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Draw Upright Rocket (Always Straight Vertical!)
+      ctx.save();
+      ctx.translate(rocket.x, rocket.y);
+
+      // Side Fins
+      ctx.fillStyle = '#ff2a6d';
+      ctx.beginPath();
+      ctx.moveTo(-10, 6); ctx.lineTo(-17, 17); ctx.lineTo(-10, 15);
+      ctx.moveTo(10, 6); ctx.lineTo(17, 17); ctx.lineTo(10, 15);
+      ctx.fill();
+
+      // Landing Legs
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-8, 15); ctx.lineTo(-14, 21);
+      ctx.moveTo(8, 15); ctx.lineTo(14, 21);
+      ctx.stroke();
+
+      // Main Body
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(-10, -14, 20, 30, 8);
+      ctx.fill();
+
+      // Nose Cone
+      ctx.fillStyle = '#ff2a6d';
+      ctx.beginPath();
+      ctx.moveTo(0, -23);
+      ctx.lineTo(-10, -12);
+      ctx.lineTo(10, -12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cockpit Window
+      ctx.fillStyle = '#00f3ff';
+      ctx.beginPath();
+      ctx.arc(0, -2, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Thrust Flame
+      if (holdThrust && rocket.fuel > 0 && !gameEnded) {
+        const flameLen = 14 + Math.random() * 10;
+        ctx.fillStyle = '#ffbe0b';
+        ctx.beginPath();
+        ctx.moveTo(-6, 16);
+        ctx.lineTo(0, 16 + flameLen);
+        ctx.lineTo(6, 16);
         ctx.closePath();
         ctx.fill();
-
-        ctx.fillStyle = '#00f3ff';
-        ctx.beginPath(); ctx.arc(0, -2, 4, 0, Math.PI * 2); ctx.fill();
-
-        ctx.strokeStyle = '#ff9900';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(-8, 8); ctx.lineTo(-14, 18);
-        ctx.moveTo(8, 8); ctx.lineTo(14, 18);
-        ctx.stroke();
-        ctx.restore();
       }
 
-      particles.forEach(function(p) {
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.globalAlpha = 1;
-
-      update();
-      requestAnimationFrame(draw);
+      ctx.restore();
+    }
+  </script>
+  <script>
+    function spawnExplosion(x, y) {
+      for (let i = 0; i < 28; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1 + Math.random() * 4;
+        exhaustParticles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 3 + Math.random() * 3,
+          alpha: 1,
+          color: Math.random() < 0.5 ? '#ff2a6d' : '#ffbe0b'
+        });
+      }
     }
 
-    initLevel();
-    draw();
+    function updatePhysics() {
+      if (!gameEnded) {
+        // 1. Pure Vertical Gravity
+        rocket.vy += 0.032;
+
+        // 2. Pure Vertical Thrust (Never pushes left or right!)
+        if (holdThrust && rocket.fuel > 0) {
+          rocket.vy -= 0.088;
+          rocket.fuel = Math.max(0, rocket.fuel - 0.35);
+
+          exhaustParticles.push({
+            x: rocket.x + (Math.random() - 0.5) * 4,
+            y: rocket.y + 18,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: 2 + Math.random() * 2,
+            r: 2.5,
+            alpha: 0.85,
+            color: '#ff9f1c'
+          });
+        }
+
+        // 3. Controlled Left / Right Movement ONLY when Left or Right button is pressed
+        const sideStep = 2.1;
+        if (holdLeft && !holdRight) {
+          rocket.x -= sideStep;
+        } else if (holdRight && !holdLeft) {
+          rocket.x += sideStep;
+        }
+
+        // Keep rocket inside screen edges
+        rocket.x = Math.max(20, Math.min(canvas.width - 20, rocket.x));
+
+        // Apply Vertical Position
+        rocket.y += rocket.vy;
+        if (rocket.y < 24) {
+          rocket.y = 24;
+          if (rocket.vy < 0) rocket.vy = 0;
+        }
+
+        // Update Telemetry HUD
+        const fuelPct = Math.round((rocket.fuel / MAX_FUEL) * 100);
+        document.getElementById('fuelBar').style.width = fuelPct + '%';
+        document.getElementById('fuelPctText').innerText = fuelPct + '%';
+
+        const speedBadge = document.getElementById('speedBadge');
+        if (rocket.vy > SAFE_LANDING_SPEED) {
+          speedBadge.innerText = 'Speed: Too Fast!';
+          speedBadge.classList.add('fast');
+        } else {
+          speedBadge.innerText = 'Speed: Safe';
+          speedBadge.classList.remove('fast');
+        }
+
+        // Check Landing or Crash at Bottom
+        const rocketBottom = rocket.y + 21;
+        const onPadX = (rocket.x - 10 >= pad.x - 4) && (rocket.x + 10 <= pad.x + pad.w + 4);
+
+        if (onPadX && rocketBottom >= pad.y) {
+          gameEnded = true;
+          rocket.y = pad.y - 21;
+          if (rocket.vy <= SAFE_LANDING_SPEED) {
+            playRocketSfx('land');
+            if (navigator.vibrate) navigator.vibrate([45, 35, 70]);
+            addPoints(5);
+            document.getElementById('winTitle').innerText = `🚀 Level ${currentLevel} Safe Landing!`;
+            setTimeout(() => {
+              document.getElementById('winModal').style.display = 'flex';
+              if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
+            }, 420);
+          } else {
+            playRocketSfx('crash');
+            if (navigator.vibrate) navigator.vibrate(140);
+            spawnExplosion(rocket.x, rocket.y);
+            setTimeout(() => {
+              document.getElementById('loseModal').style.display = 'flex';
+            }, 450);
+          }
+        } else if (!onPadX && rocketBottom >= 286) {
+          gameEnded = true;
+          playRocketSfx('crash');
+          if (navigator.vibrate) navigator.vibrate(140);
+          spawnExplosion(rocket.x, rocket.y);
+          setTimeout(() => {
+            document.getElementById('loseModal').style.display = 'flex';
+          }, 450);
+        }
+      }
+
+      drawScene();
+      requestAnimationFrame(updatePhysics);
+    }
+  </script>
+  <script>
+    function bindHoldButton(btnId, onDown, onUp) {
+      const btn = document.getElementById(btnId);
+      const start = (e) => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        onDown();
+      };
+      const end = (e) => {
+        e.preventDefault();
+        btn.classList.remove('pressed');
+        onUp();
+      };
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', end);
+      btn.addEventListener('pointerleave', end);
+      btn.addEventListener('pointercancel', end);
+    }
+
+    bindHoldButton('btnLeft', () => { holdLeft = true; }, () => { holdLeft = false; });
+    bindHoldButton('btnRight', () => { holdRight = true; }, () => { holdRight = false; });
+    bindHoldButton('btnThrust', () => { holdThrust = true; }, () => { holdThrust = false; });
+
+    function nextLevel() {
+      initLevel(currentLevel + 1);
+    }
+
+    // Hint (Ad): Refills Fuel to 100%, activates Vertical Pad Guide Beam & stabilizes speed!
+    function useHint() {
+      if (gameEnded) return;
+      const applyFuelAndGuide = () => {
+        rocket.fuel = MAX_FUEL;
+        if (rocket.vy > 1.2) rocket.vy = 0.8;
+        hintGuideActive = true;
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(applyFuelAndGuide);
+      else applyFuelAndGuide();
+    }
+
+    initLevel(currentLevel);
+    updatePhysics();
   </script>
 </body>
 </html>
