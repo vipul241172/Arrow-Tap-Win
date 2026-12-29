@@ -30,7 +30,7 @@
       flex-direction: column;
       align-items: center;
       overflow: hidden;
-      padding-bottom: 65px;
+      padding-bottom: 60px;
     }
 
     .header {
@@ -39,10 +39,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 14px;
-      background: rgba(17, 24, 39, 0.88);
-      border-bottom: 1px solid rgba(0, 243, 255, 0.25);
-      backdrop-filter: blur(8px);
+      padding: 7px 14px;
+      background: rgba(17, 24, 39, 0.92);
+      border-bottom: 1px solid rgba(255, 0, 127, 0.35);
       z-index: 10;
     }
 
@@ -58,11 +57,10 @@
     }
 
     .level-badge {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.5px;
       color: var(--neon-pink);
-      text-shadow: 0 0 10px rgba(255, 0, 127, 0.6);
+      text-shadow: 0 0 10px rgba(255, 0, 127, 0.55);
     }
 
     .right-tools {
@@ -84,7 +82,7 @@
     }
 
     .wallet-pill {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
+      background: #0f172a;
       border: 1px solid var(--neon-amber);
       padding: 4px 10px;
       border-radius: 20px;
@@ -96,34 +94,30 @@
     .hud-bar {
       width: 100%;
       max-width: 480px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      padding: 8px 12px 6px;
-      gap: 6px;
+      padding: 6px 14px 3px;
     }
 
     .hearts-box {
       font-size: 14px;
       letter-spacing: 1px;
-      text-align: left;
     }
 
-    .question-box {
-      background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(255, 0, 127, 0.2));
-      border: 2px solid var(--neon-cyan);
-      padding: 6px 18px;
-      border-radius: 14px;
-      font-size: 19px;
-      font-weight: 900;
+    .equation-pill {
+      background: rgba(0, 243, 255, 0.16);
+      border: 1.5px solid var(--neon-cyan);
       color: #fff;
-      text-shadow: 0 0 10px rgba(0, 243, 255, 0.85);
-      text-align: center;
-      white-space: nowrap;
+      padding: 4px 14px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.3);
     }
 
     .timer-box {
-      justify-self: end;
       padding: 4px 10px;
       border-radius: 12px;
       background: rgba(0, 255, 136, 0.15);
@@ -131,83 +125,66 @@
       color: var(--neon-green);
       font-size: 13px;
       font-weight: 800;
-      font-variant-numeric: tabular-nums;
     }
 
     .timer-box.danger {
       background: rgba(255, 0, 127, 0.25);
       border-color: var(--neon-pink);
       color: #ff4d94;
-      animation: pulseWarn 0.45s infinite alternate;
     }
-
-    @keyframes pulseWarn {
-      from { transform: scale(1); }
-      to { transform: scale(1.08); }
-    }
-    .timer-track {
-      width: 100%;
-      max-width: 480px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-    }
-
-    .timer-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
-      transition: width 0.25s linear, background 0.3s ease;
-    }
-
+  </style>
+  <style>
     .hindi-tip {
       width: 100%;
       max-width: 480px;
       text-align: center;
-      font-size: 11px;
-      color: #cbd5e1;
-      padding: 4px 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffbe0b;
+      padding: 3px 10px 2px;
+      line-height: 1.35;
     }
 
-    .canvas-wrap {
+    .hindi-bold {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffbe0b;
+      line-height: 1.4;
+    }
+
+    .arena-wrap {
       flex: 1;
       width: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 4px;
+      padding: 2px;
       position: relative;
     }
 
     #laserCanvas {
-      background: #0b1120;
-      border: 2px solid rgba(0, 243, 255, 0.4);
-      border-radius: 18px;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75), inset 0 0 25px rgba(0, 243, 255, 0.08);
-      touch-action: none;
-    }
-
-    .wave-toast {
-      position: absolute;
-      top: 46%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.8);
-      background: rgba(0, 255, 136, 0.94);
-      color: #022c22;
-      font-size: 15px;
-      font-weight: 900;
-      padding: 8px 18px;
+      background: radial-gradient(circle at 50% 80%, #16213e 0%, #070b14 100%);
+      border: 2px solid rgba(255, 0, 127, 0.45);
       border-radius: 16px;
-      box-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.28s ease;
-      white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+      touch-action: none;
+      cursor: crosshair;
     }
 
-    .wave-toast.show {
-      opacity: 1;
-      transform: translate(-50%, -60%) scale(1);
+    .solved-toast {
+      position: absolute;
+      top: 12px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1.5px solid var(--neon-green);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--neon-green);
+      display: none;
+      z-index: 20;
     }
 
     .controls {
@@ -216,15 +193,15 @@
       display: flex;
       justify-content: center;
       gap: 8px;
-      padding: 8px 12px;
+      padding: 6px 12px;
     }
 
     .ctrl-btn {
       flex: 1;
-      padding: 10px 6px;
+      padding: 9px 6px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
       color: #fff;
       font-size: 12px;
       font-weight: 700;
@@ -234,84 +211,51 @@
     .ctrl-btn.hint-btn {
       flex: 1.35;
       border: 1.5px solid var(--neon-amber);
-      background: linear-gradient(135deg, rgba(255, 190, 11, 0.22), rgba(245, 158, 11, 0.12));
+      background: rgba(255, 190, 11, 0.22);
       color: var(--neon-amber);
-      box-shadow: 0 0 12px rgba(255, 190, 11, 0.25);
+      box-shadow: 0 0 10px rgba(255, 190, 11, 0.25);
     }
 
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 15, 0.92);
-      backdrop-filter: blur(7px);
+      background: rgba(4, 7, 15, 0.94);
       display: none;
       justify-content: center;
       align-items: center;
       z-index: 100;
-      padding: 18px;
+      padding: 16px;
     }
 
     .modal-card {
-      background: linear-gradient(160deg, #1e293b, #0f172a);
-      border: 2px solid var(--neon-green);
+      background: #1e293b;
+      border: 2px solid var(--neon-pink);
       border-radius: 22px;
-      padding: 20px;
+      padding: 18px;
       width: 100%;
-      max-width: 355px;
+      max-width: 365px;
       text-align: center;
-      box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
-      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    @keyframes popIn {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .dash-info-box {
-      background: rgba(0, 243, 255, 0.08);
-      border: 1px solid rgba(0, 243, 255, 0.3);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      text-align: left;
-      font-size: 12px;
-      color: #e2e8f0;
-      line-height: 1.5;
-    }
-
-    .modal-title {
-      font-size: 21px;
-      font-weight: 800;
-      color: var(--neon-green);
-      margin-bottom: 6px;
-    }
-
-    .modal-sub {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 12px;
-      line-height: 1.5;
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      margin: 12px 0 6px;
     }
 
     .diff-btn {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.95);
+      background: #0f172a;
+      border: 1.5px solid rgba(0, 243, 255, 0.45);
+      border-radius: 13px;
+      padding: 10px 4px;
       color: #fff;
-      font-size: 15px;
-      font-weight: 800;
       cursor: pointer;
-      margin-bottom: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      text-align: center;
     }
 
     .diff-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.95);
     }
 
     .reward-box {
@@ -322,7 +266,7 @@
       font-weight: 800;
       padding: 10px;
       border-radius: 12px;
-      margin-bottom: 14px;
+      margin: 12px 0;
     }
 
     .primary-btn {
@@ -333,7 +277,7 @@
       background: linear-gradient(90deg, var(--neon-green), #059669);
       color: #022c22;
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
       margin-bottom: 8px;
     }
@@ -355,7 +299,7 @@
 
   <div class="header">
     <a href="index.html" class="back-btn">⬅ Home</a>
-    <div class="level-badge"><span id="modeBadge">EASY</span> • LVL <span id="levelDisplay">1</span> (<span id="waveDisplay">1/3</span>)</div>
+    <div class="level-badge"><span id="diffBadge">EASY</span> • LVL <span id="levelDisplay">1</span> (<span id="qProgDisplay">1/3</span>)</div>
     <div class="right-tools">
       <button class="help-btn" onclick="openHowTo()">?</button>
       <div class="wallet-pill">🪙 <span id="walletDisplay">0</span></div>
@@ -364,18 +308,15 @@
 
   <div class="hud-bar">
     <div class="hearts-box" id="heartsDisplay">❤️❤️❤️</div>
-    <div class="question-box" id="questionText">3 + 4 = ?</div>
+    <div class="equation-pill" id="equationDisplay">3 + 4 = ?</div>
     <div class="timer-box" id="timerBadge">⏱️ 20s</div>
-  </div>
-  <div class="timer-track">
-    <div class="timer-fill" id="timerBar"></div>
   </div>
 
   <div class="hindi-tip">सही जवाब गिनें और दीवार से लेज़र बाउंस करके निशाना लगाएं!</div>
 
-  <div class="canvas-wrap">
-    <div class="wave-toast" id="waveToast">✅ Question 1/3 Solved!</div>
-        <canvas id="laserCanvas" width="350" height="340"></canvas>
+  <div class="arena-wrap">
+    <div class="solved-toast" id="solvedToast">✅ Question 1/3 Solved!</div>
+    <canvas id="laserCanvas" width="335" height="335"></canvas>
   </div>
 
   <div class="controls">
@@ -384,63 +325,72 @@
     <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Hint (Ad)</button>
   </div>
 
-  <!-- Game Dashboard & Difficulty Selector (Opens First!) -->
+  <!-- Mode Selection Modal -->
   <div class="modal-overlay" id="modeModal" style="display: flex;">
-    <div class="modal-card" style="border-color: var(--neon-cyan);">
-      <div style="font-size: 34px; margin-bottom: 4px;">🔫🧠</div>
-      <div class="modal-title" style="color: var(--neon-cyan);">MATH LASER SHOOTER</div>
-      <div class="modal-sub" style="margin-bottom: 10px;">Brain Calculation + Ricochet Laser Aim</div>
+    <div class="modal-card">
+      <div style="font-size: 28px;">🔫🧠</div>
+      <div style="font-size: 19px; font-weight: 800; color: var(--neon-pink); margin-top: 2px;">MATH LASER SHOOTER</div>
+      <div style="font-size: 11.5px; color: #94a3b8; margin-bottom: 8px;">Brain Calculation + Ricochet Laser Aim</div>
 
-      <div class="dash-info-box">
+      <div style="font-size: 12.5px; color: #e2e8f0; text-align: left; line-height: 1.5; background: rgba(15,23,42,0.8); padding: 10px; border-radius: 12px;">
         • <b>Solve Math Equations</b> displayed at the top.<br/>
         • <b>Bounce Laser</b> off side walls around shields to hit the right answer.<br/>
-        • Clear all questions in a level to win <b>+10 Points 🪙</b>.<br/>
-        <span style="color: #ffbe0b; font-size: 11px;">(यह एक दिमागी गणित और लेज़र निशानेबाजी का खेल है — नीचे अपना लेवल चुनें!)</span>
+        • Clear all questions in a level to win <b>+5 Points 🪙</b>.
+        <span class="hindi-bold">यह एक दिमागी गणित और लेज़र निशानेबाजी का खेल है — नीचे अपना लेवल चुनें!</span>
       </div>
 
-      <button class="diff-btn" style="border-color: #00ff88;" onclick="selectDifficulty('easy')">
-        <span>🟢 EASY</span>
-        <span style="font-size: 12px; color: #00ff88;">Simple (+, −)</span>
-      </button>
-
-      <button class="diff-btn" style="border-color: #ffbe0b;" onclick="selectDifficulty('medium')">
-        <span>🟡 MEDIUM</span>
-        <span style="font-size: 12px; color: #ffbe0b;">Mixed (+, −, ×)</span>
-      </button>
-
-      <button class="diff-btn" style="border-color: #ff007f;" onclick="selectDifficulty('hard')">
-        <span>🔴 HARD</span>
-        <span style="font-size: 12px; color: #ff007f;">Pro (×, ÷, Brackets)</span>
-      </button>
+      <div class="diff-grid">
+        <div class="diff-btn" style="border-color: #00ff88;" onclick="selectDifficulty('EASY')">
+          <div style="font-size: 13px; font-weight: 800; color: #00ff88;">🟢 EASY</div>
+          <div style="font-size: 10.5px; color: #cbd5e1;">Simple (+, −)</div>
+        </div>
+        <div class="diff-btn" style="border-color: #ffbe0b;" onclick="selectDifficulty('MEDIUM')">
+          <div style="font-size: 13px; font-weight: 800; color: #ffbe0b;">🟡 MEDIUM</div>
+          <div style="font-size: 10.5px; color: #cbd5e1;">Mixed (+, −, ×)</div>
+        </div>
+        <div class="diff-btn" style="border-color: #ff007f;" onclick="selectDifficulty('HARD')">
+          <div style="font-size: 13px; font-weight: 800; color: #ff007f;">🔴 HARD</div>
+          <div style="font-size: 10.5px; color: #cbd5e1;">Pro (×, ÷, Brackets)</div>
+        </div>
+      </div>
     </div>
   </div>
 
+  <!-- How to Play Modal -->
   <div class="modal-overlay" id="howToModal">
     <div class="modal-card" style="border-color: var(--neon-cyan);">
-      <div class="modal-title" style="color: var(--neon-cyan);">🔫 HOW TO PLAY</div>
-      <div class="modal-sub" style="text-align: left;">
+      <div style="font-size: 19px; font-weight: 800; color: var(--neon-cyan); margin-bottom: 8px;">🔫 HOW TO PLAY</div>
+      <div style="font-size: 12.5px; color: #e2e8f0; text-align: left; line-height: 1.5; margin-bottom: 12px;">
         1. <b>Solve the Center Equation:</b> Starts easy and gets tougher as levels progress.<br/><br/>
         2. <b>Ricochet Laser:</b> Drag to aim and bounce the laser off side walls around the blue shields to hit the right number.<br/><br/>
-        3. <b>Hint (Ad):</b> Tap <b>💡 Hint (Ad)</b> anytime to eliminate 1 wrong target & auto-aim at the right answer.<br/>
-        <span style="color: #ffbe0b; font-size: 12px;">(पूरा लेवल जीतने पर +10 पॉइंट्स वॉलेट में जुड़ेंगे!)</span>
+        3. <b>Hint (Ad):</b> Tap <b>💡 Hint (Ad)</b> anytime to eliminate 1 wrong target & auto-aim at the right answer.
+        <span class="hindi-bold">पूरा लेवल जीतने पर +5 पॉइंट्स वॉलेट में जुड़ेंगे!</span>
       </div>
       <button class="primary-btn" style="background: linear-gradient(90deg, #00f3ff, #0284c7); color: #041e2c;" onclick="closeHowTo()">Got It! ▶</button>
     </div>
   </div>
 
+  <!-- Win Modal -->
   <div class="modal-overlay" id="winModal">
-    <div class="modal-card">
-      <div class="modal-title" id="winTitle">🏆 LEVEL 1 COMPLETE!</div>
-      <div class="modal-sub">All math puzzles solved with sniper precision!</div>
+    <div class="modal-card" style="border-color: var(--neon-green);">
+      <div style="font-size: 22px; font-weight: 800; color: var(--neon-green);" id="winTitle">🏆 LEVEL 1 COMPLETE!</div>
+      <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 6px;">
+        All math puzzles solved with sniper precision!
+        <span class="hindi-bold">शानदार निशाना! आपने सभी सवाल सही हल किए!</span>
+      </div>
       <div class="reward-box">+5 Points Added! 🪙</div>
       <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
     </div>
   </div>
 
+  <!-- Game Over Modal -->
   <div class="modal-overlay" id="loseModal">
     <div class="modal-card" style="border-color: var(--neon-pink);">
-      <div class="modal-title" style="color: var(--neon-pink);">💥 GAME OVER!</div>
-      <div class="modal-sub">Out of lives or time! Watch a short ad to revive with +2 Lives.</div>
+      <div style="font-size: 22px; font-weight: 800; color: var(--neon-pink);">💥 GAME OVER!</div>
+      <div style="font-size: 12.5px; color: #cbd5e1; margin: 8px 0 14px;">
+        Out of lives or time! Watch a short ad to revive with +2 Lives.
+        <span class="hindi-bold">छोटा वीडियो देखें और +2 लाइफ पाकर खेल जारी रखें!</span>
+      </div>
       <button class="primary-btn" style="background: linear-gradient(90deg, #ffbe0b, #f59e0b); color: #1e1b08;" onclick="revivePlayer()">🎬 Revive (+2 ❤️)</button>
       <button class="secondary-btn" onclick="initLevel(currentLevel)">Restart Level</button>
     </div>
@@ -451,25 +401,22 @@
     const canvas = document.getElementById('laserCanvas');
     const ctx = canvas.getContext('2d');
 
-    let selectedMode = localStorage.getItem('na_ricochet_mode') || 'easy';
-    let currentLevel = parseInt(localStorage.getItem('na_ricochet_level_' + selectedMode) || '1', 10);
-    let currentWave = 1;
-    let totalWaves = 3;
+    let difficulty = localStorage.getItem('na_ricochet_diff') || 'EASY';
+    let currentLevel = parseInt(localStorage.getItem('na_ricochet_level') || '1', 10);
     let lives = 3;
-        let gun = { x: 175, y: 312, angle: -Math.PI / 2 };
-    let targets = [];
-    let barriers = [];
-    let activeBeam = null;
-    let particles = [];
-    let isAiming = false;
-    let hasAimedOnce = false;
-    let waveLocked = false;
-    let hintAngle = null;
-    let demoPhase = 0;
-
-    let maxTime = 20;
+    let qIndex = 1;
+    let qTotal = 3;
     let timeLeft = 20;
     let timerInterval = null;
+    let levelLocked = false;
+
+    const shooter = { x: 167.5, y: 312 };
+    let aimAngle = -Math.PI / 2;
+    let isDragging = false;
+    let laserBeam = null; // { points: [{x,y}...], color, alpha }
+
+    let targets = []; // { x, y, r, val, isCorrect, eliminated }
+    let shields = []; // { x, y, w, h }
 
     function openHowTo() { document.getElementById('howToModal').style.display = 'flex'; }
     function closeHowTo() { document.getElementById('howToModal').style.display = 'none'; }
@@ -478,46 +425,56 @@
       document.getElementById('modeModal').style.display = 'flex';
     }
 
-    function selectDifficulty(mode) {
-      selectedMode = mode;
-      localStorage.setItem('na_ricochet_mode', mode);
-      currentLevel = parseInt(localStorage.getItem('na_ricochet_level_' + mode) || '1', 10);
+    function selectDifficulty(diff) {
+      difficulty = diff;
+      localStorage.setItem('na_ricochet_diff', diff);
       document.getElementById('modeModal').style.display = 'none';
       initLevel(currentLevel);
     }
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playLaserSfx(type) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
 
-      if (type === 'shoot') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.exponentialRampToValueAtTime(180, now + 0.18);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-        osc.start(now); osc.stop(now + 0.18);
-      } else if (type === 'wrong') {
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(65, now + 0.25);
-        gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-        osc.start(now); osc.stop(now + 0.25);
-      } else if (type === 'hit') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523, now);
-        osc.frequency.setValueAtTime(659, now + 0.09);
-        osc.frequency.setValueAtTime(880, now + 0.18);
-        gain.gain.setValueAtTime(0.26, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
-        osc.start(now); osc.stop(now + 0.42);
-      }
+        if (type === 'shoot') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'hit') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(580, now);
+          osc.frequency.exponentialRampToValueAtTime(1040, now + 0.18);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === 'wrong') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          osc.frequency.setValueAtTime(1046, now + 0.3);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+          osc.start(now); osc.stop(now + 0.48);
+        }
+      } catch (e) {}
     }
 
     function updateWalletUI() {
@@ -538,311 +495,236 @@
     }
 
     function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
     }
 
     function startQuestionTimer() {
       stopTimer();
-      const baseTime = selectedMode === 'easy' ? 22 : (selectedMode === 'medium' ? 18 : 15);
-      maxTime = Math.max(10, baseTime - Math.floor((currentLevel - 1) * 0.5));
-      timeLeft = maxTime;
-      updateTimerUI();
+      timeLeft = difficulty === 'EASY' ? 22 : (difficulty === 'MEDIUM' ? 25 : 28);
+      const badge = document.getElementById('timerBadge');
+      badge.innerText = `⏱️ ${timeLeft}s`;
+      badge.classList.remove('danger');
 
       timerInterval = setInterval(() => {
-        if (waveLocked || lives <= 0) return;
+        if (levelLocked || lives <= 0) return;
         timeLeft--;
-        updateTimerUI();
-
+        badge.innerText = `⏱️ ${Math.max(0, timeLeft)}s`;
+        if (timeLeft <= 6) badge.classList.add('danger');
         if (timeLeft <= 0) {
           stopTimer();
-          handleMistake('⏰ Time Up!');
+          lives--;
+          updateHeartsUI();
+          if (lives <= 0) {
+            levelLocked = true;
+            document.getElementById('loseModal').style.display = 'flex';
+          } else {
+            setupQuestion();
+          }
         }
       }, 1000);
     }
 
-    function updateTimerUI() {
-      const badge = document.getElementById('timerBadge');
-      const bar = document.getElementById('timerBar');
-      badge.innerText = `⏱️ ${Math.max(0, timeLeft)}s`;
-      const pct = Math.max(0, (timeLeft / maxTime) * 100);
-      bar.style.width = pct + '%';
-
-      if (timeLeft <= 5) {
-        badge.classList.add('danger');
-        bar.style.background = '#ff007f';
-      } else {
-        badge.classList.remove('danger');
-        bar.style.background = 'linear-gradient(90deg, #00ff88, #00f3ff)';
-      }
-    }
-    function generateMathQuestion(lvl, mode) {
-      let qText = '';
+    function generateMathProblem() {
+      let text = '';
       let ans = 0;
 
-      if (mode === 'easy') {
-        if (lvl <= 2) {
-          const a = 1 + Math.floor(Math.random() * 8);
-          const b = 1 + Math.floor(Math.random() * 8);
+      if (difficulty === 'EASY') {
+        const a = 2 + Math.floor(Math.random() * (8 + currentLevel));
+        const b = 1 + Math.floor(Math.random() * 9);
+        if (Math.random() < 0.6) {
+          text = `${a} + ${b} = ?`;
           ans = a + b;
-          qText = `${a} + ${b} = ?`;
-        } else if (lvl <= 4) {
-          const a = 8 + Math.floor(Math.random() * 10);
-          const b = 2 + Math.floor(Math.random() * 6);
-          if (Math.random() < 0.5) {
-            ans = a + b;
-            qText = `${a} + ${b} = ?`;
-          } else {
-            ans = a - b;
-            qText = `${a} − ${b} = ?`;
-          }
         } else {
-          if (Math.random() < 0.5) {
-            const a = 2 + Math.floor(Math.random() * 5);
-            const b = 2 + Math.floor(Math.random() * 6);
-            ans = a * b;
-            qText = `${a} × ${b} = ?`;
-          } else {
-            const a = 12 + Math.floor(Math.random() * 18);
-            const b = 6 + Math.floor(Math.random() * 12);
-            ans = a + b;
-            qText = `${a} + ${b} = ?`;
-          }
+          const big = Math.max(a, b) + 2;
+          const small = Math.min(a, b);
+          text = `${big} − ${small} = ?`;
+          ans = big - small;
         }
-      } else if (mode === 'medium') {
-        if (lvl <= 2) {
-          const a = 14 + Math.floor(Math.random() * 22);
-          const b = 7 + Math.floor(Math.random() * 15);
-          if (Math.random() < 0.5) {
-            ans = a + b; qText = `${a} + ${b} = ?`;
-          } else {
-            ans = a - b; qText = `${a} − ${b} = ?`;
-          }
-        } else if (lvl <= 4) {
-          const a = 5 + Math.floor(Math.random() * 8);
-          const b = 4 + Math.floor(Math.random() * 8);
+      } else if (difficulty === 'MEDIUM') {
+        const mode = Math.floor(Math.random() * 3);
+        if (mode === 0) {
+          const a = 3 + Math.floor(Math.random() * 8);
+          const b = 2 + Math.floor(Math.random() * 7);
+          text = `${a} × ${b} = ?`;
           ans = a * b;
-          qText = `${a} × ${b} = ?`;
         } else {
-          const a = 4 + Math.floor(Math.random() * 7);
-          const b = 3 + Math.floor(Math.random() * 6);
-          const c = 2 + Math.floor(Math.random() * 10);
-          ans = (a * b) + c;
-          qText = `(${a} × ${b}) + ${c} = ?`;
+          const a = 12 + Math.floor(Math.random() * 18);
+          const b = 5 + Math.floor(Math.random() * 12);
+          text = `${a} + ${b} = ?`;
+          ans = a + b;
         }
       } else {
-        if (lvl <= 2) {
-          const a = 8 + Math.floor(Math.random() * 9);
-          const b = 6 + Math.floor(Math.random() * 8);
-          ans = a * b;
-          qText = `${a} × ${b} = ?`;
-        } else if (lvl <= 4) {
-          const b = 4 + Math.floor(Math.random() * 8);
-          ans = 7 + Math.floor(Math.random() * 12);
-          const a = ans * b;
-          qText = `${a} ÷ ${b} = ?`;
+        const mode = Math.floor(Math.random() * 2);
+        if (mode === 0) {
+          const a = 2 + Math.floor(Math.random() * 5);
+          const b = 3 + Math.floor(Math.random() * 6);
+          const c = 2 + Math.floor(Math.random() * 5);
+          text = `(${a} + ${b}) × ${c} = ?`;
+          ans = (a + b) * c;
         } else {
-          const a = 6 + Math.floor(Math.random() * 9);
-          const b = 4 + Math.floor(Math.random() * 7);
-          const c = 5 + Math.floor(Math.random() * 15);
-          ans = (a * b) - c;
-          qText = `(${a} × ${b}) − ${c} = ?`;
+          const div = 3 + Math.floor(Math.random() * 7);
+          const res = 4 + Math.floor(Math.random() * 9);
+          text = `${div * res} ÷ ${div} = ?`;
+          ans = res;
         }
       }
 
-      let d1 = ans + (Math.random() < 0.5 ? 2 : -2);
-      let d2 = ans + (Math.random() < 0.5 ? 4 : -3);
-      if (d1 === ans || d1 <= 0) d1 = ans + 3;
-      if (d2 === ans || d2 === d1 || d2 <= 0) d2 = ans + 5;
+      const distractors = new Set();
+      while (distractors.size < 2) {
+        const offset = (Math.floor(Math.random() * 7) + 1) * (Math.random() < 0.5 ? -1 : 1);
+        const wrong = ans + offset;
+        if (wrong > 0 && wrong !== ans) distractors.add(wrong);
+      }
 
-      return { qText, ans, distractors: [d1, d2] };
+      return { text, ans, options: [ans, ...distractors].sort(() => Math.random() - 0.5) };
     }
-
+  </script>
+  <script>
     function initLevel(lvl) {
       currentLevel = lvl;
-      localStorage.setItem('na_ricochet_level_' + selectedMode, currentLevel);
-      totalWaves = Math.min(5, 3 + Math.floor((currentLevel - 1) / 3));
-      currentWave = 1;
-      lives = 3;
+      localStorage.setItem('na_ricochet_level', currentLevel);
 
+      lives = 3;
+      qIndex = 1;
+      qTotal = 3;
+      levelLocked = false;
+      laserBeam = null;
+
+      document.getElementById('diffBadge').innerText = difficulty;
       document.getElementById('winModal').style.display = 'none';
       document.getElementById('loseModal').style.display = 'none';
       updateHeartsUI();
       updateWalletUI();
-      setupWave();
+
+      setupQuestion();
     }
 
-    function setupWave() {
-      document.getElementById('modeBadge').innerText = selectedMode.toUpperCase();
+    function setupQuestion() {
       document.getElementById('levelDisplay').innerText = currentLevel;
-            document.getElementById('waveDisplay').innerText = `Q ${currentWave}/${totalWaves}`;
+      document.getElementById('qProgDisplay').innerText = `${qIndex}/${qTotal}`;
 
-      waveLocked = false;
-      activeBeam = null;
-      particles = [];
-      hintAngle = null;
-      gun.angle = -Math.PI / 2;
+      const prob = generateMathProblem();
+      document.getElementById('equationDisplay').innerText = prob.text;
 
-      const math = generateMathQuestion(currentLevel, selectedMode);
-      document.getElementById('questionText').innerText = math.qText;
+      const xPositions = [65, 167.5, 270];
+      targets = prob.options.map((val, idx) => ({
+        x: xPositions[idx],
+        y: 52,
+        r: 24,
+        val,
+        isCorrect: val === prob.ans,
+        eliminated: false
+      }));
 
-      const slots = [
-        { x: 72, y: 78 },
-        { x: 175, y: 72 },
-        { x: 278, y: 78 }
-      ];
-      const correctIdx = Math.floor(Math.random() * 3);
-      let dIdx = 0;
-
-      targets = slots.map((pos, idx) => {
-        const isCorrect = (idx === correctIdx);
-        const val = isCorrect ? math.ans : math.distractors[dIdx++];
-        return { x: pos.x, y: pos.y, r: 24, val, isCorrect, broken: false };
-      });
-
-      barriers = [
-        { x: 48, y: 136, w: 48, h: 10, vx: 0, minX: 20, maxX: 90, color: '#00f3ff' },
-        { x: 151, y: 136, w: 48, h: 10, vx: 0, minX: 115, maxX: 175, color: '#00f3ff' },
-        { x: 254, y: 136, w: 48, h: 10, vx: 0, minX: 205, maxX: 280, color: '#00f3ff' }
-      ];
-
-      if (currentLevel >= 2 || selectedMode !== 'easy') {
-        const baseSpd = selectedMode === 'easy' ? 0.45 : (selectedMode === 'medium' ? 0.85 : 1.25);
-        const speed = Math.min(1.8, baseSpd + (currentLevel - 1) * 0.1);
-        barriers.push({
-          x: 135, y: 200, w: 80, h: 10,
-          vx: speed, minX: 35, maxX: 235, color: '#ffbe0b'
-        });
+      // Place blue energy shields so player uses wall ricochets or precision angles
+      shields = [];
+      if (currentLevel === 1 && qIndex === 1) {
+        shields.push({ x: 122, y: 155, w: 90, h: 12 });
+      } else {
+        const shift = ((qIndex + currentLevel) % 3 - 1) * 35;
+        shields.push({ x: 112 + shift, y: 145, w: 110, h: 12 });
+        if (currentLevel >= 3) {
+          shields.push({ x: 45, y: 215, w: 75, h: 11 });
+          shields.push({ x: 215, y: 215, w: 75, h: 11 });
+        }
       }
 
+      aimAngle = -Math.PI / 2;
       startQuestionTimer();
     }
 
-    function traceLaser(startX, startY, angle, maxBounces = 4) {
-      let points = [{ x: startX, y: startY }];
-      let x = startX;
-      let y = startY;
-      let vx = Math.cos(angle) * 5;
-      let vy = Math.sin(angle) * 5;
+    // Raycast laser path with up to 3 side-wall reflections
+    function traceLaserPath(startAngle) {
+      const pts = [{ x: shooter.x, y: shooter.y }];
+      let x = shooter.x;
+      let y = shooter.y;
+      let dx = Math.cos(startAngle);
+      let dy = Math.sin(startAngle);
       let bounces = 0;
       let hitTarget = null;
+      let hitShield = false;
 
-      for (let step = 0; step < 340; step++) {
-        x += vx;
-        y += vy;
+      const stepSize = 3;
+      for (let step = 0; step < 450; step++) {
+        x += dx * stepSize;
+        y += dy * stepSize;
 
-        if (x <= 8) {
-          x = 8; vx = -vx;
-          points.push({ x, y }); bounces++;
-        } else if (x >= canvas.width - 8) {
-          x = canvas.width - 8; vx = -vx;
-          points.push({ x, y }); bounces++;
+        // Left & Right Wall Bounce
+        if (x <= 6) {
+          x = 6;
+          dx = -dx;
+          pts.push({ x, y });
+          bounces++;
+          if (bounces > 3) break;
+        } else if (x >= canvas.width - 6) {
+          x = canvas.width - 6;
+          dx = -dx;
+          pts.push({ x, y });
+          bounces++;
+          if (bounces > 3) break;
         }
 
-        if (y <= 8) {
-          y = 8; vy = -vy;
-          points.push({ x, y }); bounces++;
-        }
-
-        if (y >= canvas.height - 6 && step > 15) {
-          points.push({ x, y });
+        // Top Wall Stop
+        if (y <= 6) {
+          pts.push({ x, y: 6 });
           break;
         }
 
-        for (const b of barriers) {
-          if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
-            const prevX = x - vx;
-            if (prevX < b.x || prevX > b.x + b.w) vx = -vx;
-            else vy = -vy;
-            x += vx;
-            y += vy;
-            points.push({ x, y });
-            bounces++;
+        // Check Shield Collision
+        for (const s of shields) {
+          if (x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h) {
+            pts.push({ x, y });
+            hitShield = true;
             break;
           }
         }
+        if (hitShield) break;
 
+        // Check Target Orbs Collision
         for (const t of targets) {
-          if (!t.broken && Math.hypot(x - t.x, y - t.y) <= t.r) {
-            points.push({ x, y });
+          if (t.eliminated) continue;
+          if (Math.hypot(x - t.x, y - t.y) <= t.r) {
+            pts.push({ x, y });
             hitTarget = t;
-            return { points, hitTarget };
+            break;
           }
         }
-
-        if (bounces > maxBounces) {
-          points.push({ x, y });
-          break;
-        }
+        if (hitTarget) break;
       }
 
-      if (points[points.length - 1].x !== x || points[points.length - 1].y !== y) {
-        points.push({ x, y });
-      }
-      return { points, hitTarget };
+      return { pts, hitTarget, hitShield };
     }
-    function spawnExplosion(x, y, color) {
-      for (let i = 0; i < 22; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 1.5 + Math.random() * 4;
-        particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          life: 1,
-          color
-        });
-      }
-    }
-
-    function handleMistake(reasonText) {
-      playLaserSfx('wrong');
-      if (navigator.vibrate) navigator.vibrate(120);
-      lives--;
-      updateHeartsUI();
-
-      if (lives <= 0) {
-        waveLocked = true;
-        stopTimer();
-        setTimeout(() => {
-          document.getElementById('loseModal').style.display = 'flex';
-        }, 350);
-      } else if (reasonText) {
-        startQuestionTimer();
-      }
-    }
-
+  </script>
+  <script>
     function fireLaser() {
-      if (waveLocked || lives <= 0) return;
+      if (levelLocked || lives <= 0) return;
       playLaserSfx('shoot');
 
-      const result = traceLaser(gun.x, gun.y, gun.angle, 4);
-      const hit = result.hitTarget;
-      const beamColor = hit ? (hit.isCorrect ? '#00ff88' : '#ff007f') : '#00f3ff';
+      const res = traceLaserPath(aimAngle);
+      laserBeam = {
+        points: res.pts,
+        color: res.hitTarget ? (res.hitTarget.isCorrect ? '#00ff88' : '#ff007f') : '#00f3ff',
+        alpha: 1
+      };
 
-      activeBeam = { points: result.points, alpha: 1, color: beamColor };
-
-      if (hit) {
-        if (hit.isCorrect) {
-          waveLocked = true;
-          stopTimer();
-          hit.broken = true;
+      if (res.hitTarget) {
+        if (res.hitTarget.isCorrect) {
           playLaserSfx('hit');
-          spawnExplosion(hit.x, hit.y, '#00ff88');
-          if (navigator.vibrate) navigator.vibrate([45, 35, 75]);
+          if (navigator.vibrate) navigator.vibrate(45);
+          stopTimer();
 
-          if (currentWave < totalWaves) {
-            const toast = document.getElementById('waveToast');
-            toast.innerText = `✅ Question ${currentWave}/${totalWaves} Solved!`;
-            toast.classList.add('show');
+          if (qIndex < qTotal) {
+            const toast = document.getElementById('solvedToast');
+            toast.innerText = `✅ Question ${qIndex}/${qTotal} Solved!`;
+            toast.style.display = 'block';
+            qIndex++;
             setTimeout(() => {
-              toast.classList.remove('show');
-              currentWave++;
-              setupWave();
-            }, 700);
+              toast.style.display = 'none';
+              setupQuestion();
+            }, 750);
           } else {
+            levelLocked = true;
+            playLaserSfx('win');
             addPoints(5);
             document.getElementById('winTitle').innerText = `🏆 LEVEL ${currentLevel} COMPLETE!`;
             setTimeout(() => {
@@ -851,182 +733,141 @@
             }, 500);
           }
         } else {
-          hit.broken = true;
-          spawnExplosion(hit.x, hit.y, '#ff007f');
-          handleMistake(null);
+          // Wrong number hit
+          playLaserSfx('wrong');
+          if (navigator.vibrate) navigator.vibrate(110);
+          res.hitTarget.eliminated = true;
+          lives--;
+          updateHeartsUI();
+          if (lives <= 0) {
+            levelLocked = true;
+            stopTimer();
+            setTimeout(() => {
+              document.getElementById('loseModal').style.display = 'flex';
+            }, 350);
+          }
         }
       }
     }
 
-    function draw() {
-      demoPhase += 0.04;
+    function renderArena() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      if (!waveLocked && lives > 0) {
-        for (const b of barriers) {
-          if (b.vx !== 0) {
-            b.x += b.vx;
-            if (b.x <= b.minX || b.x >= b.maxX) b.vx *= -1;
-          }
-        }
-      }
-
+      // Side Bounce Rails
       ctx.fillStyle = 'rgba(0, 243, 255, 0.35)';
       ctx.fillRect(0, 0, 5, canvas.height);
       ctx.fillRect(canvas.width - 5, 0, 5, canvas.height);
-      ctx.fillRect(0, 0, canvas.width, 5);
 
-      for (const b of barriers) {
-        ctx.fillStyle = b.color;
-        ctx.shadowColor = b.color;
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.roundRect(b.x, b.y, b.w, b.h, 5);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      }
-
-      if (isAiming && !waveLocked) {
-        const preview = traceLaser(gun.x, gun.y, gun.angle, 2);
+      // Aiming Dotted Preview Line
+      if (!levelLocked && lives > 0) {
+        const preview = traceLaserPath(aimAngle);
         ctx.save();
-        ctx.setLineDash([6, 6]);
-        ctx.strokeStyle = 'rgba(0, 243, 255, 0.65)';
-        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(255, 190, 11, 0.55)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(preview.points[0].x, preview.points[0].y);
-        for (let i = 1; i < preview.points.length; i++) {
-          ctx.lineTo(preview.points[i].x, preview.points[i].y);
-        }
+        preview.pts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
         ctx.stroke();
         ctx.restore();
       }
 
-      if (hintAngle !== null && !waveLocked) {
-        const hintTrace = traceLaser(gun.x, gun.y, hintAngle, 4);
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = '#00ff88';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(hintTrace.points[0].x, hintTrace.points[0].y);
-        for (let i = 1; i < hintTrace.points.length; i++) {
-          ctx.lineTo(hintTrace.points[i].x, hintTrace.points[i].y);
-        }
-        ctx.stroke();
-        ctx.restore();
+      // Draw Blue Energy Shields
+      for (const s of shields) {
+        ctx.fillStyle = 'rgba(0, 243, 255, 0.25)';
+        ctx.strokeStyle = '#00f3ff';
+        ctx.lineWidth = 2;
+        ctx.fillRect(s.x, s.y, s.w, s.h);
+        ctx.strokeRect(s.x, s.y, s.w, s.h);
       }
 
-      if (activeBeam && activeBeam.alpha > 0) {
-        ctx.save();
-        ctx.strokeStyle = activeBeam.color;
-        ctx.shadowColor = activeBeam.color;
-        ctx.shadowBlur = 16;
-        ctx.lineWidth = 5 * activeBeam.alpha;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(activeBeam.points[0].x, activeBeam.points[0].y);
-        for (let i = 1; i < activeBeam.points.length; i++) {
-          ctx.lineTo(activeBeam.points[i].x, activeBeam.points[i].y);
-        }
-        ctx.stroke();
-        ctx.restore();
-        activeBeam.alpha -= 0.035;
-      }
-
+      // Draw Answer Orbs
       for (const t of targets) {
-        if (t.broken) continue;
+        if (t.eliminated) continue;
         ctx.beginPath();
         ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillStyle = 'rgba(255, 0, 127, 0.22)';
         ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#00f3ff';
-        ctx.shadowColor = '#00f3ff';
-        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ff007f';
         ctx.stroke();
-        ctx.shadowBlur = 0;
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 17px Arial';
+        ctx.font = '900 17px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(t.val, t.x, t.y);
       }
 
+      // Draw Fired Laser Beam Flash
+      if (laserBeam && laserBeam.alpha > 0) {
+        ctx.save();
+        ctx.globalAlpha = laserBeam.alpha;
+        ctx.strokeStyle = laserBeam.color;
+        ctx.shadowColor = laserBeam.color;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        laserBeam.points.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+        ctx.restore();
+        laserBeam.alpha -= 0.05;
+      }
+
+      // Draw Laser Cannon at Bottom
       ctx.save();
-      ctx.translate(gun.x, gun.y);
-      ctx.rotate(gun.angle + Math.PI / 2);
+      ctx.translate(shooter.x, shooter.y);
+      ctx.rotate(aimAngle + Math.PI / 2);
       ctx.fillStyle = '#00f3ff';
-      ctx.shadowColor = '#00f3ff';
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.roundRect(-7, -28, 14, 28, 5);
-      ctx.fill();
+      ctx.fillRect(-6, -24, 12, 24);
       ctx.restore();
 
       ctx.beginPath();
-      ctx.arc(gun.x, gun.y, 19, Math.PI, 0);
+      ctx.arc(shooter.x, shooter.y, 16, 0, Math.PI * 2);
       ctx.fillStyle = '#1e293b';
-      ctx.strokeStyle = '#ff007f';
-      ctx.lineWidth = 3;
       ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ffbe0b';
       ctx.stroke();
 
-      if (currentLevel === 1 && currentWave === 1 && !hasAimedOnce && !waveLocked) {
-        const hx = 175 + Math.sin(demoPhase) * 65;
-        ctx.font = '24px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText('👆', hx, 280);
-      }
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.03;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-
-      requestAnimationFrame(draw);
+      requestAnimationFrame(renderArena);
     }
-
+  </script>
+  <script>
     function updateAimFromEvent(e) {
       const rect = canvas.getBoundingClientRect();
       const cx = e.touches ? e.touches[0].clientX : e.clientX;
       const cy = e.touches ? e.touches[0].clientY : e.clientY;
-      const x = (cx - rect.left) * (canvas.width / rect.width);
-      const y = (cy - rect.top) * (canvas.height / rect.height);
+      const px = (cx - rect.left) * (canvas.width / rect.width);
+      const py = (cy - rect.top) * (canvas.height / rect.height);
 
-      let ang = Math.atan2(y - gun.y, x - gun.x);
-      if (ang > -0.26 && ang < Math.PI / 2) ang = -0.26;
-      if (ang >= Math.PI / 2 || ang < -Math.PI + 0.26) ang = -Math.PI + 0.26;
-      gun.angle = ang;
+      let ang = Math.atan2(py - shooter.y, px - shooter.x);
+      // Clamp angle upward between -165 deg and -15 deg
+      if (ang > -0.25) ang = -0.25;
+      if (ang < -Math.PI + 0.25) ang = -Math.PI + 0.25;
+      aimAngle = ang;
     }
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (waveLocked || lives <= 0 || document.getElementById('modeModal').style.display === 'flex') return;
-      isAiming = true;
-      hasAimedOnce = true;
+      if (levelLocked || lives <= 0) return;
+      isDragging = true;
       updateAimFromEvent(e);
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (!isAiming || waveLocked) return;
+      if (!isDragging || levelLocked) return;
       updateAimFromEvent(e);
     });
 
-    canvas.addEventListener('pointerup', () => {
-      if (!isAiming) return;
-      isAiming = false;
+    canvas.addEventListener('pointerup', (e) => {
+      if (!isDragging || levelLocked) return;
+      isDragging = false;
+      updateAimFromEvent(e);
       fireLaser();
     });
 
@@ -1037,7 +878,7 @@
     function revivePlayer() {
       const doRevive = () => {
         lives = 2;
-        waveLocked = false;
+        levelLocked = false;
         updateHeartsUI();
         document.getElementById('loseModal').style.display = 'none';
         startQuestionTimer();
@@ -1046,29 +887,33 @@
       else doRevive();
     }
 
+    // Hint (Ad): Eliminates 1 wrong target & auto-aims laser at the correct answer!
     function useHint() {
+      if (levelLocked || lives <= 0) return;
       const applySmartHint = () => {
-        const wrongTarget = targets.find(t => !t.isCorrect && !t.broken);
-        if (wrongTarget) {
-          wrongTarget.broken = true;
-          spawnExplosion(wrongTarget.x, wrongTarget.y, '#ffbe0b');
-        }
-        for (let deg = -165; deg <= -15; deg += 1.5) {
-          const rad = (deg * Math.PI) / 180;
-          const res = traceLaser(gun.x, gun.y, rad, 4);
-          if (res.hitTarget && res.hitTarget.isCorrect) {
-            hintAngle = rad;
-            gun.angle = rad;
-            break;
+        const wrongTarget = targets.find(t => !t.isCorrect && !t.eliminated);
+        if (wrongTarget) wrongTarget.eliminated = true;
+
+        const rightTarget = targets.find(t => t.isCorrect);
+        if (rightTarget) {
+          // Search angles from -160 deg to -20 deg to find a valid raycast hit on rightTarget
+          for (let deg = -160; deg <= -20; deg += 1) {
+            const testAng = (deg * Math.PI) / 180;
+            const res = traceLaserPath(testAng);
+            if (res.hitTarget && res.hitTarget.isCorrect) {
+              aimAngle = testAng;
+              break;
+            }
           }
         }
       };
+
       if (typeof showRewardedAd === 'function') showRewardedAd(applySmartHint);
       else applySmartHint();
     }
 
     updateWalletUI();
-    draw();
+    renderArena();
   </script>
 </body>
 </html>
