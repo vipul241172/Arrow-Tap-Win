@@ -3,553 +3,633 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neon Arrow Rescue</title>
+  <title>Neon Arrow Rescue - Play & Win</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; touch-action: manipulation; font-family: 'Segoe UI', sans-serif; }
-    body { background: #070910; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 62px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(0,243,255,0.2); }
-    .home-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 5px 10px; border-radius: 14px; text-decoration: none; font-size: 12px; font-weight: 700; }
-    .hearts-bar { font-size: 15px; letter-spacing: 1px; background: rgba(255,42,109,0.12); padding: 4px 9px; border-radius: 14px; border: 1px solid rgba(255,42,109,0.35); }
-    .wallet-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; padding: 5px 10px; border-radius: 14px; font-weight: 700; font-size: 13px; }
-    .header-info { text-align: center; padding: 6px 10px 0; }
-    .lvl-row { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
-    .lvl-badge { background: rgba(0,243,255,0.15); border: 1px solid #00f3ff; color: #00f3ff; padding: 3px 9px; border-radius: 12px; font-weight: 800; font-size: 11px; }
-    .how-btn { background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; border: none; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .mission-txt { font-size: 13px; font-weight: 700; color: #00ffaa; }
-    .sub-txt { font-size: 11px; color: #8c96b5; margin-top: 2px; }
-    #canvas-wrap { flex: 1; display: flex; justify-content: center; align-items: center; padding: 8px; }
-    canvas { background: #0d111f; border-radius: 18px; border: 2px solid rgba(0,243,255,0.3); box-shadow: 0 0 25px rgba(0,243,255,0.12); max-width: 100%; max-height: 100%; }
-    .controls { display: flex; gap: 8px; padding: 0 12px 6px; justify-content: center; }
-    .btn-tool { flex: 1; max-width: 120px; padding: 10px 6px; border: none; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .btn-hint { background: linear-gradient(135deg, #ffd700, #ff9900); color: #050811; }
-    .btn-back { background: linear-gradient(135deg, #b829ff, #ff2a6d); color: #fff; }
-    .btn-reset { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
-    .modal { position: fixed; inset: 0; background: rgba(5,7,15,0.92); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
-    .modal.active { display: flex; }
-    .modal-box { background: #14192b; border: 1.5px solid #00f3ff; border-radius: 20px; padding: 22px; width: 100%; max-width: 335px; text-align: center; }
-    .rescue-big { font-size: 62px; margin: 10px 0; animation: bounce 0.8s infinite alternate; }
-    @keyframes bounce { from { transform: scale(1); } to { transform: scale(1.15); } }
-    .btn-main { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 10px; background: linear-gradient(135deg, #00f3ff, #0077ff); color: #050811; }
-
-    /* Animated Demo CSS */
-    .demo-box { background: #090d1a; border: 1px solid rgba(0,243,255,0.3); border-radius: 14px; height: 110px; margin: 12px 0; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-    .demo-arrow-1 { position: absolute; left: 45px; top: 32px; font-size: 26px; color: #00f3ff; animation: slideOutDemo 2.4s infinite; }
-    .demo-arrow-2 { position: absolute; left: 135px; top: 32px; font-size: 26px; color: #ff2a6d; }
-    .demo-hand { position: absolute; left: 55px; top: 52px; font-size: 22px; animation: tapDemo 2.4s infinite; }
-    @keyframes slideOutDemo {
-      0%, 25% { transform: translateX(0); opacity: 1; }
-      65%, 100% { transform: translateX(-140px); opacity: 0; }
+    :root {
+      --bg-dark: #090d16;
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff2a6d;
+      --neon-green: #00ff88;
+      --neon-amber: #ffbe0b;
+      --neon-purple: #b829ff;
     }
-    @keyframes tapDemo {
-      0%, 10% { transform: scale(1); }
-      20% { transform: scale(0.8); }
-      30%, 100% { transform: scale(1); opacity: 0.4; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1b1136 0%, var(--bg-dark) 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      padding-bottom: 60px;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: rgba(17, 24, 39, 0.92);
+      border-bottom: 1px solid rgba(184, 41, 255, 0.35);
+      z-index: 10;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .hearts-box {
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .wallet-pill {
+      background: #0f172a;
+      border: 1px solid var(--neon-amber);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--neon-amber);
+    }
+
+    .sub-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px 3px;
+    }
+
+    .level-pill {
+      background: rgba(184, 41, 255, 0.18);
+      border: 1px solid var(--neon-purple);
+      color: #e9d5ff;
+      padding: 4px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .rescue-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--neon-cyan);
+    }
+
+    .help-btn {
+      background: rgba(0, 243, 255, 0.15);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+  <style>
+    .hindi-tip {
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffbe0b;
+      padding: 4px 10px 2px;
+      line-height: 1.35;
+    }
+
+    .hindi-bold {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffbe0b;
+      line-height: 1.4;
+    }
+
+    .board-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px 12px;
+    }
+
+    .rescue-grid {
+      display: grid;
+      gap: 6px;
+      width: 100%;
+      max-width: 315px;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 10px;
+      border-radius: 18px;
+      border: 2px solid rgba(184, 41, 255, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 11px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      transition: transform 0.18s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cell.has-arrow {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1.5px solid rgba(0, 243, 255, 0.55);
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+      cursor: pointer;
+    }
+
+    .cell.has-arrow:active {
+      transform: scale(0.92);
+    }
+
+    .cell.target-cell {
+      background: radial-gradient(circle, rgba(255, 190, 11, 0.28), rgba(15, 23, 42, 0.9));
+      border: 2px solid var(--neon-amber);
+      font-size: 26px;
+      box-shadow: 0 0 16px rgba(255, 190, 11, 0.4);
+    }
+
+    .cell.blocked-shake {
+      border-color: var(--neon-pink) !important;
+      background: rgba(255, 42, 109, 0.32) !important;
+      animation: shakeCell 0.3s ease;
+    }
+
+    .cell.hinted {
+      border: 2.5px solid var(--neon-green) !important;
+      background: rgba(0, 255, 136, 0.25) !important;
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.85) !important;
+      animation: pulseCell 0.5s infinite alternate;
+    }
+
+    @keyframes pulseCell {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    @keyframes shakeCell {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      padding: 6px 10px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 10px 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.hint-btn {
+      flex: 1.25;
+      border: 1.5px solid var(--neon-amber);
+      background: rgba(255, 190, 11, 0.22);
+      color: var(--neon-amber);
+      box-shadow: 0 0 10px rgba(255, 190, 11, 0.25);
+    }
+
+    .ctrl-btn.skip-btn {
+      flex: 1.25;
+      border: 1.5px solid var(--neon-cyan);
+      background: rgba(0, 243, 255, 0.16);
+      color: var(--neon-cyan);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.93);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 18px;
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 2px solid var(--neon-green);
+      border-radius: 22px;
+      padding: 20px;
+      width: 100%;
+      max-width: 350px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--neon-green);
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .reward-box {
+      background: rgba(255, 190, 11, 0.15);
+      border: 1px dashed var(--neon-amber);
+      color: var(--neon-amber);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--neon-green), #059669);
+      color: #022c22;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
     }
   </style>
 </head>
-<body>
-  <div class="top-bar">
-    <a href="index.html" class="home-btn">🏠 Home</a>
-    <div class="hearts-bar" id="life-counter">❤️❤️❤️❤️❤️</div>
-    <div class="wallet-pill">🪙 <span id="pts">0</span></div>
-  </div>
-
-  <div class="header-info">
-    <div class="lvl-row">
-      <span class="lvl-badge" id="lvl-badge">LEVEL 1</span>
-      <span class="mission-txt" id="mission-txt">Rescue the 🐼 Panda!</span>
-      <button id="how-btn" class="how-btn" onclick="openHow()">❓ How to Play</button>
-    </div>
-    <div class="sub-txt" id="sub-txt">Tap arrows with a clear exit path</div>
-  </div>
-
-  <div id="canvas-wrap">
-    <canvas id="gameCanvas" width="360" height="360"></canvas>
-  </div>
-
-  <div class="controls">
-    <button class="btn-tool btn-hint" onclick="useHint()">💡 Hint (Ad)</button>
-    <button class="btn-tool btn-back" id="back5-btn" style="display:none;" onclick="goBack5Levels()">⏪ -5 Level (Ad)</button>
-    <button class="btn-tool btn-reset" onclick="initLevel()">🔄 Reset</button>
-  </div>
-
-  <!-- Animated How to Play Modal (Hindi + English) -->
-  <div class="modal" id="how-modal">
-    <div class="modal-box">
-      <h3 style="color:#00f3ff;">🐍 How to Play (कैसे खेलें?)</h3>
-      <div class="demo-box">
-        <div class="demo-arrow-1">⬅━━━</div>
-        <div class="demo-arrow-2">⬅━━━</div>
-        <div class="demo-hand">👆</div>
+  <!-- How to Play Modal -->
+  <div class="modal-overlay" id="howToModal">
+    <div class="modal-card" style="border-color: var(--neon-cyan);">
+      <div class="modal-title" style="color: var(--neon-cyan);">🐍 HOW TO PLAY</div>
+      <div class="modal-sub" style="text-align: left;">
+        1. <b>Tap Clear Arrows:</b> Tap arrows whose glowing head has a clear exit path to the edge.<br/><br/>
+        2. <b>Avoid Blocked Arrows:</b> Tapping an arrow blocked by another arrow costs <b>1 Heart ❤️</b>.<br/><br/>
+        3. <b>Win Reward (+5 Pts 🪙):</b> Clear all arrows to rescue the trapped friend and win <b>+5 Points</b>!
+        <span class="hindi-bold">1. जिस तीर का चमकता मुंह बाहर की तरफ खुला हो, उस पर टैप करें।<br/>2. सभी तीर हटाकर बीच में फंसे आइटम को आज़ाद करें और +5 पॉइंट्स जीतें!</span>
       </div>
-      <p style="font-size:13px; color:#ffd700; font-weight:700; margin-bottom:6px;">
-        1. जिस तीर का सफेद/चमकता मुंह (Head) बाहर की तरफ खुला हो, उस पर टैप करें।<br>
-        2. सभी तीर हटाकर बीच में फंसे आइटम को आज़ाद करें!
-      </p>
-      <p style="font-size:11px; color:#9aa4c4;">(Tap arrows whose glowing tip has a clear exit path)</p>
-      <button class="btn-main" onclick="closeHow()">Got it! Play Now ➔ (समझ गया)</button>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #00f3ff, #0284c7); color: #041e2c;" onclick="closeHowTo()">Got it! Play Now ➔</button>
     </div>
   </div>
 
-  <div class="modal" id="win-modal">
-    <div class="modal-box">
-      <h2 style="color:#00e676;">🎉 Rescued!</h2>
-      <div class="rescue-big" id="win-emoji">🐼</div>
-      <p id="win-msg" style="color:#b0b8d1; font-size:14px; margin-bottom:12px;"></p>
-      <button class="btn-main" onclick="nextLevel()">Next Level ➔</button>
-      <a href="index.html" class="btn-main" style="display:block; text-decoration:none; background:rgba(255,255,255,0.1); color:#fff;">🏠 Back to Home</a>
+  <!-- Level Complete Modal -->
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-card">
+      <div style="font-size: 46px; margin-bottom: 4px;" id="winEmoji">🐼</div>
+      <div class="modal-title" id="winTitle">🎉 Rescued!</div>
+      <div class="modal-sub">
+        All arrows cleared! You rescued the trapped friend!
+        <span class="hindi-bold">शाबाश! आपने सभी तीर हटाकर आइटम को आज़ाद कर दिया!</span>
+      </div>
+      <div class="reward-box">+5 Points Added! 🪙</div>
+      <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
+      <a href="index.html" class="secondary-btn">🏠 Back to Home</a>
     </div>
   </div>
 
-  <div class="modal" id="lose-modal">
-    <div class="modal-box" style="border-color:#ff2a6d;">
-      <h2 style="color:#ff2a6d; margin-bottom:8px;">💔 Out of Hearts!</h2>
-      <p style="color:#b0b8d1; font-size:14px; margin-bottom:12px;">You hit blocked arrows 5 times! Try this level again.</p>
-      <button class="btn-main" onclick="initLevel()">🔄 Retry This Level</button>
-      <button id="modal-back5-btn" class="btn-main" style="display:none; background:linear-gradient(135deg,#b829ff,#ff2a6d); color:#fff;" onclick="goBack5Levels()">⏪ Watch Ad (-5 Levels)</button>
+  <!-- Out of Hearts Modal -->
+  <div class="modal-overlay" id="loseModal">
+    <div class="modal-card" style="border-color: var(--neon-pink);">
+      <div class="modal-title" style="color: var(--neon-pink);">💔 Out of Hearts!</div>
+      <div class="modal-sub">
+        You hit blocked arrows 5 times! Try this level again or go back 5 levels.
+        <span class="hindi-bold">आपने 5 बार गलत तीर पर टैप किया! दोबारा कोशिश करें।</span>
+      </div>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #ff2a6d, #e11d48); color: #fff;" onclick="initLevel(currentLevel)">🔄 Retry This Level</button>
+      <button class="secondary-btn" style="border-color: var(--neon-cyan); color: var(--neon-cyan);" onclick="minusFiveLevelsAd()">⏪ Watch Ad (-5 Levels)</button>
     </div>
   </div>
 
   <script src="ads.js"></script>
   <script>
-    let points = parseInt(localStorage.getItem('na_points')) || 0;
-    let level = parseInt(localStorage.getItem('na_maze_lvl')) || 1;
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let GRID = 8;
-    let CELL = canvas.width / GRID;
-    const MAX_LIVES = 5;
-
-    const RESCUE_ITEMS = [
-      { icon: '🐼', name: 'Panda' }, { icon: '🥕', name: 'Carrot' },
-      { icon: '💎', name: 'Diamond' }, { icon: '🦊', name: 'Fox' },
-      { icon: '🌽', name: 'Corn' }, { icon: '👑', name: 'Crown' },
-      { icon: '🐢', name: 'Turtle' }, { icon: '🍓', name: 'Strawberry' },
-      { icon: '🦁', name: 'Lion' }, { icon: '🍎', name: 'Apple' },
-      { icon: '🐧', name: 'Penguin' }, { icon: '🚀', name: 'Rocket' },
-      { icon: '🐘', name: 'Elephant' }, { icon: '🍍', name: 'Pineapple' },
-      { icon: '🦉', name: 'Owl' }, { icon: '🏆', name: 'Trophy' },
-      { icon: '🐰', name: 'Rabbit' }, { icon: '🍉', name: 'Watermelon' },
-      { icon: '🦄', name: 'Unicorn' }, { icon: '🎁', name: 'Gift Box' }
+    const RESCUE_TARGETS = [
+      { emoji: '🐼', name: 'Panda!' },
+      { emoji: '🐶', name: 'Puppy!' },
+      { emoji: '🦊', name: 'Fox!' },
+      { emoji: '🐰', name: 'Bunny!' },
+      { emoji: '🐨', name: 'Koala!' },
+      { emoji: '💎', name: 'Diamond!' },
+      { emoji: '👑', name: 'Crown!' },
+      { emoji: '🦄', name: 'Unicorn!' }
     ];
 
-    const COLORS = ['#00f3ff', '#ff4d94', '#00ff9d', '#ff9900', '#b565ff'];
     const DIRS = [
-      { dr: -1, dc: 0 },
-      { dr: 0, dc: 1 },
-      { dr: 1, dc: 0 },
-      { dr: 0, dc: -1 }
+      { name: 'UP', dr: -1, dc: 0, rot: -90 },
+      { name: 'DOWN', dr: 1, dc: 0, rot: 90 },
+      { name: 'LEFT', dr: 0, dc: -1, rot: 180 },
+      { name: 'RIGHT', dr: 0, dc: 1, rot: 0 }
     ];
 
-    let arrows = [];
-    let particles = [];
-    let livesLeft = MAX_LIVES;
-    let clearedArrows = 0;
-    let hintId = -1;
-    let shake = 0;
-    let shockTimer = 0;
-    let cageUnlocked = false;
-    let rescueScale = 1;
-    let tick = 0;
+    let currentLevel = parseInt(localStorage.getItem('na_maze_level') || '1', 10);
+    let lives = 5;
+    let gridSize = 5;
+    let board = []; // null | { type: 'TARGET' } | { type: 'ARROW', dir }
+    let levelWon = false;
 
-    let audioCtx = null;
-    function playSound(type) {
+    function openHowTo() { document.getElementById('howToModal').style.display = 'flex'; }
+    function closeHowTo() { document.getElementById('howToModal').style.display = 'none'; }
+
+    function playMazeSfx(type) {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
 
-        if (type === 'whoosh') {
+        if (type === 'fly') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(920, now + 0.25);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-          osc.start(now); osc.stop(now + 0.25);
-        } else if (type === 'bump') {
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'block') {
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(160, now);
-          osc.frequency.linearRampToValueAtTime(60, now + 0.22);
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-          osc.start(now); osc.stop(now + 0.22);
-        } else if (type === 'rescue') {
-          [523, 659, 784, 1046].forEach(function(f, idx) {
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.type = 'triangle'; o.connect(g); g.connect(audioCtx.destination);
-            o.frequency.setValueAtTime(f, now + idx * 0.1);
-            g.gain.setValueAtTime(0.22, now + idx * 0.1);
-            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.3);
-            o.start(now + idx * 0.1); o.stop(now + idx * 0.1 + 0.3);
-          });
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.2);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+          osc.start(now); osc.stop(now + 0.2);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          osc.frequency.setValueAtTime(1046, now + 0.3);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+          osc.start(now); osc.stop(now + 0.5);
         }
       } catch (e) {}
     }
 
-    function isCenterCell(r, c) {
-      const m = GRID / 2;
-      return (r === m - 1 || r === m) && (c === m - 1 || c === m);
+    function updateWalletUI() {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10);
+      document.getElementById('walletDisplay').innerText = pts;
     }
 
-    function getCurrentItem() {
-      return RESCUE_ITEMS[(level - 1) % RESCUE_ITEMS.length];
+    function addPoints(amount) {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10) + amount;
+      localStorage.setItem('na_points', pts);
+      updateWalletUI();
     }
 
-    function openHow() { document.getElementById('how-modal').classList.add('active'); }
-    function closeHow() {
-      document.getElementById('how-modal').classList.remove('active');
-      localStorage.setItem('seen_maze_demo', '1');
+    function updateHeartsUI() {
+      const full = Math.max(0, lives);
+      const empty = Math.max(0, 5 - full);
+      document.getElementById('heartsDisplay').innerText = '❤️'.repeat(full) + '🖤'.repeat(empty);
     }
 
-    function buildPuzzle() {
-      GRID = level <= 4 ? 8 : 10;
-      CELL = canvas.width / GRID;
-      arrows = [];
-
-      let occupied = Array.from({ length: GRID }, function() { return Array(GRID).fill(false); });
-      const m = GRID / 2;
-      occupied[m - 1][m - 1] = true; occupied[m - 1][m] = true;
-      occupied[m][m - 1] = true; occupied[m][m] = true;
-
-      const maxArrows = Math.min(9 + level * 2, GRID === 8 ? 15 : 22);
-      const minLen = 5; // Longer arrows!
-      const maxLen = GRID === 8 ? 8 : 11;
-      let idCounter = 0;
-
-      for (let attempt = 0; attempt < 400 && arrows.length < maxArrows; attempt++) {
-        let hr = Math.floor(Math.random() * GRID);
-        let hc = Math.floor(Math.random() * GRID);
-        if (occupied[hr][hc]) continue;
-
-        let dirIdx = Math.floor(Math.random() * 4);
-        let d = DIRS[dirIdx];
-
-        let pathClear = true;
-        let tr = hr + d.dr;
-        let tc = hc + d.dc;
-        while (tr >= 0 && tr < GRID && tc >= 0 && tc < GRID) {
-          if (occupied[tr][tc]) { pathClear = false; break; }
-          tr += d.dr; tc += d.dc;
-        }
-        if (!pathClear) continue;
-
-        let cells = [{ r: hr, c: hc }];
-        let desiredLen = minLen + Math.floor(Math.random() * (maxLen - minLen + 1));
-
-        for (let step = 1; step < desiredLen; step++) {
-          let tail = cells[cells.length - 1];
-          let options = DIRS.map(function(nd) {
-            return { r: tail.r + nd.dr, c: tail.c + nd.dc };
-          }).filter(function(p) {
-            return p.r >= 0 && p.r < GRID && p.c >= 0 && p.c < GRID &&
-                   !occupied[p.r][p.c] &&
-                   !cells.some(function(x) { return x.r === p.r && x.c === p.c; });
-          });
-          if (options.length === 0) break;
-          cells.push(options[Math.floor(Math.random() * options.length)]);
-        }
-
-        if (cells.length >= 4) {
-          cells.forEach(function(p) { occupied[p.r][p.c] = true; });
-          arrows.push({
-            id: idCounter++,
-            cells: cells.reverse(),
-            dir: dirIdx,
-            color: COLORS[idCounter % COLORS.length],
-            offset: 0,
-            sliding: false,
-            bump: 0,
-            locked: false
-          });
-        }
-      }
-
-      if (level >= 3 && arrows.length >= 4) {
-        arrows[arrows.length - 1].locked = true;
-        if (level >= 7 && arrows.length >= 6) arrows[arrows.length - 2].locked = true;
-      }
-    }
-    function initLevel() {
-      document.getElementById('win-modal').classList.remove('active');
-      document.getElementById('lose-modal').classList.remove('active');
-      const item = getCurrentItem();
-      document.getElementById('lvl-badge').textContent = 'LEVEL ' + level;
-      document.getElementById('pts').textContent = points;
-      document.getElementById('mission-txt').textContent = 'Rescue the ' + item.icon + ' ' + item.name + '!';
-      document.getElementById('sub-txt').textContent = level >= 3 ? '🔒 Clear 3 arrows first to unlock locked arrows' : 'Tap arrows whose glowing tip has a clear exit';
-
-      const howBtn = document.getElementById('how-btn');
-      if (level <= 3) {
-        howBtn.style.display = 'inline-block';
-        if (level === 1 && !localStorage.getItem('seen_maze_demo')) openHow();
-      } else {
-        howBtn.style.display = 'none';
-      }
-
-      const backBtn = document.getElementById('back5-btn');
-      const modalBackBtn = document.getElementById('modal-back5-btn');
-      if (level > 5) {
-        backBtn.style.display = 'block';
-        if (modalBackBtn) modalBackBtn.style.display = 'block';
-      } else {
-        backBtn.style.display = 'none';
-        if (modalBackBtn) modalBackBtn.style.display = 'none';
-      }
-
-      livesLeft = MAX_LIVES;
-      clearedArrows = 0;
-      hintId = -1;
-      shockTimer = 0;
-      cageUnlocked = false;
-      rescueScale = 1;
-      particles = [];
-      updateLifeUI();
-      buildPuzzle();
-    }
-
-    function updateLifeUI() {
-      let heartsStr = '';
-      for (let i = 0; i < MAX_LIVES; i++) heartsStr += i < livesLeft ? '❤️' : '🖤';
-      document.getElementById('life-counter').textContent = heartsStr;
-    }
-
-    function goBack5Levels() {
-      if (level <= 5) return;
-      const doDrop = function() {
-        level = Math.max(1, level - 5);
-        localStorage.setItem('na_maze_lvl', level);
-        initLevel();
-      };
-      if (typeof showRewardedAd === 'function') showRewardedAd(doDrop); else doDrop();
-    }
-
-    function isArrowFree(arrow) {
-      if (arrow.locked) return false;
-      const head = arrow.cells[arrow.cells.length - 1];
-      const d = DIRS[arrow.dir];
-      let r = head.r + d.dr;
-      let c = head.c + d.dc;
-      while (r >= 0 && r < GRID && c >= 0 && c < GRID) {
-        if (isCenterCell(r, c) && !cageUnlocked) return false;
-        for (let i = 0; i < arrows.length; i++) {
-          let other = arrows[i];
-          if (other.id !== arrow.id && !other.sliding) {
-            if (other.cells.some(function(cell) { return cell.r === r && cell.c === c; })) return false;
-          }
-        }
-        r += d.dr; c += d.dc;
+    function isPathClear(r, c, dir) {
+      let nr = r + dir.dr;
+      let nc = c + dir.dc;
+      while (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize) {
+        if (board[nr][nc] !== null) return false;
+        nr += dir.dr;
+        nc += dir.dc;
       }
       return true;
     }
 
-    canvas.addEventListener('pointerdown', function(e) {
-      e.preventDefault();
-      if (livesLeft <= 0 || cageUnlocked) return;
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
-      const col = Math.floor(x / CELL);
-      const row = Math.floor(y / CELL);
+    function initLevel(lvl) {
+      currentLevel = Math.max(1, lvl);
+      localStorage.setItem('na_maze_level', currentLevel);
 
-      for (let i = 0; i < arrows.length; i++) {
-        let a = arrows[i];
-        if (a.sliding) continue;
-        if (a.cells.some(function(cell) { return cell.r === row && cell.c === col; })) {
-          if (isArrowFree(a)) {
-            a.sliding = true;
-            if (a.id === hintId) hintId = -1;
-            playSound('whoosh');
-            clearedArrows++;
-            if (clearedArrows >= 3) arrows.forEach(function(item) { item.locked = false; });
-            const head = a.cells[a.cells.length - 1];
-            spawnBurst((head.c + 0.5) * CELL, (head.r + 0.5) * CELL, '#ffffff', 12);
-          } else {
-            a.bump = 12;
-            shake = 12;
-            shockTimer = 22;
-            livesLeft--;
-            updateLifeUI();
-            playSound('bump');
-            spawnBurst(canvas.width / 2, canvas.height / 2, '#ff2a6d', 16);
-            if (livesLeft <= 0) {
-              setTimeout(function() { document.getElementById('lose-modal').classList.add('active'); }, 400);
-            }
+      lives = 5;
+      levelWon = false;
+      gridSize = currentLevel <= 4 ? 5 : 6;
+
+      const targetObj = RESCUE_TARGETS[(currentLevel - 1) % RESCUE_TARGETS.length];
+      document.getElementById('levelDisplay').innerText = currentLevel;
+      document.getElementById('targetNameText').innerText = `${targetObj.emoji} ${targetObj.name}`;
+      document.getElementById('winEmoji').innerText = targetObj.emoji;
+      document.getElementById('winModal').style.display = 'none';
+      document.getElementById('loseModal').style.display = 'none';
+
+      updateHeartsUI();
+      updateWalletUI();
+
+      // Build 100% Solvable Grid via Reverse Placement
+      board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+      const center = Math.floor(gridSize / 2);
+      board[center][center] = { type: 'TARGET', emoji: targetObj.emoji };
+
+      const desiredArrows = Math.min(gridSize * gridSize - 3, 6 + Math.floor((currentLevel - 1) * 1.4));
+      let placed = 0;
+      let attempts = 0;
+
+      while (placed < desiredArrows && attempts < 500) {
+        attempts++;
+        const r = Math.floor(Math.random() * gridSize);
+        const c = Math.floor(Math.random() * gridSize);
+        if (board[r][c] !== null) continue;
+
+        const shuffledDirs = [...DIRS].sort(() => Math.random() - 0.5);
+        for (const d of shuffledDirs) {
+          if (isPathClear(r, c, d)) {
+            board[r][c] = { type: 'ARROW', dir: d };
+            placed++;
+            break;
           }
-          break;
         }
       }
-    });
 
-    function spawnBurst(x, y, color, count) {
-      for (let i = 0; i < count; i++) {
-        particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 7, life: 1.0, color: color });
+      renderGrid();
+    }
+  </script>
+  <script>
+    function createNeonArrowSVG(rotDeg) {
+      return `
+        <svg width="34" height="34" viewBox="0 0 40 40" style="transform: rotate(${rotDeg}deg);">
+          <line x1="6" y1="20" x2="28" y2="20" stroke="#00f3ff" stroke-width="4.5" stroke-linecap="round" />
+          <polygon points="36,20 23,11 23,29" fill="#ffffff" />
+          <circle cx="31" cy="20" r="3" fill="#00ff88" />
+        </svg>
+      `;
+    }
+
+    function renderGrid(hintR = -1, hintC = -1) {
+      const gridEl = document.getElementById('rescueGrid');
+      gridEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+      gridEl.innerHTML = '';
+
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          const cellData = board[r][c];
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'cell';
+          cellDiv.id = `cell-${r}-${c}`;
+
+          if (cellData) {
+            if (cellData.type === 'TARGET') {
+              cellDiv.classList.add('target-cell');
+              cellDiv.innerText = cellData.emoji;
+            } else if (cellData.type === 'ARROW') {
+              cellDiv.classList.add('has-arrow');
+              if (r === hintR && c === hintC) {
+                cellDiv.classList.add('hinted');
+              }
+              cellDiv.innerHTML = createNeonArrowSVG(cellData.dir.rot);
+              cellDiv.onclick = () => onArrowTap(r, c, cellDiv);
+            }
+          }
+
+          gridEl.appendChild(cellDiv);
+        }
       }
+    }
+
+    function onArrowTap(r, c, cellEl) {
+      if (levelWon || lives <= 0) return;
+      const item = board[r][c];
+      if (!item || item.type !== 'ARROW') return;
+
+      if (isPathClear(r, c, item.dir)) {
+        // Slide-out animation & remove arrow
+        playMazeSfx('fly');
+        if (navigator.vibrate) navigator.vibrate(35);
+
+        cellEl.style.transform = `translate(${item.dir.dc * 45}px, ${item.dir.dr * 45}px) scale(0.6)`;
+        cellEl.style.opacity = '0';
+        board[r][c] = null;
+
+        setTimeout(() => {
+          renderGrid();
+          checkRescueWin();
+        }, 170);
+      } else {
+        // Blocked by another arrow or center target
+        playMazeSfx('block');
+        if (navigator.vibrate) navigator.vibrate(110);
+        cellEl.classList.add('blocked-shake');
+        setTimeout(() => cellEl.classList.remove('blocked-shake'), 350);
+
+        lives--;
+        updateHeartsUI();
+        if (lives <= 0) {
+          setTimeout(() => {
+            document.getElementById('loseModal').style.display = 'flex';
+          }, 320);
+        }
+      }
+    }
+
+    function checkRescueWin() {
+      let arrowsRemaining = 0;
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          if (board[r][c] && board[r][c].type === 'ARROW') {
+            arrowsRemaining++;
+          }
+        }
+      }
+
+      if (arrowsRemaining === 0) {
+        levelWon = true;
+        playMazeSfx('win');
+        addPoints(5);
+        document.getElementById('winTitle').innerText = `🎉 Level ${currentLevel} Rescued!`;
+        setTimeout(() => {
+          document.getElementById('winModal').style.display = 'flex';
+          if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
+        }, 420);
+      }
+    }
+  </script>
+  <script>
+    function nextLevel() {
+      initLevel(currentLevel + 1);
+    }
+
+    function minusFiveLevelsAd() {
+      const goBack = () => {
+        const targetLvl = Math.max(1, currentLevel - 5);
+        initLevel(targetLvl);
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(goBack);
+      else goBack();
     }
 
     function useHint() {
-      const free = arrows.find(function(a) { return !a.sliding && isArrowFree(a); });
-      if (!free) return;
-      const apply = function() { hintId = free.id; };
-      if (typeof showRewardedAd === 'function') showRewardedAd(apply); else apply();
-    }
-
-    function nextLevel() {
-      level++;
-      localStorage.setItem('na_maze_lvl', level);
-      initLevel();
-    }
-    function draw() {
-      tick += 0.06;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.save();
-
-      if (shake > 0) {
-        ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
-        shake--;
-      }
-
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
-      for (let r = 0; r < GRID; r++) {
-        for (let c = 0; c < GRID; c++) {
-          if (isCenterCell(r, c)) continue;
-          ctx.beginPath();
-          ctx.arc((c + 0.5) * CELL, (r + 0.5) * CELL, 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      const podSize = CELL * 1.85;
-      const item = getCurrentItem();
-
-      ctx.save();
-      ctx.translate(cx, cy);
-
-      if (cageUnlocked) {
-        rescueScale = Math.min(rescueScale + 0.03, 1.45);
-        ctx.scale(rescueScale, rescueScale);
-      } else if (shockTimer > 0) {
-        const progress = shockTimer / 22;
-        const zoomSpike = 1 + Math.sin(progress * Math.PI) * 0.42;
-        ctx.translate((Math.random() - 0.5) * 7 * progress, (Math.random() - 0.5) * 7 * progress);
-        ctx.scale(zoomSpike, zoomSpike);
-        shockTimer--;
-      }
-
-      ctx.fillStyle = shockTimer > 0 ? '#3d1022' : '#151c33';
-      ctx.beginPath(); ctx.arc(0, 0, podSize * 0.48, 0, Math.PI * 2); ctx.fill();
-
-      ctx.font = Math.floor(CELL * 1.25) + 'px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(shockTimer > 10 ? '😱' : item.icon, 0, 3);
-
-      if (!cageUnlocked) {
-        ctx.strokeStyle = shockTimer > 0 ? '#ff2a6d' : '#ffd700';
-        ctx.lineWidth = shockTimer > 0 ? 4.5 : 3;
-        ctx.shadowColor = shockTimer > 0 ? '#ff2a6d' : '#ffd700';
-        ctx.shadowBlur = shockTimer > 0 ? 22 : (12 + Math.sin(tick) * 4);
-        ctx.beginPath(); ctx.arc(0, 0, podSize * 0.48, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.restore();
-
-      for (let i = arrows.length - 1; i >= 0; i--) {
-        const a = arrows[i];
-        if (a.sliding) {
-          a.offset += 14;
-          if (a.offset > canvas.width + 260) {
-            arrows.splice(i, 1);
-            if (arrows.length === 0 && !cageUnlocked) {
-              cageUnlocked = true;
-              playSound('rescue');
-              spawnBurst(cx, cy, '#ffd700', 35);
-              points += 12;
-              localStorage.setItem('na_points', points);
-              document.getElementById('pts').textContent = points;
-              document.getElementById('win-emoji').textContent = item.icon;
-              document.getElementById('win-msg').innerHTML = 'You rescued the <strong>' + item.name + '</strong>! (+12 Points)';
-              if (level % 3 === 0 && typeof showInterstitialAd === 'function') showInterstitialAd();
-              setTimeout(function() {
-                document.getElementById('win-modal').classList.add('active');
-                if (typeof checkLevelMilestones === 'function') checkLevelMilestones(level);
-              }, 850);
+      if (levelWon || lives <= 0) return;
+      const highlightClearArrow = () => {
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            const item = board[r][c];
+            if (item && item.type === 'ARROW' && isPathClear(r, c, item.dir)) {
+              renderGrid(r, c);
+              return;
             }
-            continue;
           }
         }
-        if (a.bump > 0) a.bump--;
+      };
 
-        const d = DIRS[a.dir];
-        const dist = a.offset + (a.bump > 0 ? Math.sin(a.bump) * 5 : 0);
-        const ox = d.dc * dist;
-        const oy = d.dr * dist;
-
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        const isHint = (a.id === hintId);
-        const flash = isHint ? (Math.sin(tick * 4) > 0) : false;
-
-        ctx.lineWidth = isHint ? Math.max(6, CELL * 0.24) : Math.max(4, CELL * 0.17);
-        ctx.strokeStyle = isHint ? (flash ? '#ffffff' : '#ffd700') : a.color;
-        ctx.shadowColor = isHint ? (flash ? '#ffffff' : '#ff9900') : a.color;
-        ctx.shadowBlur = isHint ? (flash ? 28 : 14) : 10;
-
-        ctx.beginPath();
-        a.cells.forEach(function(cell, idx) {
-          const px = (cell.c + 0.5) * CELL + ox;
-          const py = (cell.r + 0.5) * CELL + oy;
-          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        });
-        ctx.stroke();
-
-        const head = a.cells[a.cells.length - 1];
-        const hx = (head.c + 0.5) * CELL + ox + d.dc * (CELL * 0.25);
-        const hy = (head.r + 0.5) * CELL + oy + d.dr * (CELL * 0.25);
-        const ang = Math.atan2(d.dr, d.dc);
-        const hs = isHint ? (CELL * 0.30) : (CELL * 0.26);
-
-        ctx.fillStyle = isHint ? (flash ? '#ff2a6d' : '#ffffff') : '#ffffff';
-        ctx.shadowColor = '#ffffff';
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.moveTo(hx + Math.cos(ang) * hs, hy + Math.sin(ang) * hs);
-        ctx.lineTo(hx + Math.cos(ang + 2.5) * hs, hy + Math.sin(ang + 2.5) * hs);
-        ctx.lineTo(hx + Math.cos(ang - 2.5) * hs, hy + Math.sin(ang - 2.5) * hs);
-        ctx.closePath();
-        ctx.fill();
-
-        if (a.locked) {
-          ctx.shadowBlur = 0;
-          ctx.font = Math.floor(CELL * 0.45) + 'px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('🔒', (head.c + 0.5) * CELL + ox, (head.r + 0.5) * CELL + oy);
-        }
-        ctx.restore();
-      }
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        let p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.life -= 0.035;
-        if (p.life <= 0) { particles.splice(i, 1); continue; }
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      ctx.restore();
-      requestAnimationFrame(draw);
+      if (typeof showRewardedAd === 'function') showRewardedAd(highlightClearArrow);
+      else highlightClearArrow();
     }
 
-    initLevel();
-    draw();
+    initLevel(currentLevel);
   </script>
 </body>
 </html>
