@@ -1127,7 +1127,220 @@
     }
 
     initLevel(currentLevel);
-    renderBlastGame();
+      <script>
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (cx - rect.left) * (canvas.width / rect.width),
+        y: (cy - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (levelEnded) return;
+      draggingIdx = -1;
+      hoverCell = null;
+      hasMovedFar = false;
+
+      const pt = getCanvasCoords(e);
+      pointerDownPos = pt;
+
+      if (pt.y >= TRAY_TOP_Y - 12) {
+        for (let i = 0; i < trayPieces.length; i++) {
+          if (!trayPieces[i].used && Math.abs(pt.x - trayPieces[i].homeX) < 54) {
+            draggingIdx = i;
+            dragX = pt.x;
+            dragY = pt.y - 54;
+            break;
+          }
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (draggingIdx === -1 || levelEnded) return;
+      const pt = getCanvasCoords(e);
+
+      if (pointerDownPos && Math.hypot(pt.x - pointerDownPos.x, pt.y - pointerDownPos.y) > 10) {
+        hasMovedFar = true;
+      }
+
+      dragX = pt.x;
+      dragY = pt.y - 54;
+
+      const shape = trayPieces[draggingIdx].shape;
+      const pieceW = shape[0].length * CELL_SZ;
+      const pieceH = shape.length * CELL_SZ;
+      const topLeftX = dragX - pieceW / 2;
+      const topLeftY = dragY - pieceH / 2;
+
+      const c = Math.round((topLeftX - BOARD_X) / CELL_SZ);
+      const r = Math.round((topLeftY - BOARD_Y) / CELL_SZ);
+
+      if (r >= -1 && r < GRID_N && c >= -1 && c < GRID_N) {
+        hoverCell = { r: r, c: c, valid: canPlaceShapeAt(shape, r, c) };
+      } else {
+        hoverCell = null;
+      }
+    });
+
+    function finishPointerAction() {
+      if (draggingIdx === -1) return;
+      if (!hasMovedFar) {
+        rotateSingleTrayPiece(draggingIdx);
+      } else if (hoverCell && hoverCell.valid) {
+        placePieceOnBoard(draggingIdx, hoverCell.r, hoverCell.c);
+      }
+      draggingIdx = -1;
+      hoverCell = null;
+      pointerDownPos = null;
+    }
+
+    canvas.addEventListener('pointerup', finishPointerAction);
+    canvas.addEventListener('pointercancel', () => {
+      draggingIdx = -1;
+      hoverCell = null;
+      pointerDownPos = null;
+    });
+
+    function drawNeonBlock(targetCtx, x, y, size, color, alpha) {
+      targetCtx.save();
+      targetCtx.globalAlpha = alpha;
+      targetCtx.fillStyle = color;
+      targetCtx.beginPath();
+      targetCtx.roundRect(x + 1.5, y + 1.5, size - 3, size - 3, 6);
+      targetCtx.fill();
+
+      // Bright White Outline & Glossy Top Highlight
+      targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      targetCtx.lineWidth = 1.2;
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      targetCtx.fillRect(x + 4, y + 4, size - 8, 4);
+      targetCtx.restore();
+    }
+
+    function renderBlastGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!levelEnded && (trayPieces.length === 0 || trayPieces.every(p => p.used))) {
+        spawnTrayPieces(false);
+      }
+
+      // Outer Glowing Frame around 8x8 Board
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(BOARD_X - 4, BOARD_Y - 4, GRID_N * CELL_SZ + 8, GRID_N * CELL_SZ + 8, 10);
+      ctx.stroke();
+
+      // 1. Draw 8x8 Grid with High-Contrast Visible Borders!
+      for (let r = 0; r < GRID_N; r++) {
+        for (let c = 0; c < GRID_N; c++) {
+          const bx = BOARD_X + c * CELL_SZ;
+          const by = BOARD_Y + r * CELL_SZ;
+
+          // Brighter Alternating Grid Cells + Crisp Cyan-White Border
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#1e293b' : '#26354d';
+          ctx.beginPath();
+          ctx.roundRect(bx + 1.5, by + 1.5, CELL_SZ - 3, CELL_SZ - 3, 6);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          if (board[r][c] !== null) {
+            drawNeonBlock(ctx, bx, by, CELL_SZ, board[r][c], 1);
+          }
+        }
+      }
+
+      // 2. Draw Bottom Block Tray Zone
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.55)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(12, TRAY_TOP_Y, canvas.width - 24, 82, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // 3. Draw Shadow Preview While Dragging
+      if (draggingIdx !== -1 && hoverCell) {
+        const p = trayPieces[draggingIdx];
+        const previewColor = hoverCell.valid ? p.color : '#ff2a6d';
+        for (let r = 0; r < p.shape.length; r++) {
+          for (let c = 0; c < p.shape[r].length; c++) {
+            if (p.shape[r][c] === 1) {
+              const gr = hoverCell.r + r;
+              const gc = hoverCell.c + c;
+              if (gr >= 0 && gr < GRID_N && gc >= 0 && gc < GRID_N) {
+                drawNeonBlock(ctx, BOARD_X + gc * CELL_SZ, BOARD_Y + gr * CELL_SZ, CELL_SZ, previewColor, 0.5);
+              }
+            }
+          }
+        }
+      }
+
+      // 4. Draw 3 Tray Pieces Inside Bottom Tray Zone
+      const miniCell = 16;
+      for (let i = 0; i < trayPieces.length; i++) {
+        const p = trayPieces[i];
+        if (p.used || i === draggingIdx) continue;
+        const w = p.shape[0].length * miniCell;
+        const h = p.shape.length * miniCell;
+        const ox = p.homeX - w / 2;
+        const oy = p.homeY - h / 2;
+
+        for (let r = 0; r < p.shape.length; r++) {
+          for (let c = 0; c < p.shape[r].length; c++) {
+            if (p.shape[r][c] === 1) {
+              drawNeonBlock(ctx, ox + c * miniCell, oy + r * miniCell, miniCell, p.color, 1);
+            }
+          }
+        }
+      }
+
+      // 5. Draw Actively Dragged Piece at Full Size
+      if (draggingIdx !== -1) {
+        const p = trayPieces[draggingIdx];
+        const w = p.shape[0].length * CELL_SZ;
+        const h = p.shape.length * CELL_SZ;
+        const ox = dragX - w / 2;
+        const oy = dragY - h / 2;
+
+        for (let r = 0; r < p.shape.length; r++) {
+          for (let c = 0; c < p.shape[r].length; c++) {
+            if (p.shape[r][c] === 1) {
+              drawNeonBlock(ctx, ox + c * CELL_SZ, oy + r * CELL_SZ, CELL_SZ, p.color, 0.95);
+            }
+          }
+        }
+      }
+
+      // 6. Draw Line-Clear Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.alpha -= 0.04;
+        if (pt.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = pt.alpha;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, 5, 5);
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(renderBlastGame);
+    }
+  </script>
+
   </script>
 </body>
 </html>
