@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Ludo & Snakes King - Play & Win</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff2a6d;
+      --neon-green: #00ff88;
+      --neon-amber: #ffbe0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1b1440 0%, var(--bg-dark) 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      padding-bottom: 58px;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(12, 18, 30, 0.95);
+      border-bottom: 1px solid rgba(0, 243, 255, 0.35);
+      z-index: 10;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .level-badge {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.55);
+    }
+
+    .right-tools {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .help-btn {
+      background: rgba(0, 243, 255, 0.18);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wallet-pill {
+      background: #0f172a;
+      border: 1px solid var(--neon-amber);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--neon-amber);
+    }
+
+    .turn-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 12px;
+      background: rgba(15, 23, 42, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .turn-pill {
+      padding: 4px 11px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 900;
+      background: rgba(255, 42, 109, 0.2);
+      border: 1.5px solid #ff2a6d;
+      color: #fff;
+    }
+
+    .status-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 115px;
+    }
+
+    .status-msg {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--neon-amber);
+    }
+
+    /* Smooth AI Progress Bar */
+    .ai-prog-wrap {
+      width: 105px;
+      height: 10px;
+      background: #0f172a;
+      border: 1.5px solid var(--neon-amber);
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .ai-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffbe0b, #00ff88);
+      transition: width 0.08s linear;
+    }
+
+    .timer-pill {
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(0, 255, 136, 0.15);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+    }
+  </style>
+  <style>
+    .hindi-tip {
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffbe0b;
+      padding: 3px 8px 2px;
+      line-height: 1.3;
+    }
+
+    .hindi-bold {
+      display: block;
+      margin-top: 5px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffbe0b;
+      line-height: 1.38;
+    }
+
+    .board-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2px;
+      position: relative;
+    }
+
+    #boardCanvas {
+      background: #0b1120;
+      border: 2.5px solid rgba(0, 243, 255, 0.55);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9);
+      touch-action: none;
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 10px 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.hint-btn {
+      border: 1.5px solid var(--neon-amber);
+      background: rgba(255, 190, 11, 0.2);
+      color: var(--neon-amber);
+    }
+
+    .dice-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      border: 3px solid var(--neon-cyan);
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      color: #fff;
+      font-size: 32px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 243, 255, 0.5);
+      transition: transform 0.1s ease;
+    }
+
+    .dice-btn:active { transform: scale(0.9); }
+    .dice-btn.rolling { animation: diceShake 0.16s linear infinite; }
+
+    @keyframes diceShake {
+      0% { transform: rotate(-12deg) scale(1.08); }
+      50% { transform: rotate(12deg) scale(1.12); }
+      100% { transform: rotate(-12deg) scale(1.08); }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.95);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      background: linear-gradient(165deg, #1e293b, #0c1322);
+      border: 2px solid var(--neon-green);
+      border-radius: 22px;
+      padding: 15px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 0 32px rgba(0, 255, 136, 0.28);
+    }
+
+    .player-count-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 7px 0 10px;
+    }
+
+    .p-chip {
+      padding: 7px 2px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: #0f172a;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .p-chip.active {
+      border-color: var(--neon-green);
+      background: rgba(0, 255, 136, 0.22);
+      color: var(--neon-green);
+    }
+
+    /* Attractive Play-Store Style Game Cards */
+    .game-select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 8px 0 10px;
+    }
+
+    .game-choice-card {
+      border-radius: 18px;
+      padding: 12px 8px;
+      cursor: pointer;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s ease;
+    }
+
+    .game-choice-card:active { transform: scale(0.95); }
+
+    .card-ludo {
+      background: linear-gradient(145deg, #3b0d26, #161b33);
+      border: 2px solid #ff2a6d;
+      box-shadow: 0 6px 18px rgba(255, 42, 109, 0.3);
+    }
+
+    .card-snakes {
+      background: linear-gradient(145deg, #0b3b24, #161b33);
+      border: 2px solid #00ff88;
+      box-shadow: 0 6px 18px rgba(0, 255, 136, 0.3);
+    }
+
+    .play-pill-mini {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #041e2c;
+    }
+
+    .demo-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    #demoCanvas {
+      background: #070d19;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 14px;
+      margin: 6px auto 8px;
+      display: block;
+    }
+
+    .demo-caption {
+      background: rgba(255, 190, 11, 0.14);
+      border: 1px solid rgba(255, 190, 11, 0.45);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffbe0b;
+      margin-bottom: 10px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--neon-green), #059669);
+      color: #022c22;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 7px;
+      text-decoration: none;
+      display: block;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <a href="index.html" class="back-btn">🏠 Home</a>
+    <div class="level-badge" id="gameTitleBadge">🎲 LUDO LVL 1</div>
+    <div class="right-tools">
+      <button class="help-btn" onclick="openLiveDemo(activeMode)">🎬 Help</button>
+      <div class="wallet-pill">🪙 <span id="walletDisplay">0</span></div>
+    </div>
+  </div>
+
+  <div class="turn-bar">
+    <div class="turn-pill" id="turnBadge">🔴 Red's Turn</div>
+    <div class="status-area">
+      <div class="status-msg" id="diceStatusText">🎲 Tap Dice!</div>
+      <div class="ai-prog-wrap" id="aiProgWrap">
+        <div class="ai-prog-fill" id="aiProgFill"></div>
+      </div>
+    </div>
+    <div class="timer-pill">⏱ <span id="timerText">15</span>s</div>
+  </div>
+
+  <div class="hindi-tip" id="hindiTipText">6 आने पर गोटी बाहर निकालें • सारी गोटियाँ काटने पर +5 बोनस!</div>
+
+  <div class="board-wrap">
+    <canvas id="boardCanvas" width="345" height="345"></canvas>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="openDashboard()">🎮 Games</button>
+    <button class="ctrl-btn" onclick="rerollDiceAd()">🎬 Re-Roll</button>
+    <button class="dice-btn" id="diceBtn" onclick="rollDice()">🎲</button>
+    <button class="ctrl-btn hint-btn" onclick="useHintSix()">💡 Hint (6)</button>
+  </div>
+  <!-- Attractive Play-Store Style 2-in-1 Board Games Dashboard -->
+  <div class="modal-overlay" id="dashboardModal" style="display: flex;">
+    <div class="modal-card" style="border-color: var(--neon-cyan);">
+      <div style="font-size: 21px; font-weight: 900; color: #fff; letter-spacing: 0.5px;">
+        👑 <span style="color: var(--neon-amber);">ROYAL BOARD ARENA</span> 👑
+      </div>
+
+      <div style="background: rgba(15,23,42,0.9); padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255,190,11,0.45); margin: 7px 0;">
+        <span class="hindi-bold" style="margin-top: 0; font-size: 13.5px;">
+          "यह गेम कैसे खेलते हैं आपको नहीं पता तो Help दबाइए, नहीं तो नीचे से गेम चुनकर आगे बढ़िए!"
+        </span>
+      </div>
+
+      <div style="font-size: 11px; font-weight: 800; color: #94a3b8;">1. SELECT PLAYERS (खिलाड़ी चुनें):</div>
+      <div class="player-count-row">
+        <button class="p-chip active" id="pBtn1" onclick="setPlayerCount(1)">💻 1P AI</button>
+        <button class="p-chip" id="pBtn2" onclick="setPlayerCount(2)">👥 2P</button>
+        <button class="p-chip" id="pBtn3" onclick="setPlayerCount(3)">👨‍👩‍👦 3P</button>
+        <button class="p-chip" id="pBtn4" onclick="setPlayerCount(4)">👨‍👩‍👧‍👦 4P</button>
+      </div>
+
+      <div style="font-size: 11px; font-weight: 800; color: #94a3b8;">2. CHOOSE GAME TO PLAY (गेम चुनें):</div>
+      <div class="game-select-grid">
+        <div class="game-choice-card card-ludo" onclick="launchBoardGame('LUDO')">
+          <div style="font-size: 36px;">🎲👑</div>
+          <div style="font-size: 14.5px; font-weight: 900; color: #fff; margin-top: 3px;">LUDO KING</div>
+          <div style="font-size: 11px; color: #ff759f; font-weight: 700;">3D Classic Board</div>
+          <span class="play-pill-mini" style="background: #ff2a6d; color: #fff;">PLAY ▶</span>
+        </div>
+
+        <div class="game-choice-card card-snakes" onclick="launchBoardGame('SNAKES')">
+          <div style="font-size: 36px;">🐍🪜</div>
+          <div style="font-size: 14.5px; font-weight: 900; color: #fff; margin-top: 3px;">SNAKES & LADDERS</div>
+          <div style="font-size: 11px; color: #86efac; font-weight: 700;">साँप-सीढ़ी (1-100)</div>
+          <span class="play-pill-mini" style="background: #00ff88; color: #022c22;">PLAY ▶</span>
+        </div>
+      </div>
+
+      <div class="demo-btn-row">
+        <button class="primary-btn" style="background: linear-gradient(90deg, #ff2a6d, #e11d48); color: #fff; margin-bottom: 0; font-size: 12.5px;" onclick="openLiveDemo('LUDO')">🎬 Ludo Help</button>
+        <button class="primary-btn" style="background: linear-gradient(90deg, #00f3ff, #0284c7); color: #041e2c; margin-bottom: 0; font-size: 12.5px;" onclick="openLiveDemo('SNAKES')">🎬 Snakes Help</button>
+      </div>
+      <a href="index.html" class="secondary-btn" style="margin-top: 8px;">🏠 Home</a>
+    </div>
+  </div>
+
+  <!-- Live Animated Gameplay Demo Modal (Supports BOTH Ludo & Snakes!) -->
+  <div class="modal-overlay" id="demoModal">
+    <div class="modal-card" style="border-color: var(--neon-amber);">
+      <div style="font-size: 18px; font-weight: 900; color: var(--neon-amber);" id="demoModalTitle">🎬 लाइव डेमो: ऐसे खेलें!</div>
+      <canvas id="demoCanvas" width="275" height="235"></canvas>
+      <div class="demo-caption" id="demoCaptionText">
+        1. नीचे दिए गए पासे 🎲 पर टैप करके उसे घुमाएं...
+      </div>
+      <button class="primary-btn" onclick="closeLiveDemo()">✅ समझ गया! गेम शुरू करें ▶</button>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-card">
+      <div style="font-size: 22px; font-weight: 900; color: var(--neon-green);" id="winTitle">🏆 RED WINS!</div>
+      <div style="font-size: 13.5px; color: #e2e8f0; margin: 8px 0;">
+        <span class="hindi-bold">शानदार जीत! आपने यह लेवल पूरा कर लिया है और +5 पॉइंट्स जीते हैं!</span>
+      </div>
+      <div style="background: rgba(255,190,11,0.16); border: 1px dashed var(--neon-amber); color: var(--neon-amber); font-size: 17px; font-weight: 800; padding: 10px; border-radius: 12px; margin-bottom: 12px;">
+        +5 Points Added! 🪙
+      </div>
+      <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
+      <a href="index.html" class="secondary-btn">🏠 Home</a>
+    </div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script>
+    const canvas = document.getElementById('boardCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let activeMode = 'LUDO';
+    let playerCount = 1;
+    let currentLevel = parseInt(localStorage.getItem('na_ludo_level') || '1', 10);
+
+    const DICE_ICONS = Array.of('🎲', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅');
+    const PLAYER_META = Array.of(
+      { name: 'Red',    color: '#ff2a6d', light: '#ff759f', emoji: '🔴' },
+      { name: 'Green',  color: '#00ff88', light: '#86efac', emoji: '🟢' },
+      { name: 'Yellow', color: '#ffbe0b', light: '#fef08a', emoji: '🟡' },
+      { name: 'Blue',   color: '#00f3ff', light: '#7dd3fc', emoji: '🔵' }
+    );
+
+    const LUDO_MAIN_TRACK = Array.of(
+      [6,1],[6,2],[6,3],[6,4],[6,5],
+      [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+      [0,7],[0,8],
+      [1,8],[2,8],[3,8],[4,8],[5,8],
+      [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+      [7,14],[8,14],
+      [8,13],[8,12],[8,11],[8,10],[8,9],
+      [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+      [14,7],[14,6],
+      [13,6],[12,6],[11,6],[10,6],[9,6],
+      [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+      [7,0],[6,0]
+    );
+
+    const LUDO_HOME_LANES = Array.of(
+      Array.of([7,1],[7,2],[7,3],[7,4],[7,5],[7,6]),
+      Array.of([1,7],[2,7],[3,7],[4,7],[5,7],[6,7]),
+      Array.of([7,13],[7,12],[7,11],[7,10],[7,9],[7,8]),
+      Array.of([13,7],[12,7],[11,7],[10,7],[9,7],[8,7])
+    );
+
+    const LUDO_START_OFFSETS = Array.of(0, 13, 26, 39);
+    const LUDO_STAR_CELLS = Array.of([6,1],[2,6],[1,8],[6,12],[8,13],[12,8],[13,6],[8,2]);
+
+    const LUDO_YARD_SLOTS = Array.of(
+      Array.of([2.1,2.1],[2.1,3.9],[3.9,2.1],[3.9,3.9]),
+      Array.of([2.1,11.1],[2.1,12.9],[3.9,11.1],[3.9,12.9]),
+      Array.of([11.1,11.1],[11.1,12.9],[12.9,11.1],[12.9,12.9]),
+      Array.of([11.1,2.1],[11.1,3.9],[12.9,2.1],[12.9,3.9])
+    );
+
+    // Rich Snakes & Ladders Coordinates (1 to 100)
+    const LADDERS_LIST = Array.of(
+      { from: 4,  to: 25 },
+      { from: 13, to: 46 },
+      { from: 22, to: 58 },
+      { from: 33, to: 49 },
+      { from: 42, to: 63 },
+      { from: 50, to: 69 },
+      { from: 62, to: 81 },
+      { from: 74, to: 92 }
+    );
+
+    const SNAKES_LIST = Array.of(
+      { head: 27, tail: 5,  col1: '#ff2a6d', col2: '#ffbe0b' },
+      { head: 40, tail: 3,  col1: '#a855f7', col2: '#00f3ff' },
+      { head: 43, tail: 18, col1: '#f97316', col2: '#fef08a' },
+      { head: 54, tail: 31, col1: '#ec4899', col2: '#fbcfe8' },
+      { head: 66, tail: 45, col1: '#ef4444', col2: '#fde047' },
+      { head: 76, tail: 58, col1: '#8b5cf6', col2: '#38bdf8' },
+      { head: 89, tail: 53, col1: '#ff2a6d', col2: '#00ff88' },
+      { head: 99, tail: 41, col1: '#dc2626', col2: '#fbbf24' }
+    );
+
+    let turnIdx = 0;
+    let diceValue = 0;
+    let canRoll = true;
+    let isRolling = false;
+    let isAnimatingMove = false;
+    let turnSeconds = 15;
+    let timerInterval = null;
+    let aiProgTimer = null;
+    let levelEnded = false;
+    let wipeoutBonusGiven = false;
+
+    let ludoPawns = new Array();
+    let snakePositions = new Array();
+
+    function playBoardSfx(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
+
+        if (type === 'dice') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.1);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+          osc.start(now); osc.stop(now + 0.1);
+        } else if (type === 'step') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+          osc.start(now); osc.stop(now + 0.06);
+        } else if (type === 'cut') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.25);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'win') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          osc.frequency.setValueAtTime(1046, now + 0.3);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+          osc.start(now); osc.stop(now + 0.48);
+        }
+      } catch (e) {}
+    }
+
+    function updateWalletUI() {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10);
+      document.getElementById('walletDisplay').innerText = pts;
+    }
+
+    function addPoints(amount) {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10) + amount;
+      localStorage.setItem('na_points', pts);
+      updateWalletUI();
+    }
+
+    function openDashboard() {
+      document.getElementById('dashboardModal').style.display = 'flex';
+    }
+
+    function setPlayerCount(cnt) {
+      playerCount = cnt;
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById('pBtn' + i);
+        if (btn) btn.classList.toggle('active', i === cnt);
+      }
+    }
+
+    function launchBoardGame(mode) {
+      activeMode = mode;
+      document.getElementById('dashboardModal').style.display = 'none';
+      initBoardMatch(currentLevel);
+    }
+  </script>
+  <script>
+    function getActivePlayerIndices() {
+      if (playerCount === 1 || playerCount === 2) return Array.of(0, 2);
+      if (playerCount === 3) return Array.of(0, 1, 2);
+      return Array.of(0, 1, 2, 3);
+    }
+
+    function isAiTurn() {
+      return (playerCount === 1 && turnIdx === 2);
+    }
+
+    function initBoardMatch(lvl) {
+      currentLevel = lvl;
+      localStorage.setItem('na_ludo_level', currentLevel);
+
+      levelEnded = false;
+      wipeoutBonusGiven = false;
+      turnIdx = 0;
+      diceValue = 0;
+      canRoll = true;
+      isRolling = false;
+      isAnimatingMove = false;
+      clearInterval(aiProgTimer);
+
+      ludoPawns = Array.of(
+        Array.of(-1, -1, -1, -1),
+        Array.of(-1, -1, -1, -1),
+        Array.of(-1, -1, -1, -1),
+        Array.of(-1, -1, -1, -1)
+      );
+
+      snakePositions = Array.of(1, 1, 1, 1);
+
+      document.getElementById('winModal').style.display = 'none';
+      document.getElementById('gameTitleBadge').innerText =
+        (activeMode === 'LUDO' ? '🎲 LUDO LVL ' : '🐍 SNAKES LVL ') + currentLevel;
+
+      document.getElementById('hindiTipText').innerText = activeMode === 'LUDO'
+        ? '6 आने पर गोटी बाहर निकालें • सारी गोटियाँ काटने पर +5 बोनस!'
+        : 'सीढ़ी 🪜 से ऊपर चढ़ें और साँप 🐍 से बचकर 100 तक पहुंचें!';
+
+      updateWalletUI();
+      updateTurnHUD();
+      startTurnTimer();
+    }
+
+    function updateTurnHUD() {
+      const p = PLAYER_META[turnIdx];
+      const badge = document.getElementById('turnBadge');
+      const statusTxt = document.getElementById('diceStatusText');
+      const aiWrap = document.getElementById('aiProgWrap');
+
+      const aiTag = isAiTurn() ? ' (AI)' : '';
+      badge.innerText = `${p.emoji} ${p.name}${aiTag}'s Turn`;
+      badge.style.borderColor = p.color;
+      badge.style.background = p.color + '33';
+
+      document.getElementById('diceBtn').innerText = DICE_ICONS[diceValue] || '🎲';
+
+      if (isAiTurn() && canRoll) {
+        statusTxt.style.display = 'none';
+        aiWrap.style.display = 'block';
+      } else {
+        aiWrap.style.display = 'none';
+        statusTxt.style.display = 'block';
+        statusTxt.innerText = canRoll
+          ? '🎲 Tap Dice!'
+          : (activeMode === 'LUDO' ? `Rolled ${diceValue} — Tap Pawn!` : `Rolled: ${diceValue}`);
+      }
+    }
+
+    function triggerAiProgressBar() {
+      clearInterval(aiProgTimer);
+      const fill = document.getElementById('aiProgFill');
+      let pct = 0;
+      fill.style.width = '0%';
+
+      aiProgTimer = setInterval(() => {
+        pct += 14;
+        fill.style.width = Math.min(100, pct) + '%';
+        if (pct >= 100) {
+          clearInterval(aiProgTimer);
+          if (!levelEnded && canRoll && isAiTurn()) {
+            rollDice(true);
+          }
+        }
+      }, 65);
+    }
+
+    function startTurnTimer() {
+      clearInterval(timerInterval);
+      turnSeconds = 15;
+      document.getElementById('timerText').innerText = turnSeconds;
+
+      timerInterval = setInterval(() => {
+        if (levelEnded) {
+          clearInterval(timerInterval);
+          return;
+        }
+        turnSeconds--;
+        document.getElementById('timerText').innerText = Math.max(0, turnSeconds);
+
+        if (turnSeconds <= 0) {
+          clearInterval(timerInterval);
+          if (canRoll) {
+            rollDice(true);
+          } else if (activeMode === 'LUDO' && !isAnimatingMove) {
+            autoPlayBestLudoMove();
+          }
+        }
+      }, 1000);
+    }
+
+    function advanceToNextTurn() {
+      if (levelEnded) return;
+      const activeList = getActivePlayerIndices();
+      const pos = activeList.indexOf(turnIdx);
+      turnIdx = activeList[(pos + 1) % activeList.length];
+      diceValue = 0;
+      canRoll = true;
+      isRolling = false;
+      isAnimatingMove = false;
+      updateTurnHUD();
+      startTurnTimer();
+
+      if (isAiTurn()) {
+        triggerAiProgressBar();
+      }
+    }
+
+    function rollDice(fromSystem, forcedVal) {
+      if (levelEnded || !canRoll || isRolling || isAnimatingMove) return;
+      if (isAiTurn() && !fromSystem) return;
+
+      clearInterval(aiProgTimer);
+      isRolling = true;
+      const btn = document.getElementById('diceBtn');
+      btn.classList.add('rolling');
+      playBoardSfx('dice');
+
+      setTimeout(() => {
+        btn.classList.remove('rolling');
+        isRolling = false;
+        canRoll = false;
+        diceValue = forcedVal || (1 + Math.floor(Math.random() * 6));
+        btn.innerText = DICE_ICONS[diceValue];
+        updateTurnHUD();
+
+        if (activeMode === 'SNAKES') {
+          handleSnakesAndLaddersMove(diceValue);
+        } else {
+          handleLudoAfterRoll();
+        }
+      }, 360);
+    }
+
+    function handleSnakesAndLaddersMove(steps) {
+      let cur = snakePositions[turnIdx];
+      if (cur + steps > 100) {
+        document.getElementById('diceStatusText').innerText = 'Need Exact Number!';
+        setTimeout(advanceToNextTurn, 750);
+        return;
+      }
+
+      isAnimatingMove = true;
+      let moved = 0;
+      const stepTimer = setInterval(() => {
+        moved++;
+        snakePositions[turnIdx]++;
+        playBoardSfx('step');
+
+        if (moved >= steps) {
+          clearInterval(stepTimer);
+          const landed = snakePositions[turnIdx];
+
+          let ladderObj = null;
+          for (let i = 0; i < LADDERS_LIST.length; i++) {
+            if (LADDERS_LIST[i].from === landed) { ladderObj = LADDERS_LIST[i]; break; }
+          }
+
+          let snakeObj = null;
+          for (let i = 0; i < SNAKES_LIST.length; i++) {
+            if (SNAKES_LIST[i].head === landed) { snakeObj = SNAKES_LIST[i]; break; }
+          }
+
+          if (ladderObj) {
+            document.getElementById('diceStatusText').innerText = `🪜 LADDER UP! ${landed} ➔ ${ladderObj.to}`;
+            playBoardSfx('win');
+            setTimeout(() => {
+              snakePositions[turnIdx] = ladderObj.to;
+              isAnimatingMove = false;
+              finishSnakesTurn(steps);
+            }, 380);
+          } else if (snakeObj) {
+            document.getElementById('diceStatusText').innerText = `🐍 SNAKE BITE! ${landed} ➔ ${snakeObj.tail}`;
+            playBoardSfx('cut');
+            if (navigator.vibrate) navigator.vibrate(120);
+            setTimeout(() => {
+              snakePositions[turnIdx] = snakeObj.tail;
+              isAnimatingMove = false;
+              finishSnakesTurn(steps);
+            }, 380);
+          } else {
+            isAnimatingMove = false;
+            finishSnakesTurn(steps);
+          }
+        }
+      }, 155);
+    }
+
+    function finishSnakesTurn(rolledVal) {
+      if (snakePositions[turnIdx] >= 100) {
+        triggerMatchWin(turnIdx);
+        return;
+      }
+      if (rolledVal === 6) {
+        diceValue = 0;
+        canRoll = true;
+        updateTurnHUD();
+        document.getElementById('diceStatusText').innerText = '🎲 Rolled 6! Bonus Roll!';
+        startTurnTimer();
+        if (isAiTurn()) triggerAiProgressBar();
+      } else {
+        advanceToNextTurn();
+      }
+    }
+  </script>
+  <script>
+    function getValidLudoPawns(pIdx, roll) {
+      const valid = new Array();
+      const pawns = ludoPawns[pIdx];
+      for (let i = 0; i < 4; i++) {
+        const pos = pawns[i];
+        if (pos === -1 && roll === 6) valid.push(i);
+        else if (pos >= 0 && pos + roll <= 56) valid.push(i);
+      }
+      return valid;
+    }
+
+    function handleLudoAfterRoll() {
+      const valid = getValidLudoPawns(turnIdx, diceValue);
+
+      if (valid.length === 0) {
+        document.getElementById('diceStatusText').innerText = 'No Valid Move!';
+        setTimeout(advanceToNextTurn, 750);
+        return;
+      }
+
+      if (isAiTurn() || valid.length === 1) {
+        setTimeout(() => {
+          if (!levelEnded && !canRoll && !isAnimatingMove) {
+            moveLudoPawnSmooth(turnIdx, valid[0]);
+          }
+        }, 420);
+      } else {
+        document.getElementById('diceStatusText').innerText = `🎲 Rolled ${diceValue} — Tap Blinking Pawn!`;
+      }
+    }
+
+    function autoPlayBestLudoMove() {
+      const valid = getValidLudoPawns(turnIdx, diceValue);
+      if (valid.length > 0) moveLudoPawnSmooth(turnIdx, valid[0]);
+      else advanceToNextTurn();
+    }
+
+    function isStarCoordinate(r, c) {
+      for (let i = 0; i < LUDO_STAR_CELLS.length; i++) {
+        if (LUDO_STAR_CELLS[i][0] === r && LUDO_STAR_CELLS[i][1] === c) return true;
+      }
+      return false;
+    }
+
+    function getLudoPawnGridCoord(pIdx, pawnIdx) {
+      const step = ludoPawns[pIdx][pawnIdx];
+      if (step === -1) return LUDO_YARD_SLOTS[pIdx][pawnIdx];
+      if (step >= 51) {
+        const laneIdx = Math.min(5, step - 51);
+        const cell = LUDO_HOME_LANES[pIdx][laneIdx];
+        return Array.of(cell[0] + 0.5, cell[1] + 0.5);
+      }
+      const globalTrackIdx = (LUDO_START_OFFSETS[pIdx] + step) % 52;
+      const cell = LUDO_MAIN_TRACK[globalTrackIdx];
+      return Array.of(cell[0] + 0.5, cell[1] + 0.5);
+    }
+
+    // Smooth Step-by-Step Jumping Animation for Ludo Pawns!
+    function moveLudoPawnSmooth(pIdx, pawnIdx) {
+      if (levelEnded || canRoll || isAnimatingMove || pIdx !== turnIdx) return;
+      const cur = ludoPawns[pIdx][pawnIdx];
+      if (cur === -1 && diceValue !== 6) return;
+      if (cur >= 0 && cur + diceValue > 56) return;
+
+      isAnimatingMove = true;
+      const rolled = diceValue;
+
+      if (cur === -1) {
+        ludoPawns[pIdx][pawnIdx] = 0;
+        playBoardSfx('step');
+        setTimeout(() => finalizeLudoMove(pIdx, pawnIdx, rolled), 220);
+        return;
+      }
+
+      let hopsDone = 0;
+      const hopTimer = setInterval(() => {
+        hopsDone++;
+        ludoPawns[pIdx][pawnIdx]++;
+        playBoardSfx('step');
+        if (hopsDone >= rolled) {
+          clearInterval(hopTimer);
+          finalizeLudoMove(pIdx, pawnIdx, rolled);
+        }
+      }, 135);
+    }
+
+    function finalizeLudoMove(pIdx, pawnIdx, rolled) {
+      let capturedOpponent = false;
+      const newStep = ludoPawns[pIdx][pawnIdx];
+
+      if (newStep >= 0 && newStep <= 50) {
+        const myCoord = getLudoPawnGridCoord(pIdx, pawnIdx);
+        const mr = Math.floor(myCoord[0]);
+        const mc = Math.floor(myCoord[1]);
+
+        if (!isStarCoordinate(mr, mc)) {
+          const activeList = getActivePlayerIndices();
+          for (let a = 0; a < activeList.length; a++) {
+            const oppIdx = activeList[a];
+            if (oppIdx === pIdx) continue;
+            for (let op = 0; op < 4; op++) {
+              const oppStep = ludoPawns[oppIdx][op];
+              if (oppStep >= 0 && oppStep <= 50) {
+                const oppCoord = getLudoPawnGridCoord(oppIdx, op);
+                if (Math.floor(oppCoord[0]) === mr && Math.floor(oppCoord[1]) === mc) {
+                  ludoPawns[oppIdx][op] = -1;
+                  capturedOpponent = true;
+                  playBoardSfx('cut');
+                  if (navigator.vibrate) navigator.vibrate(110);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      if (pIdx === 0 && capturedOpponent && !wipeoutBonusGiven) {
+        let oppOutCount = 0;
+        const activeList = getActivePlayerIndices();
+        for (let a = 0; a < activeList.length; a++) {
+          const oppIdx = activeList[a];
+          if (oppIdx === 0) continue;
+          for (let op = 0; op < 4; op++) {
+            if (ludoPawns[oppIdx][op] >= 0 && ludoPawns[oppIdx][op] < 56) oppOutCount++;
+          }
+        }
+        if (oppOutCount === 0) {
+          wipeoutBonusGiven = true;
+          addPoints(5);
+          document.getElementById('hindiTipText').innerText = '🔥 SUPER WIPEOUT! सारी गोटियाँ काटने पर +5 बोनस पॉइंट्स मिले!';
+        }
+      }
+
+      isAnimatingMove = false;
+
+      if (ludoPawns[pIdx].every(st => st >= 56)) {
+        triggerMatchWin(pIdx);
+        return;
+      }
+
+      if (rolled === 6 || capturedOpponent || newStep === 56) {
+        diceValue = 0;
+        canRoll = true;
+        updateTurnHUD();
+        document.getElementById('diceStatusText').innerText = '🎲 Bonus Turn! Roll Again!';
+        startTurnTimer();
+        if (isAiTurn()) triggerAiProgressBar();
+      } else {
+        advanceToNextTurn();
+      }
+    }
+
+    function triggerMatchWin(winnerIdx) {
+      levelEnded = true;
+      clearInterval(timerInterval);
+      clearInterval(aiProgTimer);
+      playBoardSfx('win');
+      addPoints(5);
+      document.getElementById('winTitle').innerText = `🏆 ${PLAYER_META[winnerIdx].name.toUpperCase()} WINS!`;
+      setTimeout(() => {
+        document.getElementById('winModal').style.display = 'flex';
+        if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
+      }, 450);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (activeMode !== 'LUDO' || levelEnded || canRoll || isAiTurn() || isAnimatingMove) return;
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const cellSz = canvas.width / 15;
+
+      const valid = getValidLudoPawns(turnIdx, diceValue);
+      for (let i = 0; i < valid.length; i++) {
+        const pIdx = valid[i];
+        const coord = getLudoPawnGridCoord(turnIdx, pIdx);
+        const px = coord[1] * cellSz;
+        const py = coord[0] * cellSz;
+        if (Math.hypot(cx - px, cy - py) <= cellSz * 1.25) {
+          moveLudoPawnSmooth(turnIdx, pIdx);
+          break;
+        }
+      }
+    });
+  </script>
+  <script>
+    function drawLudoKingPawn(targetCtx, cx, cy, r, mainColor, lightColor, isPlayable) {
+      targetCtx.save();
+
+      // Continuous Bright Blinking Ring & Bounce when Pawn is Movable!
+      let bounceY = 0;
+      if (isPlayable) {
+        const blinkOn = Math.floor(Date.now() / 220) % 2 === 0;
+        bounceY = blinkOn ? -3 : 0;
+        targetCtx.strokeStyle = blinkOn ? '#ffffff' : '#ffbe0b';
+        targetCtx.lineWidth = blinkOn ? 3.2 : 1.8;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy + bounceY, r + (blinkOn ? 5 : 2), 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+
+      const py = cy + bounceY;
+
+      targetCtx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      targetCtx.beginPath();
+      targetCtx.ellipse(cx, cy + r * 0.65, r * 0.85, r * 0.4, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.beginPath();
+      targetCtx.arc(cx, py + r * 0.15, r * 0.82, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      const bodyGrad = targetCtx.createRadialGradient(cx - r * 0.25, py - r * 0.35, 1, cx, py, r);
+      bodyGrad.addColorStop(0, lightColor);
+      bodyGrad.addColorStop(0.65, mainColor);
+      bodyGrad.addColorStop(1, '#090d16');
+
+      targetCtx.fillStyle = bodyGrad;
+      targetCtx.beginPath();
+      targetCtx.moveTo(cx - r * 0.68, py + r * 0.28);
+      targetCtx.lineTo(cx, py - r * 0.85);
+      targetCtx.lineTo(cx + r * 0.68, py + r * 0.28);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.fillStyle = bodyGrad;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, py - r * 0.65, r * 0.44, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.strokeStyle = '#ffffff';
+      targetCtx.lineWidth = 1.2;
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      targetCtx.beginPath();
+      targetCtx.arc(cx - r * 0.15, py - r * 0.78, r * 0.14, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.restore();
+    }
+
+    function drawLudoKingBoard(targetCtx, size) {
+      const cell = size / 15;
+      targetCtx.clearRect(0, 0, size, size);
+
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const x = c * cell;
+          const y = r * cell;
+
+          if ((r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c > 8) || (r > 8 && c < 6)) continue;
+          if (r >= 6 && r <= 8 && c >= 6 && c <= 8) continue;
+
+          let fill = '#162035';
+          if ((r === 7 && c >= 1 && c <= 5) || (r === 6 && c === 1)) fill = 'rgba(255, 42, 109, 0.78)';
+          else if ((c === 7 && r >= 1 && r <= 5) || (r === 1 && c === 8)) fill = 'rgba(0, 255, 136, 0.75)';
+          else if ((r === 7 && c >= 9 && c <= 13) || (r === 8 && c === 13)) fill = 'rgba(255, 190, 11, 0.80)';
+          else if ((c === 7 && r >= 9 && r <= 13) || (r === 13 && c === 6)) fill = 'rgba(0, 243, 255, 0.78)';
+
+          targetCtx.fillStyle = fill;
+          targetCtx.fillRect(x, y, cell, cell);
+
+          targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+          targetCtx.lineWidth = 1.1;
+          targetCtx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+
+          if (isStarCoordinate(r, c)) {
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.font = `900 ${Math.round(cell * 0.62)}px sans-serif`;
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'middle';
+            targetCtx.fillText('★', x + cell / 2, y + cell / 2 + 1);
+          }
+        }
+      }
+
+      const yards = Array.of(
+        { r: 0, c: 0, color: '#ff2a6d', idx: 0 },
+        { r: 0, c: 9, color: '#00ff88', idx: 1 },
+        { r: 9, c: 9, color: '#ffbe0b', idx: 2 },
+        { r: 9, c: 0, color: '#00f3ff', idx: 3 }
+      );
+
+      for (let y = 0; y < yards.length; y++) {
+        const yd = yards[y];
+        const yx = yd.c * cell;
+        const yy = yd.r * cell;
+        const yw = 6 * cell;
+
+        targetCtx.fillStyle = yd.color;
+        targetCtx.fillRect(yx, yy, yw, yw);
+        targetCtx.strokeStyle = '#ffffff';
+        targetCtx.lineWidth = 1.5;
+        targetCtx.strokeRect(yx, yy, yw, yw);
+
+        targetCtx.fillStyle = '#0c1322';
+        targetCtx.beginPath();
+        targetCtx.roundRect(yx + cell * 0.9, yy + cell * 0.9, yw - cell * 1.8, yw - cell * 1.8, 12);
+        targetCtx.fill();
+        targetCtx.strokeStyle = 'rgba(255,255,255,0.5)';
+        targetCtx.stroke();
+
+        const slots = LUDO_YARD_SLOTS[yd.idx];
+        for (let s = 0; s < 4; s++) {
+          targetCtx.fillStyle = yd.color + '33';
+          targetCtx.strokeStyle = yd.color;
+          targetCtx.lineWidth = 2;
+          targetCtx.beginPath();
+          targetCtx.arc(slots[s][1] * cell, slots[s][0] * cell, cell * 0.56, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+        }
+      }
+
+      const cx0 = 6 * cell;
+      const cy0 = 6 * cell;
+      const cw = 3 * cell;
+      const midX = 7.5 * cell;
+      const midY = 7.5 * cell;
+
+      const tris = Array.of(
+        { pts: Array.of([cx0, cy0], [cx0, cy0 + cw], [midX, midY]), col: '#ff2a6d' },
+        { pts: Array.of([cx0, cy0], [cx0 + cw, cy0], [midX, midY]), col: '#00ff88' },
+        { pts: Array.of([cx0 + cw, cy0], [cx0 + cw, cy0 + cw], [midX, midY]), col: '#ffbe0b' },
+        { pts: Array.of([cx0, cy0 + cw], [cx0 + cw, cy0 + cw], [midX, midY]), col: '#00f3ff' }
+      );
+      for (let t = 0; t < tris.length; t++) {
+        targetCtx.fillStyle = tris[t].col;
+        targetCtx.beginPath();
+        targetCtx.moveTo(tris[t].pts[0][0], tris[t].pts[0][1]);
+        targetCtx.lineTo(tris[t].pts[1][0], tris[t].pts[1][1]);
+        targetCtx.lineTo(tris[t].pts[2][0], tris[t].pts[2][1]);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.strokeStyle = '#ffffff';
+        targetCtx.lineWidth = 1.2;
+        targetCtx.stroke();
+      }
+
+      const activeList = getActivePlayerIndices();
+      const movableList = (!canRoll && !isAiTurn() && !isAnimatingMove)
+        ? getValidLudoPawns(turnIdx, diceValue)
+        : new Array();
+
+      for (let a = 0; a < activeList.length; a++) {
+        const pIdx = activeList[a];
+        const meta = PLAYER_META[pIdx];
+        for (let pw = 0; pw < 4; pw++) {
+          const coord = getLudoPawnGridCoord(pIdx, pw);
+          const isPlayable = (pIdx === turnIdx && movableList.indexOf(pw) !== -1);
+          drawLudoKingPawn(targetCtx, coord[1] * cell, coord[0] * cell, cell * 0.44, meta.color, meta.light, isPlayable);
+        }
+      }
+    }
+  </script>
+  <script>
+    function getSnakeCellCenter(num, cellSz) {
+      const zeroIdx = num - 1;
+      const rowFromBottom = Math.floor(zeroIdx / 10);
+      const r = 9 - rowFromBottom;
+      let c = zeroIdx % 10;
+      if (rowFromBottom % 2 === 1) c = 9 - c;
+      return Array.of((c + 0.5) * cellSz, (r + 0.5) * cellSz);
+    }
+
+    // Draw Realistic 3D Wooden Ladder with Rails, Shadows & Rungs
+    function drawAttractiveLadder(targetCtx, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      const halfW = 7;
+
+      targetCtx.save();
+      targetCtx.translate(x1, y1);
+      targetCtx.rotate(ang);
+
+      // Soft Ground Shadow
+      targetCtx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+      targetCtx.lineWidth = 4;
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, -halfW + 3); targetCtx.lineTo(len, -halfW + 3);
+      targetCtx.moveTo(0, halfW + 3);  targetCtx.lineTo(len, halfW + 3);
+      targetCtx.stroke();
+
+      // Wooden Rungs (Steps)
+      const steps = Math.max(4, Math.floor(len / 13));
+      for (let s = 1; s < steps; s++) {
+        const rx = (s / steps) * len;
+        targetCtx.strokeStyle = '#fef08a';
+        targetCtx.lineWidth = 3;
+        targetCtx.beginPath();
+        targetCtx.moveTo(rx, -halfW);
+        targetCtx.lineTo(rx, halfW);
+        targetCtx.stroke();
+      }
+
+      // Golden-Amber Side Rails
+      targetCtx.strokeStyle = '#f59e0b';
+      targetCtx.lineWidth = 3.8;
+      targetCtx.lineCap = 'round';
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, -halfW); targetCtx.lineTo(len, -halfW);
+      targetCtx.moveTo(0, halfW);  targetCtx.lineTo(len, halfW);
+      targetCtx.stroke();
+
+      // Inner Shine Highlight
+      targetCtx.strokeStyle = '#fde047';
+      targetCtx.lineWidth = 1.2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, -halfW); targetCtx.lineTo(len, -halfW);
+      targetCtx.moveTo(0, halfW);  targetCtx.lineTo(len, halfW);
+      targetCtx.stroke();
+
+      targetCtx.restore();
+    }
+
+    // Draw Play-Store Style Curved Striped Snake with Eyes & Forked Tongue
+    function drawAttractiveSnake(targetCtx, hx, hy, tx, ty, col1, col2) {
+      const dx = tx - hx;
+      const dy = ty - hy;
+      const dist = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+
+      targetCtx.save();
+      targetCtx.translate(hx, hy);
+      targetCtx.rotate(ang);
+
+      // Draw Wavy Segmented Body from Head (0,0) to Tail (dist,0)
+      const segs = Math.max(14, Math.floor(dist / 6));
+      for (let i = segs; i >= 0; i--) {
+        const t = i / segs;
+        const sx = t * dist;
+        const wave = Math.sin(t * Math.PI * 3) * 11 * (1 - t * 0.5);
+        const radius = 7.5 * (1 - t * 0.72);
+
+        targetCtx.fillStyle = (i % 2 === 0) ? col1 : col2;
+        targetCtx.beginPath();
+        targetCtx.arc(sx, wave, Math.max(2, radius), 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      // Red Forked Tongue sticking out
+      targetCtx.strokeStyle = '#ff2a6d';
+      targetCtx.lineWidth = 1.6;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-7, 0);
+      targetCtx.lineTo(-14, -3);
+      targetCtx.moveTo(-11, 0);
+      targetCtx.lineTo(-14, 3);
+      targetCtx.stroke();
+
+      // Snake Hood Head
+      targetCtx.fillStyle = col1;
+      targetCtx.strokeStyle = '#ffffff';
+      targetCtx.lineWidth = 1.2;
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 0, 9.5, 7.5, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      // Glowing Yellow Eyes with Pupils
+      targetCtx.fillStyle = '#fef08a';
+      targetCtx.beginPath();
+      targetCtx.arc(-3, -3.5, 2.5, 0, Math.PI * 2);
+      targetCtx.arc(-3, 3.5, 2.5, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = '#000000';
+      targetCtx.beginPath();
+      targetCtx.arc(-3.5, -3.5, 1.2, 0, Math.PI * 2);
+      targetCtx.arc(-3.5, 3.5, 1.2, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.restore();
+    }
+
+    function drawSnakesAndLaddersBoard(targetCtx, size) {
+      const cell = size / 10;
+      targetCtx.clearRect(0, 0, size, size);
+
+      const tileColors = Array.of('#1b2a4a', '#253863', '#163832', '#2e1f47');
+
+      for (let num = 1; num <= 100; num++) {
+        const pt = getSnakeCellCenter(num, cell);
+        const x = pt[0] - cell / 2;
+        const y = pt[1] - cell / 2;
+
+        targetCtx.fillStyle = num === 100 ? '#f59e0b' : tileColors[num % tileColors.length];
+        targetCtx.fillRect(x, y, cell, cell);
+        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        targetCtx.lineWidth = 1;
+        targetCtx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+
+        targetCtx.fillStyle = num === 100 ? '#000000' : 'rgba(255, 255, 255, 0.85)';
+        targetCtx.font = '900 9.5px Segoe UI, sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(num === 100 ? '👑' : String(num), pt[0], pt[1]);
+      }
+
+      // Draw 3D Wooden Ladders
+      for (let i = 0; i < LADDERS_LIST.length; i++) {
+        const ld = LADDERS_LIST[i];
+        const p1 = getSnakeCellCenter(ld.from, cell);
+        const p2 = getSnakeCellCenter(ld.to, cell);
+        drawAttractiveLadder(targetCtx, p1[0], p1[1], p2[0], p2[1]);
+      }
+
+      // Draw Striped Snakes
+      for (let i = 0; i < SNAKES_LIST.length; i++) {
+        const sn = SNAKES_LIST[i];
+        const p1 = getSnakeCellCenter(sn.head, cell);
+        const p2 = getSnakeCellCenter(sn.tail, cell);
+        drawAttractiveSnake(targetCtx, p1[0], p1[1], p2[0], p2[1], sn.col1, sn.col2);
+      }
+
+      // Draw Active Player Tokens
+      const activeList = getActivePlayerIndices();
+      for (let a = 0; a < activeList.length; a++) {
+        const pIdx = activeList[a];
+        const pt = getSnakeCellCenter(snakePositions[pIdx], cell);
+        const offset = (a - 1) * 4;
+        drawLudoKingPawn(targetCtx, pt[0] + offset, pt[1], cell * 0.36, PLAYER_META[pIdx].color, PLAYER_META[pIdx].light, pIdx === turnIdx);
+      }
+    }
+
+    function renderLoop() {
+      if (activeMode === 'LUDO') {
+        drawLudoKingBoard(ctx, canvas.width);
+      } else {
+        drawSnakesAndLaddersBoard(ctx, canvas.width);
+      }
+      requestAnimationFrame(renderLoop);
+    }
+  </script>
+  <script>
+    const demoCanvas = document.getElementById('demoCanvas');
+    const demoCtx = demoCanvas.getContext('2d');
+    let demoRunning = false;
+    let demoType = 'LUDO';
+    let demoFrame = 0;
+
+    function openLiveDemo(mode) {
+      demoType = mode || activeMode || 'LUDO';
+      document.getElementById('dashboardModal').style.display = 'none';
+      document.getElementById('demoModal').style.display = 'flex';
+      document.getElementById('demoModalTitle').innerText =
+        demoType === 'LUDO' ? '🎲 लूडो लाइव डेमो: ऐसे खेलें!' : '🐍 साँप-सीढ़ी लाइव डेमो: ऐसे खेलें!';
+      demoRunning = true;
+      demoFrame = 0;
+      runDualDemoLoop();
+    }
+
+    function closeLiveDemo() {
+      demoRunning = false;
+      document.getElementById('demoModal').style.display = 'none';
+    }
+
+    function runDualDemoLoop() {
+      if (!demoRunning) return;
+      demoFrame = (demoFrame + 1) % 270;
+
+      const caption = document.getElementById('demoCaptionText');
+      demoCtx.clearRect(0, 0, demoCanvas.width, demoCanvas.height);
+
+      if (demoType === 'LUDO') {
+        const cSz = 38;
+        const startX = 24;
+        const trackY = 38;
+        for (let i = 0; i < 6; i++) {
+          const x = startX + i * cSz;
+          demoCtx.fillStyle = i === 1 ? 'rgba(255,42,109,0.75)' : '#162035';
+          demoCtx.fillRect(x, trackY, cSz, cSz);
+          demoCtx.strokeStyle = 'rgba(255,255,255,0.5)';
+          demoCtx.lineWidth = 1.2;
+          demoCtx.strokeRect(x, trackY, cSz, cSz);
+          if (i === 1) {
+            demoCtx.fillStyle = '#fff';
+            demoCtx.font = '900 16px sans-serif';
+            demoCtx.textAlign = 'center';
+            demoCtx.fillText('★', x + cSz / 2, trackY + cSz / 2 + 5);
+          }
+        }
+
+        demoCtx.fillStyle = '#ff2a6d';
+        demoCtx.fillRect(24, 98, 76, 76);
+        demoCtx.strokeStyle = '#fff';
+        demoCtx.strokeRect(24, 98, 76, 76);
+        demoCtx.fillStyle = '#0c1322';
+        demoCtx.fillRect(34, 108, 56, 56);
+
+        demoCtx.fillStyle = '#1e293b';
+        demoCtx.strokeStyle = '#00f3ff';
+        demoCtx.lineWidth = 2;
+        demoCtx.beginPath();
+        demoCtx.roundRect(185, 110, 56, 56, 12);
+        demoCtx.fill();
+        demoCtx.stroke();
+
+        let pawnX = 62;
+        let pawnY = 136;
+        let handX = 213;
+        let handY = 145;
+        let diceFace = '🎲';
+
+        if (demoFrame < 70) {
+          caption.innerText = '1. नीचे दिए गए पासे 🎲 पर टैप करके 6 लाएं...';
+          diceFace = demoFrame > 45 ? '⚅' : '🎲';
+          handX = 213;
+          handY = 142 + Math.sin(demoFrame * 0.25) * 4;
+        } else if (demoFrame < 150) {
+          caption.innerText = '2. ⚅ 6 आ गया! अब चमकती हुई गोटी पर टैप करके बाहर निकालें...';
+          diceFace = '⚅';
+          const t = (demoFrame - 70) / 80;
+          handX = 213 + (62 - 213) * Math.min(1, t * 1.4);
+          handY = 142 + (136 - 142) * Math.min(1, t * 1.4);
+        } else if (demoFrame < 225) {
+          caption.innerText = '3. गोटी ट्रैक पर आ गई! आगे बढ़कर विरोधी की गोटी काटें...';
+          diceFace = '⚃';
+          const t = (demoFrame - 150) / 75;
+          pawnX = (startX + cSz * 1.5) + (cSz * 3) * t;
+          pawnY = trackY + cSz / 2;
+          handX = pawnX;
+          handY = pawnY + 14;
+        } else {
+          caption.innerText = '4. चारों गोटियाँ घर पहुंचाएं और +5 पॉइंट्स 🪙 जीतें!';
+          diceFace = '🏆';
+          pawnX = startX + cSz * 4.5;
+          pawnY = trackY + cSz / 2;
+        }
+
+        demoCtx.fillStyle = '#ffffff';
+        demoCtx.font = '30px sans-serif';
+        demoCtx.textAlign = 'center';
+        demoCtx.textBaseline = 'middle';
+        demoCtx.fillText(diceFace, 213, 138);
+
+        drawLudoKingPawn(demoCtx, pawnX, pawnY, 15, '#ff2a6d', '#ff759f', demoFrame >= 70 && demoFrame < 150);
+        demoCtx.font = '24px sans-serif';
+        demoCtx.fillText('👆', handX, handY);
+      } else {
+        // Animated Snakes & Ladders Demo!
+        const cSz = 42;
+        const bx = 32;
+        const by = 16;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 5; c++) {
+            const x = bx + c * cSz;
+            const y = by + r * cSz;
+            demoCtx.fillStyle = (r + c) % 2 === 0 ? '#1b2a4a' : '#253863';
+            demoCtx.fillRect(x, y, cSz, cSz);
+            demoCtx.strokeStyle = 'rgba(255,255,255,0.35)';
+            demoCtx.strokeRect(x, y, cSz, cSz);
+          }
+        }
+
+        // Draw Demo Wooden Ladder (Bottom-Left to Top-Center) & Demo Snake (Top-Right to Bottom-Right)
+        drawAttractiveLadder(demoCtx, bx + cSz * 1.5, by + cSz * 3.5, bx + cSz * 1.5, by + cSz * 0.5);
+        drawAttractiveSnake(demoCtx, bx + cSz * 3.8, by + cSz * 0.6, bx + cSz * 3.8, by + cSz * 3.4, '#ff2a6d', '#ffbe0b');
+
+        let tokenX = bx + cSz * 0.5;
+        let tokenY = by + cSz * 3.5;
+        let handX = 137;
+        let handY = 206;
+
+        if (demoFrame < 65) {
+          caption.innerText = '1. पासा 🎲 दबाएं और नंबर के अनुसार आगे बढ़ें...';
+          handY = 204 + Math.sin(demoFrame * 0.25) * 4;
+        } else if (demoFrame < 145) {
+          caption.innerText = '2. 🪜 सीढ़ी के नीचे आते ही गोटी सीधे ऊपर चढ़ जाएगी!';
+          const t = Math.min(1, (demoFrame - 65) / 65);
+          tokenX = bx + cSz * 1.5;
+          tokenY = (by + cSz * 3.5) - (cSz * 3) * t;
+          handX = tokenX + 14;
+          handY = tokenY + 12;
+        } else if (demoFrame < 215) {
+          caption.innerText = '3. 🐍 साँप के मुँह पर आने से बचें वरना नीचे फिसल जाएंगे!';
+          const t = Math.min(1, (demoFrame - 145) / 55);
+          tokenX = bx + cSz * 3.8;
+          tokenY = (by + cSz * 0.6) + (cSz * 2.8) * t;
+          handX = tokenX + 14;
+          handY = tokenY + 12;
+        } else {
+          caption.innerText = '4. सबसे पहले 100 👑 पर पहुंचें और +5 पॉइंट्स 🪙 जीतें!';
+          tokenX = bx + cSz * 4.5;
+          tokenY = by + cSz * 0.5;
+        }
+
+        drawLudoKingPawn(demoCtx, tokenX, tokenY, 14, '#00ff88', '#86efac', true);
+        demoCtx.font = '24px sans-serif';
+        demoCtx.textAlign = 'center';
+        demoCtx.fillText('👆', handX, handY);
+      }
+
+      requestAnimationFrame(runDualDemoLoop);
+    }
+
+    function nextLevel() {
+      initBoardMatch(currentLevel + 1);
+    }
+
+    function rerollDiceAd() {
+      if (levelEnded || isAiTurn() || isAnimatingMove) return;
+      const doReroll = () => {
+        canRoll = true;
+        rollDice(true);
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(doReroll);
+      else doReroll();
+    }
+
+    function useHintSix() {
+      if (levelEnded || isAiTurn() || isAnimatingMove) return;
+      const grantSix = () => {
+        canRoll = true;
+        rollDice(true, 6);
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(grantSix);
+      else grantSix();
+    }
+
+    updateWalletUI();
+    initBoardMatch(1);
+    renderLoop();
+  </script>
+</body>
+</html>
