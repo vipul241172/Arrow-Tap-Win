@@ -142,7 +142,6 @@
       transition: width 0.25s linear;
     }
 
-    /* Larger & Bold Hindi Tip Bar */
     .hindi-tip {
       width: 100%;
       max-width: 480px;
@@ -449,8 +448,8 @@
       <div style="font-size: 12.5px; color: #e2e8f0; text-align: left; line-height: 1.5; margin-bottom: 14px;">
         • <b>3 Seconds Preview:</b> Every level starts with a 3-second flash.<br/>
         • <b>💡 Hint (Ad):</b> Watch an ad to highlight the next correct move.<br/>
-        • <b>Win Reward:</b> Complete any level to earn <b>+10 Points 🪙</b>!
-        <span class="hindi-bold" style="margin-top: 8px;">हर लेवल के शुरू में 3 सेकंड ध्यान से देखें। पूरा लेवल जीतने पर +10 पॉइंट्स आपके वॉलेट में जुड़ेंगे!</span>
+        • <b>Win Reward:</b> Complete any level to earn <b>+5 Points 🪙</b>!
+        <span class="hindi-bold" style="margin-top: 8px;">हर लेवल के शुरू में 3 सेकंड ध्यान से देखें। पूरा लेवल जीतने पर +5 पॉइंट्स आपके वॉलेट में जुड़ेंगे!</span>
       </div>
       <button class="primary-btn" onclick="closeHowTo()">Got It! ▶</button>
     </div>
@@ -463,7 +462,7 @@
         Level Cleared! Ready for the next challenge?
         <span class="hindi-bold">शानदार! आपने यह लेवल पूरा कर लिया है!</span>
       </div>
-      <div class="reward-box">+10 Points Added! 🪙</div>
+      <div class="reward-box">+5 Points Added! 🪙</div>
       <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
       <button class="secondary-btn" onclick="openDashboard()">Switch Game Mode</button>
     </div>
@@ -649,7 +648,7 @@
       stopAllTimers();
       phase = 'OVER';
       playMemSfx('win');
-      addPoints(10);
+      addPoints(5);
       document.getElementById('winTitle').innerText = `🏆 LEVEL ${currentLevel} CLEARED!`;
       setTimeout(() => {
         document.getElementById('winModal').style.display = 'flex';
@@ -787,7 +786,6 @@
     function setupPairsMode() {
       const grid = document.getElementById('memoryGrid');
 
-      // Lvl 1-7: 2 Pairs | Lvl 8-14: 3 Pairs | Lvl 15-21: 4 Pairs | Lvl 22-28: 5 Pairs | Lvl 29+: 6 Pairs
       const numPairs = Math.min(6, 2 + Math.floor((currentLevel - 1) / 7));
       const totalCells = numPairs * 2;
       const cols = numPairs === 2 ? 2 : (numPairs <= 4 ? numPairs : 3);
