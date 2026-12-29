@@ -8,7 +8,7 @@
     :root {
       --bg-dark: #090d16;
       --neon-cyan: #00f3ff;
-      --neon-pink: #ff007f;
+      --neon-pink: #ff2a6d;
       --neon-green: #00ff88;
       --neon-amber: #ffbe0b;
     }
@@ -23,14 +23,14 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #16213e 0%, var(--bg-dark) 100%);
+      background: radial-gradient(circle at top, #1b1d36 0%, var(--bg-dark) 100%);
       color: #fff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       overflow: hidden;
-      padding-bottom: 65px;
+      padding-bottom: 60px;
     }
 
     .header {
@@ -39,10 +39,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
-      background: rgba(17, 24, 39, 0.85);
-      border-bottom: 1px solid rgba(255, 190, 11, 0.25);
-      backdrop-filter: blur(8px);
+      padding: 7px 14px;
+      background: rgba(17, 24, 39, 0.92);
+      border-bottom: 1px solid rgba(255, 190, 11, 0.35);
       z-index: 10;
     }
 
@@ -50,7 +49,7 @@
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
@@ -58,11 +57,10 @@
     }
 
     .level-badge {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 1px;
+      font-size: 14px;
+      font-weight: 900;
       color: var(--neon-amber);
-      text-shadow: 0 0 10px rgba(255, 190, 11, 0.6);
+      text-shadow: 0 0 10px rgba(255, 190, 11, 0.55);
     }
 
     .right-tools {
@@ -75,240 +73,100 @@
       background: rgba(0, 243, 255, 0.15);
       border: 1px solid var(--neon-cyan);
       color: var(--neon-cyan);
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
     }
 
     .wallet-pill {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
+      background: #0f172a;
       border: 1px solid var(--neon-amber);
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 20px;
       font-size: 13px;
       font-weight: 700;
       color: var(--neon-amber);
     }
 
-    .status-bar {
+    .hud-bar {
       width: 100%;
       max-width: 480px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 14px;
-      z-index: 10;
+      padding: 6px 14px 3px;
     }
 
     .hearts-box {
-      font-size: 15px;
+      font-size: 14px;
       letter-spacing: 1px;
     }
 
-    .cars-left {
-      font-size: 13px;
-      font-weight: 700;
+    .left-pill {
+      background: rgba(0, 243, 255, 0.14);
+      border: 1px solid var(--neon-cyan);
       color: var(--neon-cyan);
-      background: rgba(0, 243, 255, 0.1);
-      padding: 4px 10px;
-      border-radius: 12px;
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
     }
-
+  </style>
+  <style>
     .hindi-tip {
       width: 100%;
       max-width: 480px;
       text-align: center;
-      font-size: 11px;
-      color: #cbd5e1;
-      padding-bottom: 4px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffbe0b;
+      padding: 3px 8px 2px;
+      line-height: 1.35;
     }
 
-    .board-viewport {
+    .hindi-bold {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffbe0b;
+      line-height: 1.4;
+    }
+
+    .road-wrap {
       flex: 1;
       width: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
-      overflow: hidden;
+      padding: 2px;
       position: relative;
-      padding: 6px;
     }
 
-    .parking-lot {
-      position: relative;
-      background: #0d1323;
-      border: 3px dashed rgba(255, 190, 11, 0.45);
-      border-radius: 20px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), inset 0 0 25px rgba(0, 243, 255, 0.06);
+    #trafficCanvas {
+      background: #111827;
+      border: 2px solid rgba(255, 190, 11, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
       touch-action: none;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
-    }
-
-    .slide-out-up {
-      transform: translateY(-130%) scale(0.92) !important;
-      opacity: 0 !important;
-    }
-
-    .prepare-below {
-      transition: none !important;
-      transform: translateY(130%) scale(0.92) !important;
-      opacity: 0 !important;
-    }
-
-    .level-toast {
-      position: absolute;
-      top: 45%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.8);
-      background: linear-gradient(135deg, #059669, #00ff88);
-      color: #022c22;
-      font-size: 17px;
-      font-weight: 900;
-      padding: 12px 20px;
-      border-radius: 18px;
-      box-shadow: 0 0 25px rgba(0, 255, 136, 0.6);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 50;
-      transition: all 0.35s ease;
-      white-space: nowrap;
-    }
-
-    .level-toast.show {
-      opacity: 1;
-      transform: translate(-50%, -65%) scale(1);
-    }
-
-    .grid-slot {
-      position: absolute;
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: 8px;
-    }
-    .car {
-      position: absolute;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       cursor: pointer;
-      background: transparent;
-      transition: left 0.32s linear, top 0.32s linear, transform 0.42s linear, opacity 0.3s ease;
-      z-index: 5;
     }
 
-    .car:active {
-      transform: scale(0.92);
-    }
-
-    .vehicle-emoji {
-      font-size: 38px;
-      line-height: 1;
-      display: inline-block;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
-    }
-
-    .vehicle-truck {
-      font-size: 44px;
-    }
-
-    .vip-glow {
-      filter: drop-shadow(0 0 10px #ff0055) drop-shadow(0 0 16px #ffffff) !important;
-    }
-
-    .dir-LEFT  { transform: scaleX(1); }
-    .dir-RIGHT { transform: scaleX(-1); }
-    .dir-UP    { transform: rotate(90deg); }
-    .dir-DOWN  { transform: rotate(-90deg); }
-
-    .dir-arrow {
+    .win-banner {
       position: absolute;
-      font-size: 11px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 2px solid var(--neon-green);
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-size: 16px;
       font-weight: 900;
-      color: #00f3ff;
-      text-shadow: 0 0 6px #00f3ff;
-      pointer-events: none;
-    }
-    .arrow-LEFT  { left: -2px; }
-    .arrow-RIGHT { right: -2px; }
-    .arrow-UP    { top: -2px; }
-    .arrow-DOWN  { bottom: -2px; }
-
-    .walking-girl {
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      margin-left: -14px;
-      margin-top: -14px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 22px;
-      z-index: 15;
-      pointer-events: none;
-      filter: drop-shadow(0 0 8px #ff007f);
-      animation: girlStep 0.45s infinite alternate ease-in-out;
-    }
-
-    @keyframes girlStep {
-      from { transform: translateY(0) rotate(-6deg); }
-      to { transform: translateY(-3px) rotate(6deg); }
-    }
-
-    .blast-fx {
-      position: absolute;
-      width: 44px;
-      height: 44px;
-      margin-left: -22px;
-      margin-top: -22px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 38px;
-      z-index: 30;
-      pointer-events: none;
-      animation: blastPop 0.55s ease-out forwards;
-    }
-
-    @keyframes blastPop {
-      0%   { transform: scale(0.3) rotate(0deg); opacity: 1; }
-      50%  { transform: scale(1.6) rotate(20deg); opacity: 1; }
-      100% { transform: scale(2.1) rotate(-15deg); opacity: 0; }
-    }
-
-    .crash-shake {
-      animation: carCrash 0.32s ease;
-    }
-
-    @keyframes carCrash {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-6px, -3px); }
-      50% { transform: translate(6px, 3px); }
-      75% { transform: translate(-4px, 2px); }
-    }
-
-    .hint-car {
-      filter: drop-shadow(0 0 14px #00ff88) drop-shadow(0 0 22px #fff);
-      animation: hintBlink 0.6s infinite alternate;
-    }
-
-    @keyframes hintBlink {
-      from { transform: scale(1); }
-      to { transform: scale(1.12); }
-    }
-
-    .live-hand {
-      position: absolute;
-      font-size: 24px;
-      z-index: 20;
-      pointer-events: none;
-      animation: tapDemo 1.1s infinite ease-in-out;
-    }
-
-    @keyframes tapDemo {
-      0%, 100% { transform: scale(1) translateY(0); }
-      50% { transform: scale(0.82) translateY(-5px); }
+      color: var(--neon-green);
+      display: none;
+      z-index: 25;
+      box-shadow: 0 0 24px rgba(0, 255, 136, 0.55);
     }
 
     .controls {
@@ -316,54 +174,50 @@
       max-width: 480px;
       display: flex;
       justify-content: center;
-      gap: 10px;
-      padding: 8px 14px;
+      gap: 8px;
+      padding: 6px 12px;
     }
 
     .ctrl-btn {
       flex: 1;
-      padding: 10px;
+      padding: 9px 6px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .ctrl-btn.hint-btn {
-      border-color: var(--neon-amber);
+      flex: 1.35;
+      border: 1.5px solid var(--neon-amber);
+      background: rgba(255, 190, 11, 0.22);
       color: var(--neon-amber);
+      box-shadow: 0 0 10px rgba(255, 190, 11, 0.25);
     }
 
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 15, 0.88);
-      backdrop-filter: blur(6px);
+      background: rgba(4, 7, 15, 0.93);
       display: none;
       justify-content: center;
       align-items: center;
       z-index: 100;
-      padding: 20px;
+      padding: 18px;
     }
 
     .modal-card {
       background: linear-gradient(160deg, #1e293b, #0f172a);
       border: 2px solid var(--neon-cyan);
       border-radius: 22px;
-      padding: 22px;
+      padding: 20px;
       width: 100%;
-      max-width: 340px;
+      max-width: 350px;
       text-align: center;
       box-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
-      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
     }
 
     .modal-title {
@@ -375,7 +229,7 @@
 
     .modal-sub {
       font-size: 13px;
-      color: #cbd5e1;
+      color: #e2e8f0;
       margin-bottom: 14px;
       line-height: 1.5;
     }
@@ -385,10 +239,10 @@
       padding: 12px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(90deg, var(--neon-amber), #f59e0b);
-      color: #1e1b08;
+      background: linear-gradient(90deg, var(--neon-green), #059669);
+      color: #022c22;
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
       margin-bottom: 8px;
     }
@@ -410,112 +264,122 @@
 
   <div class="header">
     <a href="index.html" class="back-btn">⬅ Home</a>
-    <div class="level-badge">LEVEL <span id="levelDisplay">1</span></div>
+    <div class="level-badge">🚦 LEVEL <span id="levelDisplay">1</span></div>
     <div class="right-tools">
       <button class="help-btn" onclick="openHowTo()">?</button>
       <div class="wallet-pill">🪙 <span id="walletDisplay">0</span></div>
     </div>
   </div>
 
-  <div class="status-bar">
+  <div class="hud-bar">
     <div class="hearts-box" id="heartsDisplay">❤️❤️❤️❤️❤️</div>
-    <div class="cars-left">🚘 Left: <span id="carsLeftCount">0</span></div>
+    <div class="left-pill">🚘 Left: <span id="leftCountDisplay">0</span></div>
   </div>
 
   <div class="hindi-tip">गाड़ी जिस तरफ देख रही है, टैप करके निकालें — टहलती लड़की 🚶‍♀️ से बचें!</div>
 
-  <div class="board-viewport">
-    <div class="level-toast" id="levelToast">🎉 LEVEL 1 CLEARED! +10 🪙</div>
-    <div class="parking-lot" id="parkingLot"></div>
+  <div class="road-wrap">
+    <div class="win-banner" id="winBanner">🎉 LEVEL 1 CLEARED! +5 🪙</div>
+    <canvas id="trafficCanvas" width="330" height="330"></canvas>
   </div>
 
   <div class="controls">
     <button class="ctrl-btn" onclick="openHowTo()">🎬 How to Play</button>
-    <button class="ctrl-btn" onclick="initLevel(currentLevel, false)">🔄 Restart</button>
+    <button class="ctrl-btn" onclick="initLevel(currentLevel)">🔄 Restart</button>
     <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Hint (Ad)</button>
   </div>
 
+  <!-- How to Play Modal -->
   <div class="modal-overlay" id="howToModal">
     <div class="modal-card">
       <div class="modal-title">🚑 HOW TO PLAY</div>
       <div class="modal-sub" style="text-align: left;">
         1. <b>Tap or swipe</b> any vehicle to drive it straight in the direction it faces.<br/><br/>
-        2. <b>Watch out for the walking girl 🚶‍♀️!</b> If your moving vehicle hits her, she explodes 💥 and you lose <b>1 Heart ❤️</b>.<br/><br/>
-        3. <b>Ambulance 🚑:</b> Gives <b>+5 Bonus Points</b> when cleared!<br/>
-        <span style="color: #ffbe0b; font-size: 12px;">(गाड़ी जिस दिशा में देख रही है, टैप करके उसी तरफ बाहर निकालें)</span>
+        2. <b>Watch out for the walking girl 🚶‍♀️!</b> If your moving vehicle hits her, you lose <b>1 Heart ❤️</b>.<br/><br/>
+        3. <b>Rewards:</b> Clear a level for <b>+5 Points 🪙</b>, plus <b>+5 Bonus Points</b> when clearing the Ambulance 🚑!
+        <span class="hindi-bold">गाड़ी जिस दिशा में देख रही है, टैप करके उसी तरफ बाहर निकालें। पूरा लेवल जीतने पर +5 पॉइंट्स मिलेंगे!</span>
       </div>
-      <button class="primary-btn" style="background: linear-gradient(90deg, #00f3ff, #0284c7); color: #041e2c;" onclick="closeHowTo()">Got It! Let's Drive ▶</button>
+      <button class="primary-btn" onclick="closeHowTo()">Got It! Let's Drive ▶</button>
     </div>
   </div>
 
+  <!-- Game Over Modal -->
   <div class="modal-overlay" id="loseModal">
     <div class="modal-card" style="border-color: var(--neon-pink);">
       <div class="modal-title" style="color: var(--neon-pink);">💥 GAME OVER!</div>
-      <div class="modal-sub">5 mistakes reached! Watch a short video to get +2 Lives and continue.</div>
-      <button class="primary-btn" onclick="revivePlayer()">🎬 Revive (+2 ❤️)</button>
-      <button class="secondary-btn" onclick="initLevel(currentLevel, false)">Restart Level</button>
+      <div class="modal-sub">
+        5 mistakes reached! Watch a short video to get +2 Lives and continue.
+        <span class="hindi-bold">5 गलतियाँ हो गईं! +2 लाइफ पाने के लिए छोटा वीडियो देखें।</span>
+      </div>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #ffbe0b, #f59e0b); color: #1e1b08;" onclick="revivePlayer()">🎬 Revive (+2 ❤️)</button>
+      <button class="secondary-btn" onclick="initLevel(currentLevel)">Restart Level</button>
     </div>
   </div>
 
   <script src="ads.js"></script>
   <script>
+    const canvas = document.getElementById('trafficCanvas');
+    const ctx = canvas.getContext('2d');
+
     const GRID = 6;
-    const CAR_ICONS = ['🚕', '🚓', '🚙', '🏎️', '🚗'];
-    const TRUCK_ICONS = ['🚒', '🚌', '🚚'];
-    const ARROWS = { UP: '▲', DOWN: '▼', LEFT: '◀', RIGHT: '▶' };
+    const PAD = 27;
+    const CELL = (330 - PAD * 2) / GRID; // 46px per cell
 
     let currentLevel = parseInt(localStorage.getItem('na_traffic_level') || '1', 10);
-    let vehicles = [];
     let lives = 5;
-    let cellPx = 48;
-    const GAP = 5;
-    let firstMoveDone = false;
-    let isTransitioning = false;
+    let vehicles = []; // { id, r, c, dir, color, isAmbulance, moving, x, y, vx, vy, hinted }
+    let girl = { x: 165, y: 14, vx: 1.15, dir: 1 };
+    let explosions = [];
+    let levelLocked = false;
 
-    let girl = { x: 3, y: 3, vx: 0.02, vy: 0.015, el: null, active: true };
+    const DIRS = [
+      { name: 'UP', dr: -1, dc: 0, rot: -Math.PI / 2 },
+      { name: 'DOWN', dr: 1, dc: 0, rot: Math.PI / 2 },
+      { name: 'LEFT', dr: 0, dc: -1, rot: Math.PI },
+      { name: 'RIGHT', dr: 0, dc: 1, rot: 0 }
+    ];
+
+    const CAR_COLORS = ['#00f3ff', '#ff2a6d', '#ffbe0b', '#a855f7', '#00ff88', '#f97316'];
 
     function openHowTo() { document.getElementById('howToModal').style.display = 'flex'; }
     function closeHowTo() { document.getElementById('howToModal').style.display = 'none'; }
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playSfx(type) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
+    function playTrafficSfx(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
 
-      if (type === 'exit') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(840, now + 0.18);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-        osc.start(now); osc.stop(now + 0.18);
-      } else if (type === 'crash') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.22);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-        osc.start(now); osc.stop(now + 0.22);
-      } else if (type === 'blast') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.45);
-        gain.gain.setValueAtTime(0.35, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-        osc.start(now); osc.stop(now + 0.45);
-      } else if (type === 'win') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523, now);
-        osc.frequency.setValueAtTime(659, now + 0.1);
-        osc.frequency.setValueAtTime(784, now + 0.2);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-        osc.start(now); osc.stop(now + 0.45);
-      }
+        if (type === 'go') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'crash') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(60, now + 0.25);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'win') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          osc.frequency.setValueAtTime(1046, now + 0.3);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+          osc.start(now); osc.stop(now + 0.48);
+        }
+      } catch (e) {}
     }
 
     function updateWalletUI() {
@@ -535,451 +399,312 @@
       document.getElementById('heartsDisplay').innerText = '❤️'.repeat(full) + '🖤'.repeat(empty);
     }
 
-    function buildOccupancy(list, ignoreId = -1) {
-      const map = Array.from({ length: GRID }, () => Array(GRID).fill(null));
-      for (const v of list) {
-        if (v.escaped || v.id === ignoreId) continue;
-        const isVert = v.facing === 'UP' || v.facing === 'DOWN';
-        for (let i = 0; i < v.len; i++) {
-          const rr = isVert ? v.r + i : v.r;
-          const cc = !isVert ? v.c + i : v.c;
-          if (rr >= 0 && rr < GRID && cc >= 0 && cc < GRID) {
-            map[rr][cc] = v.id;
-          }
-        }
+    function isExitClear(occGrid, r, c, dir) {
+      let nr = r + dir.dr;
+      let nc = c + dir.dc;
+      while (nr >= 0 && nr < GRID && nc >= 0 && nc < GRID) {
+        if (occGrid[nr][nc] !== null) return false;
+        nr += dir.dr;
+        nc += dir.dc;
       }
-      return map;
+      return true;
     }
 
-    function isFacingPathClear(car, occ) {
-      if (car.facing === 'LEFT') {
-        for (let col = car.c - 1; col >= 0; col--) if (occ[car.r][col] !== null) return false;
-        return true;
-      }
-      if (car.facing === 'RIGHT') {
-        for (let col = car.c + car.len; col < GRID; col++) if (occ[car.r][col] !== null) return false;
-        return true;
-      }
-      if (car.facing === 'UP') {
-        for (let row = car.r - 1; row >= 0; row--) if (occ[row][car.c] !== null) return false;
-        return true;
-      }
-      if (car.facing === 'DOWN') {
-        for (let row = car.r + car.len; row < GRID; row++) if (occ[row][car.c] !== null) return false;
-        return true;
-      }
-      return false;
-    }
-
-    function generateSolvableJam(lvl) {
-      const targetCars = Math.min(12, 4 + Math.floor(lvl * 0.8));
-      let placed = [];
-      let attempts = 0;
-      let idCounter = 1;
-      const DIRS = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
-
-      while (placed.length < targetCars && attempts < 300) {
-        attempts++;
-        const facing = DIRS[Math.floor(Math.random() * DIRS.length)];
-        const isVert = facing === 'UP' || facing === 'DOWN';
-        const isTruck = lvl >= 3 && Math.random() < 0.25;
-        const len = isTruck ? 3 : 2;
-        const r = isVert ? Math.floor(Math.random() * (GRID - len + 1)) : Math.floor(Math.random() * GRID);
-        const c = !isVert ? Math.floor(Math.random() * (GRID - len + 1)) : Math.floor(Math.random() * GRID);
-
-        const occ = buildOccupancy(placed);
-        let fits = true;
-        for (let i = 0; i < len; i++) {
-          const rr = isVert ? r + i : r;
-          const cc = !isVert ? c + i : c;
-          if (occ[rr][cc] !== null) { fits = false; break; }
-        }
-        if (!fits) continue;
-
-        const testCar = { id: idCounter, r, c, len, facing, escaped: false };
-        if (isFacingPathClear(testCar, occ)) {
-          const isVip = (lvl >= 2 && idCounter === 2);
-          const icon = isVip
-            ? '🚑'
-            : (isTruck ? TRUCK_ICONS[idCounter % TRUCK_ICONS.length] : CAR_ICONS[(idCounter + lvl) % CAR_ICONS.length]);
-
-          placed.push({
-            ...testCar,
-            isVip,
-            isTruck,
-            icon
-          });
-          idCounter++;
-        }
-      }
-      return placed;
-    }
-
-    function spawnNewGirl() {
-      const lot = document.getElementById('parkingLot');
-      if (!lot) return;
-
-      const occ = buildOccupancy(vehicles);
-      let emptyCells = [];
-      for (let r = 0; r < GRID; r++) {
-        for (let c = 0; c < GRID; c++) {
-          if (occ[r][c] === null) emptyCells.push({ r, c });
-        }
-      }
-      const chosen = emptyCells.length > 0
-        ? emptyCells[Math.floor(Math.random() * emptyCells.length)]
-        : { r: 2, c: 2 };
-
-      const speed = 0.017 + Math.min(0.014, currentLevel * 0.001);
-      const dirSignX = Math.random() < 0.5 ? 1 : -1;
-      const dirSignY = Math.random() < 0.5 ? 1 : -1;
-
-      girl.x = chosen.c + 0.5;
-      girl.y = chosen.r + 0.5;
-      girl.vx = speed * dirSignX;
-      girl.vy = speed * 0.7 * dirSignY;
-      girl.active = true;
-
-      if (!girl.el || !girl.el.parentNode) {
-        const girlEl = document.createElement('div');
-        girlEl.className = 'walking-girl';
-        girlEl.innerText = '🚶‍♀️';
-        lot.appendChild(girlEl);
-        girl.el = girlEl;
-      }
-      girl.el.style.display = 'flex';
-    }
-
-    function initLevel(lvl, withSlideIn = false) {
+    function initLevel(lvl) {
       currentLevel = lvl;
       localStorage.setItem('na_traffic_level', currentLevel);
-      document.getElementById('levelDisplay').innerText = currentLevel;
-      document.getElementById('loseModal').style.display = 'none';
 
       lives = 5;
-      firstMoveDone = false;
+      levelLocked = false;
+      explosions = [];
+      girl = { x: 165, y: 14, vx: Math.min(2.1, 1.05 + currentLevel * 0.08), dir: 1 };
+
+      document.getElementById('levelDisplay').innerText = currentLevel;
+      document.getElementById('loseModal').style.display = 'none';
+      document.getElementById('winBanner').style.display = 'none';
       updateHeartsUI();
       updateWalletUI();
 
-      vehicles = generateSolvableJam(currentLevel);
-      renderLot();
-      spawnNewGirl();
+      // Build 100% Solvable Parking Lot via Reverse Placement
+      const occ = Array.from({ length: GRID }, () => Array(GRID).fill(null));
+      vehicles = [];
+      const targetCars = Math.min(24, 6 + Math.floor((currentLevel - 1) * 1.5));
 
-      if (withSlideIn) {
-        const lot = document.getElementById('parkingLot');
-        lot.classList.add('prepare-below');
-        void lot.offsetWidth;
-        lot.classList.remove('prepare-below');
-      }
-      isTransitioning = false;
-    }
-    function renderLot() {
-      const lot = document.getElementById('parkingLot');
-      lot.innerHTML = '';
-      girl.el = null;
+      let placed = 0;
+      let tries = 0;
+      while (placed < targetCars && tries < 600) {
+        tries++;
+        const r = Math.floor(Math.random() * GRID);
+        const c = Math.floor(Math.random() * GRID);
+        if (occ[r][c] !== null) continue;
 
-      const maxPx = Math.min(window.innerWidth - 40, 350);
-      cellPx = Math.floor((maxPx - 16 - (GRID - 1) * GAP) / GRID);
-      const totalPx = 16 + GRID * cellPx + (GRID - 1) * GAP;
-      lot.style.width = totalPx + 'px';
-      lot.style.height = totalPx + 'px';
-
-      for (let r = 0; r < GRID; r++) {
-        for (let c = 0; c < GRID; c++) {
-          const slot = document.createElement('div');
-          slot.className = 'grid-slot';
-          slot.style.width = cellPx + 'px';
-          slot.style.height = cellPx + 'px';
-          slot.style.left = (8 + c * (cellPx + GAP)) + 'px';
-          slot.style.top = (8 + r * (cellPx + GAP)) + 'px';
-          lot.appendChild(slot);
-        }
-      }
-
-      const activeCars = vehicles.filter(v => !v.escaped);
-      document.getElementById('carsLeftCount').innerText = activeCars.length;
-
-      activeCars.forEach(car => {
-        const isVert = car.facing === 'UP' || car.facing === 'DOWN';
-        const el = document.createElement('div');
-        el.className = 'car';
-        el.id = `car-${car.id}`;
-
-        const w = !isVert ? (car.len * cellPx + (car.len - 1) * GAP) : cellPx;
-        const h = isVert ? (car.len * cellPx + (car.len - 1) * GAP) : cellPx;
-        el.style.width = w + 'px';
-        el.style.height = h + 'px';
-        el.style.left = (8 + car.c * (cellPx + GAP)) + 'px';
-        el.style.top = (8 + car.r * (cellPx + GAP)) + 'px';
-
-        const sizeCls = car.isTruck ? 'vehicle-truck' : '';
-        const vipCls = car.isVip ? 'vip-glow' : '';
-        el.innerHTML = `
-          <span class="vehicle-emoji dir-${car.facing} ${sizeCls} ${vipCls}">${car.icon}</span>
-          <span class="dir-arrow arrow-${car.facing}">${ARROWS[car.facing]}</span>
-        `;
-        attachCarControls(el, car);
-        lot.appendChild(el);
-      });
-
-      if (currentLevel <= 2 && !firstMoveDone && activeCars.length > 0) {
-        const occ = buildOccupancy(vehicles);
-        const movable = activeCars.find(c => isFacingPathClear(c, occ));
-        if (movable) {
-          const hand = document.createElement('div');
-          hand.className = 'live-hand';
-          hand.innerText = '👆';
-          hand.style.left = (16 + movable.c * (cellPx + GAP)) + 'px';
-          hand.style.top = (16 + movable.r * (cellPx + GAP)) + 'px';
-          lot.appendChild(hand);
-        }
-      }
-    }
-
-    function triggerGirlBlast(px, py) {
-      girl.active = false;
-      if (girl.el) girl.el.style.display = 'none';
-
-      playSfx('blast');
-      const lot = document.getElementById('parkingLot');
-      if (lot) {
-        const blast = document.createElement('div');
-        blast.className = 'blast-fx';
-        blast.innerText = '💥';
-        blast.style.left = px + 'px';
-        blast.style.top = py + 'px';
-        lot.appendChild(blast);
-        setTimeout(() => { if (blast.parentNode) blast.remove(); }, 580);
-      }
-
-      deductLife();
-
-      if (lives > 0 && !isTransitioning) {
-        setTimeout(() => {
-          if (lives > 0 && !isTransitioning) spawnNewGirl();
-        }, 650);
-      }
-    }
-
-    function updateWalkingGirl() {
-      if (girl.active && girl.el && lives > 0 && !isTransitioning) {
-        const occ = buildOccupancy(vehicles);
-        let nextX = girl.x + girl.vx;
-        let nextY = girl.y + girl.vy;
-
-        if (nextX < 0.35 || nextX > GRID - 0.35) { girl.vx *= -1; nextX = girl.x + girl.vx; }
-        if (nextY < 0.35 || nextY > GRID - 0.35) { girl.vy *= -1; nextY = girl.y + girl.vy; }
-
-        const cellR = Math.min(GRID - 1, Math.max(0, Math.floor(nextY)));
-        const cellC = Math.min(GRID - 1, Math.max(0, Math.floor(nextX)));
-
-        if (occ[cellR][cellC] !== null) {
-          girl.vx *= -1;
-          girl.vy *= -1;
-        } else {
-          girl.x = nextX;
-          girl.y = nextY;
-        }
-
-        const px = 8 + girl.x * (cellPx + GAP) - (GAP / 2);
-        const py = 8 + girl.y * (cellPx + GAP) - (GAP / 2);
-        girl.el.style.left = px + 'px';
-        girl.el.style.top = py + 'px';
-
-        const girlRect = girl.el.getBoundingClientRect();
-        const gCenterX = girlRect.left + girlRect.width / 2;
-        const gCenterY = girlRect.top + girlRect.height / 2;
-
-        const movingEls = document.querySelectorAll('.car.is-moving');
-        for (const mEl of movingEls) {
-          const r = mEl.getBoundingClientRect();
-          if (gCenterX >= r.left - 4 && gCenterX <= r.right + 4 &&
-              gCenterY >= r.top - 4 && gCenterY <= r.bottom + 4) {
-            triggerGirlBlast(px, py);
+        const shuffledDirs = [...DIRS].sort(() => Math.random() - 0.5);
+        for (const d of shuffledDirs) {
+          if (isExitClear(occ, r, c, d)) {
+            const isAmb = (placed === 0 && currentLevel >= 2);
+            const vObj = {
+              id: placed + 1,
+              r, c,
+              dir: d,
+              color: isAmb ? '#ffffff' : CAR_COLORS[placed % CAR_COLORS.length],
+              isAmbulance: isAmb,
+              moving: false,
+              x: PAD + (c + 0.5) * CELL,
+              y: PAD + (r + 0.5) * CELL,
+              vx: 0,
+              vy: 0,
+              hinted: false
+            };
+            occ[r][c] = vObj;
+            vehicles.push(vObj);
+            placed++;
             break;
           }
         }
       }
-      requestAnimationFrame(updateWalkingGirl);
+
+      document.getElementById('leftCountDisplay').innerText = vehicles.length;
     }
-    function attachCarControls(el, car) {
-      let startX = 0, startY = 0;
+  </script>
+  <script>
+    function drawVehicle(v) {
+      ctx.save();
+      ctx.translate(v.x, v.y);
+      ctx.rotate(v.dir.rot);
 
-      el.addEventListener('pointerdown', (e) => {
-        if (lives <= 0 || isTransitioning || el.classList.contains('is-moving')) return;
-        startX = e.clientX;
-        startY = e.clientY;
-        el.setPointerCapture(e.pointerId);
-      });
+      if (v.hinted) {
+        ctx.strokeStyle = '#00ff88';
+        ctx.shadowColor = '#00ff88';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-20, -14, 40, 28);
+        ctx.shadowBlur = 0;
+      }
 
-      el.addEventListener('pointerup', (e) => {
-        if (lives <= 0 || isTransitioning || el.classList.contains('is-moving')) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
+      // Car Body
+      ctx.fillStyle = v.color;
+      ctx.beginPath();
+      ctx.roundRect(-17, -11, 34, 22, 6);
+      ctx.fill();
 
-        firstMoveDone = true;
-        const oldHand = document.querySelector('.live-hand');
-        if (oldHand) oldHand.remove();
+      // Windshield & Roof
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-4, -8, 12, 16);
 
-        if (Math.hypot(dx, dy) < 16) {
-          driveForward(car);
-        } else {
-          const swipeDir = Math.abs(dx) > Math.abs(dy)
-            ? (dx > 0 ? 'RIGHT' : 'LEFT')
-            : (dy > 0 ? 'DOWN' : 'UP');
-          if (swipeDir === car.facing) {
-            driveForward(car);
-          } else {
-            el.classList.remove('crash-shake');
-            void el.offsetWidth;
-            el.classList.add('crash-shake');
-          }
-        }
-      });
+      // Ambulance Red Cross
+      if (v.isAmbulance) {
+        ctx.fillStyle = '#ff2a6d';
+        ctx.fillRect(-13, -2, 8, 4);
+        ctx.fillRect(-11, -4, 4, 8);
+      }
+
+      // Direction Arrow on Hood
+      ctx.fillStyle = v.isAmbulance ? '#ff2a6d' : '#090d16';
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(7, -5);
+      ctx.lineTo(7, 5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
     }
 
-    function driveForward(car) {
-      const el = document.getElementById(`car-${car.id}`);
-      const occ = buildOccupancy(vehicles, car.id);
+    function drawWalkingGirl() {
+      ctx.save();
+      ctx.translate(girl.x, girl.y);
+      ctx.font = '20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🚶‍♀️', 0, 0);
+      ctx.restore();
+    }
 
-      const dRow = car.facing === 'DOWN' ? 1 : (car.facing === 'UP' ? -1 : 0);
-      const dCol = car.facing === 'RIGHT' ? 1 : (car.facing === 'LEFT' ? -1 : 0);
+    function spawnBoom(x, y) {
+      for (let i = 0; i < 18; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 1.5 + Math.random() * 3.5;
+        explosions.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, alpha: 1 });
+      }
+    }
+  </script>
+  <script>
+    function updateAndDraw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      let movedSteps = 0;
-      let crashed = false;
+      // Outer Perimeter Roadway
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      while (true) {
-        const nextCheckRow = dRow > 0 ? (car.r + car.len) : (dRow < 0 ? car.r - 1 : car.r);
-        const nextCheckCol = dCol > 0 ? (car.c + car.len) : (dCol < 0 ? car.c - 1 : car.c);
+      // Inner Parking Lot Square
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(PAD, PAD, canvas.width - PAD * 2, canvas.height - PAD * 2);
+      ctx.strokeStyle = 'rgba(255, 190, 11, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(PAD, PAD, canvas.width - PAD * 2, canvas.height - PAD * 2);
 
-        if (nextCheckRow < 0 || nextCheckRow >= GRID || nextCheckCol < 0 || nextCheckCol >= GRID) {
-          car.escaped = true;
-          playSfx('exit');
-          if (car.isVip) addPoints(5);
-          if (el) {
-            el.classList.remove('hint-car');
-            el.classList.add('is-moving');
-            el.style.transform = `translate(${dCol * 380}px, ${dRow * 380}px)`;
-            el.style.opacity = '0';
-          }
-          setTimeout(() => {
-            if (el && el.parentNode) {
-              el.classList.remove('is-moving');
-              el.remove();
+      // Grid Slot Lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < GRID; i++) {
+        const pos = PAD + i * CELL;
+        ctx.beginPath(); ctx.moveTo(pos, PAD); ctx.lineTo(pos, canvas.height - PAD); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(PAD, pos); ctx.lineTo(canvas.width - PAD, pos); ctx.stroke();
+      }
+
+      // Move Walking Girl Along Top Sidewalk
+      if (!levelLocked) {
+        girl.x += girl.vx * girl.dir;
+        if (girl.x >= canvas.width - 22) girl.dir = -1;
+        if (girl.x <= 22) girl.dir = 1;
+      }
+      drawWalkingGirl();
+
+      // Update Moving Vehicles
+      for (let i = vehicles.length - 1; i >= 0; i--) {
+        const v = vehicles[i];
+        if (v.moving) {
+          v.x += v.vx;
+          v.y += v.vy;
+
+          // Check Collision with Walking Girl on Top Road
+          if (Math.hypot(v.x - girl.x, v.y - girl.y) <= 22) {
+            playTrafficSfx('crash');
+            if (navigator.vibrate) navigator.vibrate(140);
+            spawnBoom(girl.x, girl.y);
+            v.moving = false;
+            v.x = PAD + (v.c + 0.5) * CELL;
+            v.y = PAD + (v.r + 0.5) * CELL;
+            lives--;
+            updateHeartsUI();
+            if (lives <= 0) {
+              levelLocked = true;
+              setTimeout(() => {
+                document.getElementById('loseModal').style.display = 'flex';
+              }, 350);
             }
-            checkLevelComplete();
-          }, 420);
-          return;
-        }
+          } else if (v.x < -25 || v.x > canvas.width + 25 || v.y < -25 || v.y > canvas.height + 25) {
+            // Exited Screen Safely!
+            if (v.isAmbulance) addPoints(5);
+            vehicles.splice(i, 1);
+            document.getElementById('leftCountDisplay').innerText = vehicles.length;
 
-        if (occ[nextCheckRow][nextCheckCol] !== null) {
-          crashed = true;
+            if (vehicles.length === 0 && !levelLocked) {
+              levelLocked = true;
+              playTrafficSfx('win');
+              addPoints(5);
+              const banner = document.getElementById('winBanner');
+              banner.innerText = `🎉 LEVEL ${currentLevel} CLEARED! +5 🪙`;
+              banner.style.display = 'block';
+              if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
+
+              setTimeout(() => {
+                initLevel(currentLevel + 1);
+              }, 1150);
+            }
+          }
+        }
+        drawVehicle(v);
+      }
+
+      // Draw Explosion Sparks
+      for (let i = explosions.length - 1; i >= 0; i--) {
+        const ex = explosions[i];
+        ex.x += ex.vx;
+        ex.y += ex.vy;
+        ex.alpha -= 0.04;
+        if (ex.alpha <= 0) {
+          explosions.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = ex.alpha;
+        ctx.fillStyle = '#ff2a6d';
+        ctx.beginPath();
+        ctx.arc(ex.x, ex.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(updateAndDraw);
+    }
+  </script>
+  <script>
+    function canVehicleDriveOut(targetV) {
+      let nr = targetV.r + targetV.dir.dr;
+      let nc = targetV.c + targetV.dir.dc;
+      while (nr >= 0 && nr < GRID && nc >= 0 && nc < GRID) {
+        const blocker = vehicles.find(other => !other.moving && other.r === nr && other.c === nc);
+        if (blocker) return false;
+        nr += targetV.dir.dr;
+        nc += targetV.dir.dc;
+      }
+      return true;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (levelLocked || lives <= 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      const tapX = (cx - rect.left) * (canvas.width / rect.width);
+      const tapY = (cy - rect.top) * (canvas.height / rect.height);
+
+      for (const v of vehicles) {
+        if (v.moving) continue;
+        if (Math.hypot(tapX - v.x, tapY - v.y) <= 22) {
+          if (canVehicleDriveOut(v)) {
+            v.moving = true;
+            v.hinted = false;
+            v.vx = v.dir.dc * 7.5;
+            v.vy = v.dir.dr * 7.5;
+            playTrafficSfx('go');
+            if (navigator.vibrate) navigator.vibrate(30);
+          } else {
+            // Blocked by another vehicle
+            playTrafficSfx('crash');
+            if (navigator.vibrate) navigator.vibrate(110);
+            spawnBoom(v.x + v.dir.dc * 18, v.y + v.dir.dr * 18);
+            lives--;
+            updateHeartsUI();
+            if (lives <= 0) {
+              levelLocked = true;
+              setTimeout(() => {
+                document.getElementById('loseModal').style.display = 'flex';
+              }, 350);
+            }
+          }
           break;
         }
-
-        car.r += dRow;
-        car.c += dCol;
-        movedSteps++;
       }
-
-      if (el) {
-        if (movedSteps > 0) {
-          el.classList.add('is-moving');
-          setTimeout(() => el.classList.remove('is-moving'), 320);
-        }
-        el.style.left = (8 + car.c * (cellPx + GAP)) + 'px';
-        el.style.top = (8 + car.r * (cellPx + GAP)) + 'px';
-
-        if (crashed) {
-          setTimeout(() => handleCrashMistake(el), movedSteps > 0 ? 260 : 10);
-        }
-      }
-    }
-
-    function handleCrashMistake(el) {
-      playSfx('crash');
-      if (el) {
-        el.classList.remove('crash-shake');
-        void el.offsetWidth;
-        el.classList.add('crash-shake');
-      }
-      deductLife();
-    }
-
-    function deductLife() {
-      if (navigator.vibrate) navigator.vibrate(95);
-      lives--;
-      updateHeartsUI();
-      if (lives <= 0) {
-        setTimeout(() => {
-          document.getElementById('loseModal').style.display = 'flex';
-        }, 350);
-      }
-    }
-
-    function checkLevelComplete() {
-      const remaining = vehicles.filter(v => !v.escaped);
-      document.getElementById('carsLeftCount').innerText = remaining.length;
-
-      if (remaining.length === 0 && !isTransitioning) {
-        isTransitioning = true;
-        girl.active = false;
-        playSfx('win');
-        addPoints(10);
-
-        const toast = document.getElementById('levelToast');
-        toast.innerText = `🎉 LEVEL ${currentLevel} CLEARED! +10 🪙`;
-        toast.classList.add('show');
-
-        if (typeof onLevelComplete === 'function') {
-          onLevelComplete(currentLevel);
-        }
-
-        setTimeout(() => {
-          const lot = document.getElementById('parkingLot');
-          lot.classList.add('slide-out-up');
-
-          setTimeout(() => {
-            toast.classList.remove('show');
-            lot.classList.remove('slide-out-up');
-            initLevel(currentLevel + 1, true);
-          }, 520);
-        }, 650);
-      }
-    }
+    });
 
     function revivePlayer() {
       const doRevive = () => {
         lives = 2;
+        levelLocked = false;
         updateHeartsUI();
         document.getElementById('loseModal').style.display = 'none';
-        if (!girl.active) spawnNewGirl();
       };
       if (typeof showRewardedAd === 'function') showRewardedAd(doRevive);
       else doRevive();
     }
 
     function useHint() {
-      const revealCar = () => {
-        const occ = buildOccupancy(vehicles);
-        const active = vehicles.filter(v => !v.escaped);
-        const freeCar = active.find(c => isFacingPathClear(c, occ));
-        if (freeCar) {
-          const el = document.getElementById(`car-${freeCar.id}`);
-          if (el) el.classList.add('hint-car');
+      if (levelLocked || lives <= 0) return;
+      const highlightClearVehicle = () => {
+        for (const v of vehicles) {
+          if (!v.moving && canVehicleDriveOut(v)) {
+            v.hinted = true;
+            break;
+          }
         }
       };
-      if (typeof showRewardedAd === 'function') showRewardedAd(revealCar);
-      else revealCar();
+      if (typeof showRewardedAd === 'function') showRewardedAd(highlightClearVehicle);
+      else highlightClearVehicle();
     }
 
-    window.addEventListener('resize', () => {
-      renderLot();
-      if (girl.active) spawnNewGirl();
-    });
-
-    initLevel(currentLevel, false);
-    updateWalkingGirl();
+    initLevel(currentLevel);
+    updateAndDraw();
   </script>
 </body>
 </html>
