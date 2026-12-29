@@ -163,3 +163,23 @@ function checkLevelMilestones(lvl) {
 document.addEventListener('DOMContentLoaded', function() {
   setTimeout(initAds, 600);
 });
+// Android Hardware Back Button Handler (Works across ALL games!)
+document.addEventListener('DOMContentLoaded', function () {
+  const isHomePage = window.location.pathname.endsWith('index.html') || window.location.pathname === '/';
+  if (!isHomePage) {
+    history.pushState({ page: 'game' }, '', window.location.href);
+    window.addEventListener('popstate', function () {
+      window.location.href = 'index.html';
+    });
+  }
+
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.addListener('backButton', function () {
+      if (!isHomePage) {
+        window.location.href = 'index.html';
+      } else {
+        window.Capacitor.Plugins.App.exitApp();
+      }
+    });
+  }
+});
