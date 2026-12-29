@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Block Blast - Play & Win</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff2a6d;
+      --neon-green: #00ff88;
+      --neon-amber: #ffbe0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #17153b 0%, var(--bg-dark) 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      padding-bottom: 58px;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px;
+      background: rgba(12, 18, 30, 0.94);
+      border-bottom: 1px solid rgba(0, 243, 255, 0.35);
+      z-index: 10;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .level-badge {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.55);
+    }
+
+    .right-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-btn {
+      background: rgba(0, 243, 255, 0.18);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wallet-pill {
+      background: #0f172a;
+      border: 1px solid var(--neon-amber);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--neon-amber);
+    }
+
+    .score-hud {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 14px 2px;
+    }
+
+    .score-pill {
+      background: rgba(0, 255, 136, 0.15);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .best-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .prog-track {
+      width: 100%;
+      max-width: 480px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+      transition: width 0.2s ease;
+    }
+  </style>
+  <style>
+    .hindi-tip {
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffbe0b;
+      padding: 3px 8px 2px;
+      line-height: 1.3;
+    }
+
+    .hindi-bold {
+      display: block;
+      margin-top: 6px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffbe0b;
+      line-height: 1.45;
+    }
+
+    .stage-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2px;
+      position: relative;
+    }
+
+    #blastCanvas {
+      background: #0b1120;
+      border: 2px solid rgba(0, 243, 255, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+      touch-action: none;
+    }
+
+    .combo-toast {
+      position: absolute;
+      top: 22px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid var(--neon-amber);
+      border-radius: 14px;
+      padding: 5px 16px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--neon-amber);
+      display: none;
+      z-index: 20;
+      box-shadow: 0 0 18px rgba(255, 190, 11, 0.65);
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 5px 14px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.hint-btn {
+      flex: 1.45;
+      border: 1.5px solid var(--neon-amber);
+      background: rgba(255, 190, 11, 0.22);
+      color: var(--neon-amber);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.95);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 14px;
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 2px solid var(--neon-green);
+      border-radius: 22px;
+      padding: 18px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+    }
+
+    .modal-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--neon-green);
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    #demoCanvas {
+      background: #070d19;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 14px;
+      margin: 6px auto 8px;
+      display: block;
+    }
+
+    .demo-caption {
+      background: rgba(255, 190, 11, 0.14);
+      border: 1px solid rgba(255, 190, 11, 0.45);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffbe0b;
+      margin-bottom: 12px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .reward-box {
+      background: rgba(255, 190, 11, 0.15);
+      border: 1px dashed var(--neon-amber);
+      color: var(--neon-amber);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--neon-green), #059669);
+      color: #022c22;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 8px;
+      text-decoration: none;
+      display: block;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <a href="index.html" class="back-btn">🏠 Home</a>
+    <div class="level-badge">🧱 BLAST LVL <span id="levelDisplay">1</span></div>
+    <div class="right-tools">
+      <button class="help-btn" onclick="openLiveDemo()">🎬 Help</button>
+      <div class="wallet-pill">🪙 <span id="walletDisplay">0</span></div>
+    </div>
+  </div>
+
+  <div class="score-hud">
+    <div class="score-pill">🎯 Score: <span id="scoreDisplay">0</span> / <span id="targetScoreDisplay">300</span></div>
+    <div class="best-pill">👑 Best: <span id="bestScoreDisplay">0</span></div>
+  </div>
+  <div class="prog-track">
+    <div class="prog-fill" id="progBar"></div>
+  </div>
+
+  <div class="hindi-tip" id="hindiTipText">ब्लॉक पर टैप करके घुमाएं और खींचकर 8x8 बोर्ड पर पूरी लाइन भरें!</div>
+
+  <div class="stage-wrap">
+    <div class="combo-toast" id="comboToast">🔥 DOUBLE BLAST! +80</div>
+    <canvas id="blastCanvas" width="335" height="368"></canvas>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="initLevel(currentLevel)">🔁 Reset</button>
+    <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Hint (Ad)</button>
+  </div>
+
+  <!-- Pre-Game Welcome Hindi Prompt Screen -->
+  <div class="modal-overlay" id="welcomeModal" style="display: flex;">
+    <div class="modal-card" style="border-color: var(--neon-cyan);">
+      <div style="font-size: 34px; margin-bottom: 4px;">🧱✨</div>
+      <div class="modal-title" style="color: var(--neon-cyan);">NEON BLOCK BLAST</div>
+      <div class="modal-sub" style="background: rgba(15,23,42,0.85); padding: 12px; border-radius: 14px; border: 1px solid rgba(255,190,11,0.4);">
+        <span class="hindi-bold" style="margin-top: 0; font-size: 15px;">
+          "यह गेम कैसे खेलते हैं आपको नहीं पता तो Help दबाइए, नहीं तो OK करके आगे बढ़िए!"
+        </span>
+      </div>
+
+      <div class="btn-row-2">
+        <button class="primary-btn" style="background: linear-gradient(90deg, #00f3ff, #0284c7); color: #041e2c; margin-bottom: 0;" onclick="openLiveDemo()">🎬 Help (डेमो देखें)</button>
+        <button class="primary-btn" style="margin-bottom: 0;" onclick="dismissWelcome()">✅ OK (आगे बढ़ें)</button>
+      </div>
+      <a href="index.html" class="secondary-btn" style="margin-top: 10px;">🏠 Home</a>
+    </div>
+  </div>
+
+  <!-- Interactive Live Animated Gameplay Demo Modal -->
+  <div class="modal-overlay" id="demoModal">
+    <div class="modal-card" style="border-color: var(--neon-amber);">
+      <div style="font-size: 18px; font-weight: 900; color: var(--neon-amber);">🎬 लाइव डेमो: ऐसे खेलें!</div>
+      <canvas id="demoCanvas" width="270" height="235"></canvas>
+      <div class="demo-caption" id="demoCaptionText">
+        1. नीचे दिए गए ब्लॉक पर टैप करके उसे घुमाएं...
+      </div>
+      <button class="primary-btn" onclick="closeLiveDemo()">✅ समझ गया! गेम शुरू करें ▶</button>
+    </div>
+  </div>
+
+  <!-- Level Complete Modal -->
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-card">
+      <div class="modal-title" id="winTitle">🏆 LEVEL 1 CLEARED!</div>
+      <div class="modal-sub">
+        <span class="hindi-bold">शानदार रणनीति! आपने यह लेवल पूरा कर लिया है और +5 पॉइंट्स जीते हैं!</span>
+      </div>
+      <div class="reward-box">+5 Points Added! 🪙</div>
+      <button class="primary-btn" onclick="nextLevel()">Next Level ➔</button>
+      <a href="index.html" class="secondary-btn">🏠 Home</a>
+    </div>
+  </div>
+
+  <!-- No Moves Left Modal -->
+  <div class="modal-overlay" id="loseModal">
+    <div class="modal-card" style="border-color: var(--neon-pink);">
+      <div class="modal-title" style="color: var(--neon-pink);">🚫 जगह खत्म हो गई!</div>
+      <div class="modal-sub">
+        <span class="hindi-bold">बोर्ड पर ब्लॉक रखने की जगह नहीं बची है! 3 लाइन साफ करके खेल जारी रखने के लिए छोटा वीडियो देखें।</span>
+      </div>
+      <button class="primary-btn" style="background: linear-gradient(90deg, #ffbe0b, #f59e0b); color: #1e1b08;" onclick="reviveBoard()">🎬 3 लाइन साफ करें (Ad)</button>
+      <button class="secondary-btn" onclick="initLevel(currentLevel)">🔁 फिर से खेलें</button>
+    </div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script>
+    const canvas = document.getElementById('blastCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const GRID_N = 8;
+    const BOARD_X = 35.5;
+    const BOARD_Y = 8;
+    const CELL_SZ = 33;
+    const TRAY_TOP_Y = 278;
+    const TRAY_CENTER_Y = 322;
+
+    const BLOCK_COLORS = Array.of('#00f3ff', '#ff2a6d', '#00ff88', '#ffbe0b', '#a855f7', '#f97316');
+
+    // 100% Guaranteed Valid Shapes (Built using Array.of so zero empty arrays can ever occur)
+    function getValidShapeBank() {
+      return Array.of(
+        Array.of(Array.of(1)),
+        Array.of(Array.of(1, 1)),
+        Array.of(Array.of(1), Array.of(1)),
+        Array.of(Array.of(1, 1, 1)),
+        Array.of(Array.of(1), Array.of(1), Array.of(1)),
+        Array.of(Array.of(1, 1), Array.of(1, 1)),
+        Array.of(Array.of(1, 0), Array.of(1, 1)),
+        Array.of(Array.of(0, 1), Array.of(1, 1)),
+        Array.of(Array.of(1, 1), Array.of(1, 0)),
+        Array.of(Array.of(1, 1, 1), Array.of(0, 1, 0)),
+        Array.of(Array.of(1, 1, 1, 1)),
+        Array.of(Array.of(1), Array.of(1), Array.of(1), Array.of(1)),
+        Array.of(Array.of(1, 0, 0), Array.of(1, 0, 0), Array.of(1, 1, 1)),
+        Array.of(Array.of(1, 1, 1), Array.of(1, 1, 1), Array.of(1, 1, 1))
+      );
+    }
+
+    let currentLevel = parseInt(localStorage.getItem('na_blast_level') || '1', 10);
+    let bestScore = parseInt(localStorage.getItem('na_blast_best') || '0', 10);
+    let score = 0;
+    let targetScore = 300;
+    let levelEnded = false;
+
+    let board = new Array();
+    let trayPieces = new Array();
+    let draggingIdx = -1;
+    let pointerDownPos = null;
+    let hasMovedFar = false;
+    let dragX = 0;
+    let dragY = 0;
+    let hoverCell = null;
+    let particles = new Array();
+
+    function dismissWelcome() {
+      document.getElementById('welcomeModal').style.display = 'none';
+    }
+
+    function playBlastSfx(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        const now = ac.currentTime;
+
+        if (type === 'rotate') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(740, now + 0.06);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+          osc.start(now); osc.stop(now + 0.06);
+        } else if (type === 'place') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (type === 'clear') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(960, now + 0.22);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          osc.frequency.setValueAtTime(1046, now + 0.3);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+          osc.start(now); osc.stop(now + 0.48);
+        }
+      } catch (e) {}
+    }
+
+    function updateWalletUI() {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10);
+      document.getElementById('walletDisplay').innerText = pts;
+    }
+
+    function addPoints(amount) {
+      const pts = parseInt(localStorage.getItem('na_points') || '0', 10) + amount;
+      localStorage.setItem('na_points', pts);
+      updateWalletUI();
+    }
+
+    function updateScoreUI() {
+      document.getElementById('scoreDisplay').innerText = score;
+      document.getElementById('targetScoreDisplay').innerText = targetScore;
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('na_blast_best', bestScore);
+      }
+      document.getElementById('bestScoreDisplay').innerText = bestScore;
+      const pct = Math.min(100, (score / targetScore) * 100);
+      document.getElementById('progBar').style.width = pct + '%';
+    }
+
+    function showComboToast(msg) {
+      const el = document.getElementById('comboToast');
+      el.innerText = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 1050);
+    }
+
+    function initLevel(lvl) {
+      currentLevel = lvl;
+      localStorage.setItem('na_blast_level', currentLevel);
+
+      score = 0;
+      targetScore = 300 + (currentLevel - 1) * 120;
+      levelEnded = false;
+      draggingIdx = -1;
+      hoverCell = null;
+      particles = new Array();
+
+      board = new Array();
+      for (let r = 0; r < GRID_N; r++) {
+        const row = new Array();
+        for (let c = 0; c < GRID_N; c++) row.push(null);
+        board.push(row);
+      }
+
+      if (currentLevel >= 2) {
+        const seedCount = Math.min(10, currentLevel * 2);
+        for (let s = 0; s < seedCount; s++) {
+          const rr = 2 + Math.floor(Math.random() * 4);
+          const cc = 1 + Math.floor(Math.random() * 6);
+          board[rr][cc] = BLOCK_COLORS[(s + currentLevel) % BLOCK_COLORS.length];
+        }
+      }
+
+      document.getElementById('levelDisplay').innerText = currentLevel;
+      document.getElementById('winModal').style.display = 'none';
+      document.getElementById('loseModal').style.display = 'none';
+      updateWalletUI();
+      updateScoreUI();
+      spawnTrayPieces(false);
+    }
+  </script>
+  <script>
+    function rotateShapeMatrix(mat) {
+      if (!mat || !mat.length || !mat[0].length) {
+        return Array.of(Array.of(1));
+      }
+      const rows = mat.length;
+      const cols = mat[0].length;
+      const rotated = new Array();
+      for (let c = 0; c < cols; c++) {
+        const newRow = new Array();
+        for (let r = rows - 1; r >= 0; r--) {
+          newRow.push(mat[r][c]);
+        }
+        rotated.push(newRow);
+      }
+      return rotated;
+    }
+
+    function rotateSingleTrayPiece(idx) {
+      if (idx < 0 || idx >= trayPieces.length || trayPieces[idx].used) return;
+      trayPieces[idx].shape = rotateShapeMatrix(trayPieces[idx].shape);
+      playBlastSfx('rotate');
+      if (navigator.vibrate) navigator.vibrate(20);
+      verifyMovesAvailable();
+    }
+
+    function spawnTrayPieces(easyOnly) {
+      const bank = getValidShapeBank();
+      trayPieces = new Array();
+      const slotCenters = Array.of(64, 167.5, 271);
+      const maxShapeIdx = easyOnly ? 5 : (currentLevel === 1 ? 11 : bank.length);
+
+      for (let i = 0; i < 3; i++) {
+        const rawShape = bank[Math.floor(Math.random() * maxShapeIdx)];
+        const shapeCopy = rawShape.map(row => row.slice());
+        const color = BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)];
+        trayPieces.push({
+          shape: shapeCopy,
+          color: color,
+          homeX: slotCenters[i],
+          homeY: TRAY_CENTER_Y,
+          used: false
+        });
+      }
+    }
+
+    function canPlaceShapeAt(shape, startR, startC) {
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+          if (shape[r][c] === 1) {
+            const br = startR + r;
+            const bc = startC + c;
+            if (br < 0 || br >= GRID_N || bc < 0 || bc >= GRID_N) return false;
+            if (board[br][bc] !== null) return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function hasAnyValidMove() {
+      for (let i = 0; i < trayPieces.length; i++) {
+        const p = trayPieces[i];
+        if (p.used) continue;
+        let testShape = p.shape;
+        for (let rot = 0; rot < 4; rot++) {
+          for (let r = 0; r < GRID_N; r++) {
+            for (let c = 0; c < GRID_N; c++) {
+              if (canPlaceShapeAt(testShape, r, c)) return true;
+            }
+          }
+          testShape = rotateShapeMatrix(testShape);
+        }
+      }
+      return false;
+    }
+
+    function verifyMovesAvailable() {
+      if (!levelEnded && !hasAnyValidMove()) {
+        setTimeout(() => {
+          if (!levelEnded && !hasAnyValidMove()) {
+            document.getElementById('loseModal').style.display = 'flex';
+          }
+        }, 380);
+      }
+    }
+
+    function spawnCellParticles(r, c, color) {
+      const cx = BOARD_X + (c + 0.5) * CELL_SZ;
+      const cy = BOARD_Y + (r + 0.5) * CELL_SZ;
+      for (let i = 0; i < 6; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 3.5;
+        particles.push({ x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, alpha: 1, color: color });
+      }
+    }
+
+    function checkAndClearLines() {
+      const fullRows = new Array();
+      const fullCols = new Array();
+
+      for (let r = 0; r < GRID_N; r++) {
+        let full = true;
+        for (let c = 0; c < GRID_N; c++) {
+          if (board[r][c] === null) { full = false; break; }
+        }
+        if (full) fullRows.push(r);
+      }
+
+      for (let c = 0; c < GRID_N; c++) {
+        let full = true;
+        for (let r = 0; r < GRID_N; r++) {
+          if (board[r][c] === null) { full = false; break; }
+        }
+        if (full) fullCols.push(c);
+      }
+
+      const totalCleared = fullRows.length + fullCols.length;
+      if (totalCleared > 0) {
+        playBlastSfx('clear');
+        if (navigator.vibrate) navigator.vibrate(Array.of(45, 30, 65));
+
+        for (let i = 0; i < fullRows.length; i++) {
+          const r = fullRows[i];
+          for (let c = 0; c < GRID_N; c++) {
+            if (board[r][c]) spawnCellParticles(r, c, board[r][c]);
+            board[r][c] = null;
+          }
+        }
+
+        for (let i = 0; i < fullCols.length; i++) {
+          const c = fullCols[i];
+          for (let r = 0; r < GRID_N; r++) {
+            if (board[r][c]) spawnCellParticles(r, c, board[r][c]);
+            board[r][c] = null;
+          }
+        }
+
+        const bonus = totalCleared * 50 * totalCleared;
+        score += bonus;
+        if (totalCleared >= 2) {
+          showComboToast(`🔥 ${totalCleared}x COMBO BLAST! +${bonus}`);
+        } else {
+          showComboToast(`💥 LINE BLAST! +${bonus}`);
+        }
+      }
+    }
+
+    function placePieceOnBoard(pieceIdx, startR, startC) {
+      const p = trayPieces[pieceIdx];
+      let blocksPlaced = 0;
+
+      for (let r = 0; r < p.shape.length; r++) {
+        for (let c = 0; c < p.shape[r].length; c++) {
+          if (p.shape[r][c] === 1) {
+            board[startR + r][startC + c] = p.color;
+            blocksPlaced++;
+          }
+        }
+      }
+
+      p.used = true;
+      score += blocksPlaced * 10;
+      playBlastSfx('place');
+      if (navigator.vibrate) navigator.vibrate(25);
+
+      checkAndClearLines();
+      updateScoreUI();
+
+      if (score >= targetScore && !levelEnded) {
+        levelEnded = true;
+        playBlastSfx('win');
+        addPoints(5);
+        document.getElementById('winTitle').innerText = `🏆 LEVEL ${currentLevel} CLEARED!`;
+        setTimeout(() => {
+          document.getElementById('winModal').style.display = 'flex';
+          if (typeof onLevelComplete === 'function') onLevelComplete(currentLevel);
+        }, 420);
+        return;
+      }
+
+      let unusedCount = 0;
+      for (let i = 0; i < trayPieces.length; i++) {
+        if (!trayPieces[i].used) unusedCount++;
+      }
+      if (unusedCount === 0) {
+        spawnTrayPieces(false);
+      }
+
+      verifyMovesAvailable();
+    }
+  </script>
+  <script>
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (cx - rect.left) * (canvas.width / rect.width),
+        y: (cy - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (levelEnded) return;
+      draggingIdx = -1;
+      hoverCell = null;
+      hasMovedFar = false;
+
+      const pt = getCanvasCoords(e);
+      pointerDownPos = pt;
+
+      if (pt.y >= TRAY_TOP_Y - 12) {
+        for (let i = 0; i < trayPieces.length; i++) {
+          if (!trayPieces[i].used && Math.abs(pt.x - trayPieces[i].homeX) < 54) {
+            draggingIdx = i;
+            dragX = pt.x;
+            dragY = pt.y - 54;
+            break;
+          }
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (draggingIdx === -1 || levelEnded) return;
+      const pt = getCanvasCoords(e);
+
+      if (pointerDownPos && Math.hypot(pt.x - pointerDownPos.x, pt.y - pointerDownPos.y) > 10) {
+        hasMovedFar = true;
+      }
+
+      dragX = pt.x;
+      dragY = pt.y - 54;
+
+      const shape = trayPieces[draggingIdx].shape;
+      const pieceW = shape[0].length * CELL_SZ;
+      const pieceH = shape.length * CELL_SZ;
+      const topLeftX = dragX - pieceW / 2;
+      const topLeftY = dragY - pieceH / 2;
+
+      const c = Math.round((topLeftX - BOARD_X) / CELL_SZ);
+      const r = Math.round((topLeftY - BOARD_Y) / CELL_SZ);
+
+      if (r >= -1 && r < GRID_N && c >= -1 && c < GRID_N) {
+        hoverCell = { r: r, c: c, valid: canPlaceShapeAt(shape, r, c) };
+      } else {
+        hoverCell = null;
+      }
+    });
+
+    function finishPointerAction() {
+      if (draggingIdx === -1) return;
+      if (!hasMovedFar) {
+        rotateSingleTrayPiece(draggingIdx);
+      } else if (hoverCell && hoverCell.valid) {
+        placePieceOnBoard(draggingIdx, hoverCell.r, hoverCell.c);
+      }
+      draggingIdx = -1;
+      hoverCell = null;
+      pointerDownPos = null;
+    }
+
+    canvas.addEventListener('pointerup', finishPointerAction);
+    canvas.addEventListener('pointercancel', () => {
+      draggingIdx = -1;
+      hoverCell = null;
+      pointerDownPos = null;
+    });
+
+    function drawNeonBlock(targetCtx, x, y, size, color, alpha) {
+      targetCtx.save();
+      targetCtx.globalAlpha = alpha;
+      targetCtx.fillStyle = color;
+      targetCtx.beginPath();
+      targetCtx.roundRect(x + 1.5, y + 1.5, size - 3, size - 3, 6);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      targetCtx.fillRect(x + 4, y + 4, size - 8, 4);
+      targetCtx.restore();
+    }
+
+    function renderBlastGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!levelEnded && (trayPieces.length === 0 || trayPieces.every(p => p.used))) {
+        spawnTrayPieces(false);
+      }
+
+      // 1. Draw 8x8 Grid
+      for (let r = 0; r < GRID_N; r++) {
+        for (let c = 0; c < GRID_N; c++) {
+          const bx = BOARD_X + c * CELL_SZ;
+          const by = BOARD_Y + r * CELL_SZ;
+          ctx.fillStyle = '#131c31';
+          ctx.beginPath();
+          ctx.roundRect(bx + 1.5, by + 1.5, CELL_SZ - 3, CELL_SZ - 3, 6);
+          ctx.fill();
+
+          if (board[r][c] !== null) {
+            drawNeonBlock(ctx, bx, by, CELL_SZ, board[r][c], 1);
+          }
+        }
+      }
+
+      // 2. Draw Bottom Block Tray Zone
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(12, TRAY_TOP_Y, canvas.width - 24, 82, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // 3. Draw Shadow Preview While Dragging
+      if (draggingIdx !== -1 && hoverCell) {
+        const p = trayPieces[draggingIdx];
+        const previewColor = hoverCell.valid ? p.color : '#ff2a6d';
+        for (let r = 0; r < p.shape.length; r++) {
+          for (let c = 0; c < p.shape[r].length; c++) {
+            if (p.shape[r][c] === 1) {
+              const gr = hoverCell.r + r;
+              const gc = hoverCell.c + c;
+              if (gr >= 0 && gr < GRID_N && gc >= 0 && gc < GRID_N) {
+                drawNeonBlock(ctx, BOARD_X + gc * CELL_SZ, BOARD_Y + gr * CELL_SZ, CELL_SZ, previewColor, 0.42);
+              }
+            }
+          }
+        }
+      }
+
+      // 4. Draw 3 Tray Pieces Inside Bottom Tray Zone
+      const miniCell = 16;
+      for (let i = 0; i < trayPieces.length; i++) {
+        const p = trayPieces[i];
+        if (p.used || i === draggingIdx) continue;
+        const w = p.shape[0].length * miniCell;
+        const h = p.shape.length * miniCell;
+        const ox = p.homeX - w / 2;
+        const oy = p.homeY - h / 2;
+
+        for (let r = 0; r < p.shape.length; r++) {
+          for (let c = 0; c < p.shape[r].length; c++) {
+            if (p.shape[r][c] === 1) {
+              drawNeonBlock(ctx, ox + c * miniCell, oy + r * miniCell, miniCell, p.color, 1);
+            }
+          }
+        }
+      }
+
+      // 5. Draw Actively Dragged Piece at Full Size
+      if (draggingIdx !== -1) {
+        const p = trayPieces[draggingIdx];
+        const w = p.shape[0].length * CELL_SZ;
+        const h = p.shape.length * CELL_SZ;
+        const ox = dragX - w / 2;
+        const oy = dragY - h / 2;
+
+        for (let r = 0; r < p.shape.length; r++) {
+          for (let c = 0; c < p.shape[r].length; c++) {
+            if (p.shape[r][c] === 1) {
+              drawNeonBlock(ctx, ox + c * CELL_SZ, oy + r * CELL_SZ, CELL_SZ, p.color, 0.95);
+            }
+          }
+        }
+      }
+
+      // 6. Draw Line-Clear Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.alpha -= 0.04;
+        if (pt.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = pt.alpha;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, 5, 5);
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(renderBlastGame);
+    }
+  </script>
+  <script>
+    const demoCanvas = document.getElementById('demoCanvas');
+    const demoCtx = demoCanvas.getContext('2d');
+    let demoRunning = false;
+    let demoFrame = 0;
+    let demoParticles = new Array();
+
+    function openLiveDemo() {
+      document.getElementById('welcomeModal').style.display = 'none';
+      document.getElementById('demoModal').style.display = 'flex';
+      demoRunning = true;
+      demoFrame = 0;
+      demoParticles = new Array();
+      runDemoLoop();
+    }
+
+    function closeLiveDemo() {
+      demoRunning = false;
+      document.getElementById('demoModal').style.display = 'none';
+    }
+
+    function runDemoLoop() {
+      if (!demoRunning) return;
+      demoFrame = (demoFrame + 1) % 270;
+
+      const captionEl = document.getElementById('demoCaptionText');
+      const dCell = 26;
+      const dBoardX = 57;
+      const dBoardY = 12;
+
+      demoCtx.clearRect(0, 0, demoCanvas.width, demoCanvas.height);
+
+      const isRowCleared = (demoFrame >= 195 && demoFrame < 255);
+
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          const x = dBoardX + c * dCell;
+          const y = dBoardY + r * dCell;
+          demoCtx.fillStyle = '#131c31';
+          demoCtx.beginPath();
+          demoCtx.roundRect(x + 1.5, y + 1.5, dCell - 3, dCell - 3, 5);
+          demoCtx.fill();
+
+          const isRow3Filled = (r === 3 && c < 5 && !isRowCleared);
+          const isRow4Filled = (r === 4 && (c === 1 || c === 2));
+          if (isRow3Filled) {
+            drawNeonBlock(demoCtx, x, y, dCell, '#ff2a6d', 1);
+          } else if (isRow4Filled) {
+            drawNeonBlock(demoCtx, x, y, dCell, '#a855f7', 1);
+          }
+        }
+      }
+
+      const targetX = dBoardX + 5 * dCell;
+      const targetY = dBoardY + 3 * dCell;
+      const trayStartX = 135;
+      const trayStartY = 200;
+
+      let handX = trayStartX;
+      let handY = trayStartY;
+      let pieceX = trayStartX - dCell / 2;
+      let pieceY = trayStartY - dCell / 2;
+      let isHorizontal = (demoFrame < 55);
+
+      if (demoFrame < 55) {
+        captionEl.innerText = '1. नीचे दिए गए ब्लॉक पर टैप करके उसे घुमाएं...';
+        handX = trayStartX;
+        handY = trayStartY + 6;
+      } else if (demoFrame < 95) {
+        captionEl.innerText = '2. ब्लॉक घूम गया! अब उंगली से खींचकर ऊपर ले जाएं...';
+        handX = trayStartX;
+        handY = trayStartY + 2;
+      } else if (demoFrame < 185) {
+        captionEl.innerText = '3. खाली जगह पर लाकर पूरी लाइन भरें...';
+        const t = (demoFrame - 95) / 90;
+        const ease = t * (2 - t);
+        pieceX = (trayStartX - dCell / 2) + (targetX - (trayStartX - dCell / 2)) * ease;
+        pieceY = (trayStartY - dCell / 2) + (targetY - (trayStartY - dCell / 2)) * ease;
+        handX = pieceX + dCell / 2;
+        handY = pieceY + dCell / 2 + 6;
+        drawNeonBlock(demoCtx, targetX, targetY, dCell, '#00ff88', 0.45);
+      } else if (demoFrame < 255) {
+        captionEl.innerText = '4. 💥 पूरी लाइन भरते ही BLAST होगी और पॉइंट्स मिलेंगे!';
+        handX = targetX + 18;
+        handY = targetY + 24;
+
+        if (demoFrame === 186) {
+          for (let c = 0; c < 6; c++) {
+            const px = dBoardX + (c + 0.5) * dCell;
+            const py = dBoardY + 3.5 * dCell;
+            for (let k = 0; k < 5; k++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 1.5 + Math.random() * 3;
+              demoParticles.push({ x: px, y: py, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, alpha: 1 });
+            }
+          }
+        }
+      } else {
+        captionEl.innerText = '5. इसी तरह खेलें और हर लेवल पर +5 पॉइंट्स 🪙 जीतें!';
+      }
+
+      if (!isRowCleared) {
+        if (isHorizontal) {
+          drawNeonBlock(demoCtx, pieceX - dCell / 2, pieceY, dCell, '#00f3ff', 1);
+          drawNeonBlock(demoCtx, pieceX + dCell / 2, pieceY, dCell, '#00f3ff', 1);
+        } else {
+          drawNeonBlock(demoCtx, pieceX, pieceY, dCell, '#00ff88', 1);
+        }
+      }
+
+      for (let i = demoParticles.length - 1; i >= 0; i--) {
+        const dp = demoParticles[i];
+        dp.x += dp.vx;
+        dp.y += dp.vy;
+        dp.alpha -= 0.035;
+        if (dp.alpha <= 0) {
+          demoParticles.splice(i, 1);
+          continue;
+        }
+        demoCtx.globalAlpha = dp.alpha;
+        demoCtx.fillStyle = '#ffbe0b';
+        demoCtx.fillRect(dp.x, dp.y, 5, 5);
+        demoCtx.globalAlpha = 1;
+      }
+
+      demoCtx.font = '24px sans-serif';
+      demoCtx.textAlign = 'center';
+      demoCtx.textBaseline = 'middle';
+      demoCtx.fillText('👆', handX, handY);
+
+      requestAnimationFrame(runDemoLoop);
+    }
+  </script>
+  <script>
+    function nextLevel() {
+      initLevel(currentLevel + 1);
+    }
+
+    function clearRowsHelper(rowsToClear) {
+      for (let i = 0; i < rowsToClear.length; i++) {
+        const r = rowsToClear[i];
+        for (let c = 0; c < GRID_N; c++) {
+          if (board[r][c]) spawnCellParticles(r, c, board[r][c]);
+          board[r][c] = null;
+        }
+      }
+      playBlastSfx('clear');
+    }
+
+    function reviveBoard() {
+      const doRevive = () => {
+        clearRowsHelper(Array.of(2, 3, 4, 5));
+        spawnTrayPieces(true);
+        document.getElementById('loseModal').style.display = 'none';
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(doRevive);
+      else doRevive();
+    }
+
+    function useHint() {
+      if (levelEnded) return;
+      const applyHint = () => {
+        clearRowsHelper(Array.of(3, 4));
+        spawnTrayPieces(true);
+        document.getElementById('hindiTipText').innerText = '💡 HINT ACTIVE! बीच की 2 लाइनें साफ हो गई हैं और आसान ब्लॉक आ गए हैं!';
+      };
+      if (typeof showRewardedAd === 'function') showRewardedAd(applyHint);
+      else applyHint();
+    }
+
+    initLevel(currentLevel);
+    renderBlastGame();
+  </script>
+</body>
+</html>
